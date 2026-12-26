@@ -1,6 +1,6 @@
 // حفظ الواجهة على الجهاز: الشبكة أولاً، والنسخة المحفوظة عند انقطاعها أو بطئها
 // عند تغيير رقم النسخة أدناه تُحذف الكاشات القديمة وتأخذ الأجهزة التحديث فوراً
-const CACHE = 'lunch-v11';
+const CACHE = 'lunch-v12';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()

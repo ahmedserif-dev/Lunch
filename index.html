@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=11">
+<link rel="stylesheet" href="lamma-brand.css?v=12">
 </head>
 <body>
 <main>
@@ -666,13 +666,15 @@ function statusCard(o){
       return el('div',{style:'padding:3px 0;'+(i===now?'color:var(--ac);font-weight:700':i>now?'opacity:.45':'')},(i<=now?'● ':'○ ')+n+(h&&i<=now?' — '+hm(h[1]):''))}));
 }
 function statusBoard(){
-  const c=el('div',{class:'card'},el('h2',{},'📦 حالات طلبات اليوم'));
+  const c=el('div',{class:'card sboard'},el('h2',{},'📦 حالات طلبات اليوم'));
   if(!S.orders.length){c.append(el('p',{class:'mut'},'لا توجد طلبات اليوم.'));return c}
   const set=async(ids,status)=>{try{await call('setStatus',{ids,status});toast('تم تحديث الحالة ✓');await reload(true);render()}catch(e){fail(e);render()}};
-  const pick=(label,val,on)=>el('select',{'aria-label':label,onchange:e=>{if(e.target.value!=='')on(+e.target.value)}},val==null?el('option',{value:''},label):null,...STATUS.map((n,i)=>el('option',{value:i,selected:i===val},n)));
-  c.append(pick('تغيير حالة كل الطلبات…',null,n=>{if(confirm('تغيير كل الطلبات إلى «'+STATUS[n]+'»؟'))set(S.orders.map(o=>o.id),n);else render()}));
-  S.orders.forEach(o=>{const h=o.st?.[o.st.length-1];
-    c.append(el('div',{style:'padding:8px 0;border-top:1px solid var(--bd)'},el('b',{},o.staffName),el('div',{class:'mut'},o.lines.map(lineTxt).join('، ')),pick('الحالة',stOf(o),n=>set([o.id],n)),h?el('div',{class:'mut'},'آخر تغيير: '+hm(h[1])+(h[2]?' · '+h[2]:'')):null))});
+  const pick=(label,val,on)=>el('select',{'aria-label':label,class:val==null?'':'st'+val,onchange:e=>{if(e.target.value!=='')on(+e.target.value)}},val==null?el('option',{value:''},label):null,...STATUS.map((n,i)=>el('option',{value:i,selected:i===val},n)));
+  // ملخص: كم طلباً في كل حالة
+  c.append(el('div',{class:'scount'},...STATUS.map((n,i)=>{const k=S.orders.filter(o=>stOf(o)===i).length;return k?el('span',{class:'st'+i},el('b',{},String(k)),el('span',{},n)):null}).filter(Boolean)));
+  c.append(el('div',{class:'sall'},pick('تغيير حالة كل الطلبات…',null,n=>{if(confirm('تغيير كل الطلبات إلى «'+STATUS[n]+'»؟'))set(S.orders.map(o=>o.id),n);else render()})));
+  [...S.orders].sort((a,b)=>a.staffName.localeCompare(b.staffName,'ar')).forEach(o=>{const h=o.st?.[o.st.length-1];
+    c.append(el('div',{class:'srow'},el('div',{},el('b',{},o.staffName),el('div',{class:'mut'},o.lines.map(lineTxt).join('، ')),h?el('div',{class:'mut stime'},'آخر تغيير: '+hm(h[1])+(h[2]?' · '+h[2]:'')):''),pick('الحالة',stOf(o),n=>set([o.id],n))))});
   return c;
 }
 function pickupCard(){

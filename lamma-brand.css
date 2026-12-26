@@ -200,3 +200,15 @@ html body .urow .btn,html body .urow #uname{font-size:14px!important;padding:6px
   .emp .tc{display:block}
   .emp .en small{display:none}
 }
+
+/* حالات طلبات اليوم: ملخص ثم صف لكل طلب */
+.scount{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.scount>span{display:inline-flex;gap:6px;align-items:center;padding:3px 12px;border-radius:999px;font-size:13px}
+.sboard .sall select{width:100%;margin:0 0 6px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,220px);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}
+.srow b,.srow .mut{overflow-wrap:anywhere}
+.srow .stime{font-size:12px!important}
+.sboard .srow select{width:100%;margin:0;padding-inline:8px;font-size:13px!important;font-weight:600}
+.sboard .st0{background-color:color-mix(in srgb,var(--coral) 14%,var(--card))}
+.sboard .st1,.sboard .st2{background-color:color-mix(in srgb,#E9B949 22%,var(--card))}
+.sboard .st3,.sboard .st4{background-color:var(--ac2)}
