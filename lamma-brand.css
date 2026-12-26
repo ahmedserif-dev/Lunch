@@ -122,14 +122,6 @@ body:not(.login) .hero .logo img{width:34px;height:26px}
 .latest th{color:var(--mut);font-weight:600}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--ac2);color:var(--ac);white-space:nowrap}
 .pill.s0,.pill.s1,.pill.s2{background:color-mix(in srgb,var(--coral) 16%,var(--card));color:var(--tx)}
-@media(min-width:900px){
-  main:has(.adm){max-width:1120px}
-  .adm{display:grid;grid-template-columns:210px minmax(0,1fr);column-gap:18px;align-items:start;grid-auto-flow:row}
-  .adm>*{grid-column:2;min-width:0}
-  .adm>.anav{grid-column:1;grid-row:1/span 40;position:sticky;top:12px;display:flex;flex-direction:column;flex-wrap:nowrap!important;gap:4px;padding:12px;background:#1D4532;border-radius:20px;margin:0!important}
-  .adm>.anav .chip{flex:none;width:100%;text-align:start;justify-content:flex-start;background:transparent;border-color:transparent;color:#F7F4EA;border-radius:12px}
-  .adm>.anav .chip.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.2)}
-}
 @media(min-width:900px){div:has(>.tile){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 
 /* خط اسم التطبيق */
@@ -160,3 +152,27 @@ html body .urow .btn,html body .urow #uname{font-size:14px!important;padding:6px
 .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who .mut{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .who .btn{margin-inline-start:auto}
+
+/* ===== الحاسوب: قائمة جانبية وترويسة قصيرة ومحتوى أعرض. الهاتف لا يتأثر ===== */
+@media(min-width:900px){
+  body:not(.login) main{max-width:1240px;display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:20px;align-content:start}
+  body:not(.login) main>*{grid-column:1/-1;min-width:0}
+  body:not(.login) main>.tabs{grid-column:1;grid-row:2;align-self:start;flex-direction:column;gap:4px;margin:16px 0;padding:10px;border-radius:20px;position:sticky;top:12px}
+  body.prev:not(.login) main>.tabs{top:52px}
+  body:not(.login) main>.tabs .tab{flex:none;width:100%;flex-direction:row;justify-content:flex-start;gap:10px;padding:12px 14px;font-size:15px}
+  body:not(.login) main>#app{grid-column:2;grid-row:2;padding-top:16px}
+  body:not(.login) main>#app>:first-child{margin-top:0}
+  body:not(.login) .hero:not(.hasimg){grid-template-columns:minmax(0,1fr) auto auto;align-items:center;min-height:0;padding:14px 20px;column-gap:12px}
+  body:not(.login) .hero:not(.hasimg)>div:first-child{grid-column:1;grid-row:1}
+  body:not(.login) .hero:not(.hasimg)>.urow{grid-column:2;grid-row:1}
+  body:not(.login) .hero:not(.hasimg)>.hact{grid-column:3;grid-row:1;flex-direction:row;align-items:center;align-self:center}
+  body:not(.login) .hero:not(.hasimg) .dt{margin-top:2px}
+  /* أقسام الإدارة شريط أفقي أعلى المحتوى */
+  .adm>.anav{flex-wrap:wrap}
+  .adm>.anav .chip{flex:1 1 auto!important;width:auto;white-space:nowrap}
+  /* طلبي: السلة في عمود ثابت بجانب الأصناف */
+  #order-form:has(>#cart){display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:18px;align-items:start}
+  #order-form:has(>#cart)>*{grid-column:1;min-width:0}
+  #order-form:has(>#cart)>#cart{grid-column:2;grid-row:1/span 60;position:sticky;top:12px;margin-top:0!important;max-height:calc(100vh - 24px);overflow:auto}
+  #order-form:has(>#cart) .dock .vc{display:none}
+}
