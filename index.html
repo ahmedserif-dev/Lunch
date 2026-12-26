@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=8"></script>
+<script src="i18n.js?v=10"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=9">
+<link rel="stylesheet" href="lamma-brand.css?v=10">
 </head>
 <body>
 <main>
@@ -769,7 +769,9 @@ function rSum(){
     const rt=os.reduce((a,o)=>a+(o.price||0)*(o.qty||1),0);
     txt+=name+'\n'+Object.values(g).map(x=>'• '+x.q+' × '+x.item+(x.note?' ('+x.note+')':'')).join('\n')+'\n\n';
     c.append(el('div',{class:'card'},el('h2',{},name+(rt?' — '+money(rt):'')),
-      ...Object.values(g).map(x=>el('div',{class:'line'},el('span',{},x.item+(x.note?' ('+x.note+')':'')),el('b',{},'× '+x.q))),
+      el('div',{class:'thead tsum'},el('span',{},'الصنف'),el('span',{},'الكمية'),el('span',{},'من طلب')),
+      ...Object.entries(g).map(([k,x])=>el('div',{class:'line tsum'},el('span',{},x.item+(x.note?' ('+x.note+')':'')),el('b',{},'× '+x.q),
+        el('span',{class:'wc'},...os.filter(o=>o.item+'|'+(o.note||'')===k).map(o=>el('i',{},o.staffName,(o.qty||1)>1?' ×'+o.qty:null))))),
       el('details',{style:'margin-top:8px'},el('summary',{class:'mut'},'من طلب ماذا'),...[...os].sort((a,b)=>a.staffName.localeCompare(b.staffName,'ar')).map(o=>el('div',{class:'line'},el('span',{},o.staffName),el('span',{class:'mut'},o.qty+' × '+o.item+(o.note?' — '+o.note:'')))))));
   }
   if(S.admin)for(const[name,os]of Object.entries(by)){const card=contactCard(name,os);if(card)c.append(card)}
@@ -1064,6 +1066,7 @@ function rLog(){
       el('label',{style:'display:flex;align-items:center'},box(all,'تحديد الكل'),'تحديد الكل'),
       el('button',{class:'btn pri',style:'width:100%',disabled:S.lbusy||!sel.length,onclick:()=>payAsk(sel.map(item))},S.lbusy?'جارٍ التأكيد…':'تأكيد المدفوعات المحددة — '+sel.length)));
     if(!show.length)c.append(el('p',{class:'mut'},'لا يوجد أحد في هذه القائمة.'));
+    else c.append(el('div',{class:'thead tlog'},el('span',{},'الاسم'),el('span',{},'الأيام'),el('span',{},'الإجمالي'),el('span',{},'المسدّد'),el('span',{},'المتبقي')));
   }
   const dayRow=o=>{const v=due(o),paid=full(o),cl=!paid&&!!o.claim;return el('div',{class:'line',style:'flex-wrap:wrap'},!paid&&v>0?box([o],'تحديد '+o.date):null,el('span',{style:'flex:1'},o.date+' — '+lns(o).map(lineTxt).join('، ')+(v?' · '+money(v):'')),paid||!S.admin?el('button',{class:'btn sm'+(paid?'':' pri'),disabled:S.lbusy,style:'width:auto;margin:0;white-space:nowrap',onclick:()=>paid?unpay(o.id):paySend([item(o)])},paid?'✅ دُفع':(cl?'🔔 تأكيد الدفع':'تسجيل دفع')):payRow(o,r2(v-(+o.paid||0)),el('button',{class:'btn sm'+(paid?'':' pri'),disabled:S.lbusy,style:'width:auto;margin:0;white-space:nowrap',onclick:()=>paid?unpay(o.id):paySend([item(o)])},paid?'✅ دُفع':(cl?'🔔 تأكيد الدفع':'تسجيل دفع'))))};
   for(const e of show){
@@ -1071,6 +1074,7 @@ function rLog(){
     if(S.admin){
       c.append(el('details',{class:'emp',open:S.op[e.id]||false,ontoggle:ev=>{S.op[e.id]=ev.target.open}},
         el('summary',{},box(todo(e),'تحديد '+e.name),el('span',{class:'en'},e.name,el('small',{class:'mut'},' · '+os.length+' يوم')),
+          el('span',{class:'tc'},String(os.length)),el('span',{class:'tc'},money(t.d)||'—'),el('span',{class:'tc'},money(t.p)||'—'),
           el('span',{class:'er'},pend.length?el('button',{class:'btn pri sm',onclick:ev=>{ev.preventDefault();ev.stopPropagation();payAsk(pend.map(item))}},'🔔 تأكيد'):null,
             el('b',{class:'am '+(m>0.005?'due':'ok')},t.d?(m>0.005?money(m):'✅ مسدّد'):'—'))),
         el('div',{class:'eb'},
@@ -1631,7 +1635,8 @@ function rc(r){
   const save=el('button',{class:'btn pri',onclick:async()=>{const name=ni.value.trim();if(!name)return toast('اكتب اسم المطعم');
     if(await W('saveRest',{id:r?r.id:'',name,items:parseItems(ta.value),phone:nd(ph.value.trim()),wa:nd(wa.value.trim()),cnote:cn.value.trim()},'تم الحفظ ✓')){delete S.draft[dk];render()}}},r?'حفظ التعديلات':'إضافة المطعم');
   let armed=0;const del=r?el('button',{class:'btn danger',style:'margin-top:8px;width:100%',onclick:()=>{if(!armed){armed=1;del.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{armed=0;del.textContent='حذف المطعم'},3000);return}W('delRest',{id:r.id},'تم الحذف')}},'حذف المطعم'):null;
-  return el('div',{class:'card'},el('h2',{},r?r.name:'➕ مطعم جديد'),el('label',{},'الاسم'),ni,el('label',{},'الأصناف'),ta,el('label',{},'رقم الهاتف'),ph,el('label',{},'رقم واتساب (مع رمز الدولة)'),wa,el('label',{},'ملاحظات التواصل'),cn,save,del);
+  const body=[el('label',{},'الاسم'),ni,el('label',{},'الأصناف'),ta,el('label',{},'رقم الهاتف'),ph,el('label',{},'رقم واتساب (مع رمز الدولة)'),wa,el('label',{},'ملاحظات التواصل'),cn,save,del];
+  return el('details',{class:'card rst',open:!!(S.op['r'+dk]||dr),ontoggle:e=>{S.op['r'+dk]=e.target.open}},el('summary',{},el('b',{},r?r.name:'➕ مطعم جديد'),r?el('span',{class:'mut'},(r.items||[]).length+' صنف'):null),...body);
 }
 
 // ---------- زر تنزيل التطبيق ----------
