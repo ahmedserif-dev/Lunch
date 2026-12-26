@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=10"></script>
+<script src="i18n.js?v=11"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -381,7 +381,7 @@ function pendingBox(){
   const l=(S.acc?.list||[]).filter(x=>x.wait);
   if(!l.length)return null;
   const answer=async(id,approve,en)=>{try{await call('decide',{id,approve,en});toast(approve?'تم قبول الحساب ✓':'رُفض الحساب');await reload(true)}catch(e){fail(e)}S.acc=null;render()};
-  return el('div',{class:'banner note',style:'margin:10px 0'},el('b',{},'👤 حسابات بانتظار موافقتك'),...l.map(x=>{const en=el('input',{type:'text',dir:'ltr',maxlength:60,placeholder:'الاسم بالإنجليزية',value:x.en||'',style:'flex:1 1 140px;margin:0'});
+  return el('div',{class:'banner note',id:'pending',style:'margin:10px 0'},el('b',{},'👤 حسابات بانتظار موافقتك'),...l.map(x=>{const en=el('input',{type:'text',dir:'ltr',maxlength:60,placeholder:'الاسم بالإنجليزية',value:x.en||'',style:'flex:1 1 140px;margin:0'});
     return el('div',{class:'line',style:'flex-wrap:wrap'},el('span',{},x.name+' · '+x.user),en,el('span',{},
     el('button',{class:'btn sm pri',onclick:()=>answer(x.id,true,en.value.trim())},'قبول'),el('button',{class:'btn sm danger',onclick:()=>answer(x.id,false)},'رفض')))}));
 }
@@ -448,7 +448,48 @@ function draftSync(){
     else localStorage.removeItem(k);
   }catch{}
 }
+// ---------- فتح المكان المطلوب من الإشعار ----------
+// يطابق NOTIF_GO في Code.gs
+const NOTIF_GO={'💳 بلاغ سداد':'pay','👤 حساب جديد':'accounts','🔑 طلب رمز دخول':'pinreqs','⚖️ تعادل في التصويت':'votes','⚠️ لم يتم تأكيد الدفع':'dues','💰 تذكير بالدفع':'dues','🗳️ صوّت على مطعم اليوم':'vote','⏰ لا تنسَ طلبك':'order','🍽️ وصل الطلب':'status'};
+const GO={pay:{adm:'pay',id:'claims'},accounts:{adm:'staff',id:'pending'},pinreqs:{adm:'staff',id:'pinreqs'},votes:{adm:'votes',id:'mode'},dues:{id:'dues'},vote:{id:'vote'},order:{id:'order-form'},status:{id:'ost'}};
+let going=false;
+function goTo(k){if(!Object.hasOwn(GO,k))return;S.go=k;runGo()}
+async function runGo(){
+  if(!S.go||going)return;
+  const k=S.go,t=GO[k];
+  going=true;
+  try{
+    if(t.adm&&!S.admin){
+      if(!locked()&&!S.loaded)return;
+      if(!locked()&&S.canAdmin&&S.auth){await enterDelegate();if(!S.admin){S.go=null;return}}
+      else{ // يبقى المطلوب محفوظاً إلى أن يدخل المسؤول
+        if(locked())S.adminLogin=true;else S.tab='admin';
+        render();toast('سجّل دخول الإدارة للمتابعة');return;
+      }
+    }
+    if(!t.adm){
+      if(locked()||!S.loaded)return;
+      if(S.admin){S.admin=false;S.prev=true;restoreMe();S.cart=[];S.edit=0;S.logO=undefined}
+      S.tab='order';S.pick=false;S.duesFor='';
+    }else{
+      S.tab='admin';S.atab=t.adm;S.cl=null;S.acc=null;S.rq=null;S.va=null;
+    }
+    S.go=null;render();
+    reload(true).catch(()=>{});
+    scrollToId(t.id);
+  }finally{going=false}
+}
+// البطاقة قد تظهر بعد وصول بياناتها من الخادم
+function scrollToId(id,tries=20){
+  const x=document.getElementById(id);
+  if(x){x.scrollIntoView({behavior:'smooth',block:'start'});x.style.outline='3px solid var(--coral)';setTimeout(()=>x.style.outline='',2500)}
+  else if(tries)setTimeout(()=>scrollToId(id,tries-1),300);
+}
 function render(){
+  paint();
+  if(S.go&&!going)setTimeout(runGo);
+}
+function paint(){
   draftSync();
   updateBell();
   const tabs=[['order','طلبي'],['sum','الملخص'],['log','السجل'],['stats','إحصاءات'],['admin','الإدارة']];
@@ -497,7 +538,7 @@ let OS=null,osErr='',osLate=false,askLater=false;
 if(!TEST){window.OneSignalDeferred=window.OneSignalDeferred||[];
   window.OneSignalDeferred.push(async o=>{
     try{await o.init({appId:'cba94073-3bd9-4ede-a0a5-1e94368132bb',serviceWorkerPath:'Lunch/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/Lunch/'}})}catch(e){osErr=String((e&&e.message)||e);refresh();return}
-    OS=o;o.User.PushSubscription.addEventListener('change',()=>refresh());refresh()});
+    OS=o;o.Notifications.addEventListener('click',e=>{try{const k=new URL(e.result?.url||e.notification?.launchURL||'',location.href).searchParams.get('go');if(k)goTo(k)}catch{}});o.User.PushSubscription.addEventListener('change',()=>refresh());refresh()});
   setTimeout(()=>{if(!OS){osLate=true;refresh()}},10000)}
 let linked='';
 function notifCard(){
@@ -817,8 +858,8 @@ function duesCard(){
   const due=o=>dueOf(o,x.F,x.C);
   const open=x.O.filter(o=>o.staffId===S.me&&(o.date!==key||!openL(o).length)&&due(o)-(+o.paid||0)>0.005),pend=open.filter(o=>o.claim),can=open.filter(o=>!o.claim);
   const bal=x.B?el('div',{class:'banner '+(x.B<0?'bad':'note'),style:'margin-top:10px'},x.B<0?'⚠️ عليك دين سابق: '+money(-x.B)+' (يُسدَّد للمسؤول)':'رصيدك لدى المسؤول: '+money(x.B)):null;
-  if(!open.length)return bal&&el('div',{class:'card',style:'margin-top:14px'},el('h2',{},'👛 رصيدك'),bal);
-  return el('div',{class:'card',style:'margin-top:14px'},el('h2',{},'💰 مستحقاتك غير المسدّدة'),bal,
+  if(!open.length)return bal&&el('div',{class:'card',id:'dues',style:'margin-top:14px'},el('h2',{},'👛 رصيدك'),bal);
+  return el('div',{class:'card',id:'dues',style:'margin-top:14px'},el('h2',{},'💰 مستحقاتك غير المسدّدة'),bal,
     el('div',{class:'big',style:'font-weight:700'},money(r2(open.reduce((a,o)=>a+due(o)-(+o.paid||0),0)))),
     el('div',{class:'mut'},open.length+' يوم غير مسدّد · القيمة تقديرية'),
     RN?el('div',{class:'mut'},RN):null,
@@ -879,13 +920,18 @@ function updateBell(){
 }
 async function openBell(){
   const body=el('div',{},el('p',{class:'mut'},'جارٍ التحميل…'));
-  modal(el('h2',{},'🔔 الإشعارات'),body);
+  const ov=modal(el('h2',{},'🔔 الإشعارات'),body);
   const me=S.me,pin=S.pin,who=S.admin?{admin:1}:{staffId:me,pin};
   if(!S.admin&&(!me||!pin))return body.replaceChildren(el('p',{class:'mut'},'اختر اسمك وأدخل رمزك السري من تبويب «طلبي» لعرض إشعاراتك.'));
   try{S.notifs=await call('notifs',who);S.notifsAdm=!!S.admin}catch(e){return body.replaceChildren(el('p',{class:'mut'},(e&&e.message)||'خطأ'))}
   updateBell();
   if(!S.notifs.length)return body.replaceChildren(el('p',{class:'mut'},'لا توجد إشعارات بعد.'));
   body.replaceChildren(...S.notifs.map(n=>{
+    const k=NOTIF_GO[n.title];
+    if(k)return el('button',{class:'btn',style:'display:block;width:100%;text-align:start;margin-top:8px'+(n.read?'':';border-color:var(--ac)'),onclick:()=>{
+      if(!n.read){n.read=true;updateBell();call('readNotif',{...who,id:n.id}).catch(()=>{})}
+      ov.remove();goTo(k);
+    }},el('b',{},(n.read?'':'🔵 ')+n.title),el('div',{},n.body),el('div',{class:'mut'},new Date(n.ts).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})),el('div',{style:'color:var(--ac)'},'اضغط للفتح'));
     const t=el('summary',{style:n.read?'':'font-weight:700'},(n.read?'':'🔵 ')+n.title);
     return el('details',{style:'padding:8px 0;border-bottom:1px solid #8884',ontoggle:e=>{
       if(!e.target.open||n.read)return;
@@ -935,7 +981,7 @@ async function confirmList(os){
 function askConfirm(os){confirmList(os)}
 function claimsCard(){
   if(!S.cl)loadClaims();
-  const{data,err,sel,msg,busy}=S.cl,c=el('div',{class:'card'},el('h2',{},'💳 بلاغات السداد'),el('button',{class:'btn sm',disabled:busy,onclick:()=>loadClaims()},'🔄 تحديث'));
+  const{data,err,sel,msg,busy}=S.cl,c=el('div',{class:'card',id:'claims'},el('h2',{},'💳 بلاغات السداد'),el('button',{class:'btn sm',disabled:busy,onclick:()=>loadClaims()},'🔄 تحديث'));
   if(err)c.append(el('div',{class:'banner bad',style:'margin-top:8px'},'تعذر تحديث القائمة: '+err));
   if(msg)c.append(el('div',{class:'banner '+(msg.failed.length?'bad':'note'),style:'margin-top:8px'},
     el('b',{},msg.n===null?'لم يصل رد الخادم، راجع القائمة قبل إعادة المحاولة':'✅ تم تأكيد '+msg.n+' دفعة'+(msg.failed.length?'، وفشلت '+msg.failed.length:'')),
@@ -1099,7 +1145,7 @@ function rLog(){
 // ---------- التصويت ----------
 function voteCard(){
   const t=voteTally(),mine=S.votes.find(v=>v.staffId===S.me);
-  return el('div',{class:'card',style:'margin-top:14px'},el('h2',{},'🗳️ صوّت على مطعم اليوم'),
+  return el('div',{class:'card',id:'vote',style:'margin-top:14px'},el('h2',{},'🗳️ صوّت على مطعم اليوم'),
     el('p',{class:'mut'},'يُعتمد المطعم الأكثر أصواتاً'+(S.cfg.voteEnd?' عند الساعة '+S.cfg.voteEnd:' بعد أن يعتمده المسؤول')+'، ثم يُفتح الطلب. يمكنك تغيير صوتك قبل الاعتماد.'),
     ...S.rest.map(r=>{const on=mine&&mine.rid===r.id;return el('button',{class:'btn',style:'display:flex;justify-content:space-between;width:100%;margin-top:8px'+(on?';border-color:var(--ac);outline:2px solid var(--ac)':''),onclick:()=>castVote(r.id)},el('span',{},(on?'✅ ':'')+r.name),el('b',{},(t[r.id]||0)+' صوت'))}),
     el('div',{class:'mut',style:'margin-top:8px'},'عدد المصوّتين: '+S.votes.length+' / '+S.staff.length));
@@ -1152,7 +1198,7 @@ function timePick(val,onSet){
 function modeCard(){
   const m=curMode(),t=voteTally(),w=voteWinner();
   const btn=(k,n)=>el('button',{class:'chip'+(m===k?' on':''),style:'flex:1',onclick:()=>{if(m!==k)setMode(k)}},n);
-  const c=el('div',{class:'card'},el('h2',{},'🏪 مطعم اليوم'),el('div',{class:'row'},btn('fixed','مطعم محدد'),btn('vote','🗳️ تصويت'),btn('all','كل المطاعم')));
+  const c=el('div',{class:'card',id:'mode'},el('h2',{},'🏪 مطعم اليوم'),el('div',{class:'row'},btn('fixed','مطعم محدد'),btn('vote','🗳️ تصويت'),btn('all','كل المطاعم')));
   if(m==='fixed'){
     c.append(el('label',{},'اختر المطعم'),el('select',{onchange:e=>{if(e.target.value){S.pickFixed=false;saveCfg({rest:e.target.value,voteDay:''})}}},
       el('option',{value:''},'— اختر مطعماً —'),...S.rest.map(r=>el('option',{value:r.id,selected:r.id===only()},r.name))),
@@ -1546,7 +1592,7 @@ async function loadReqs(){
 }
 function reqCard(){
   if(!S.rq)loadReqs();
-  const list=S.rq.list,c=el('div',{class:'card'},el('h2',{},'🔑 طلبات الرمز'),el('button',{class:'btn sm',onclick:()=>{loadReqs();render()}},'🔄 تحديث'));
+  const list=S.rq.list,c=el('div',{class:'card',id:'pinreqs'},el('h2',{},'🔑 طلبات الرمز'),el('button',{class:'btn sm',onclick:()=>{loadReqs();render()}},'🔄 تحديث'));
   if(!list){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
   if(!list.length)c.append(el('p',{class:'mut'},'لا توجد طلبات.'));
   const answer=async(q,approve)=>{try{await call('answerReq',{id:q.id,num:q.num,approve});toast(approve?'تمت الموافقة ✓':'رُفض الطلب')}catch(e){fail(e)}loadReqs()};
@@ -1685,6 +1731,9 @@ render();
   if(!locked()&&snap&&snap.key===key&&snap.d)apply(snap.d);
   try{await reload(true)}catch(e){if(!S.loaded&&!locked()){S.err='تعذر تحميل البيانات: '+((e&&e.message)||'تأكد من إعدادات النشر');render();return}toast('تعذر التحديث، يُعرض آخر ما حُفظ')}
   await chk;if(S.admin)await reload(true).catch(()=>{});render();
+  // فُتح التطبيق من إشعار: ?go=المكان
+  const go=new URLSearchParams(location.search).get('go');
+  if(go){history.replaceState(null,'',location.pathname);goTo(go)}
   // تحديث تلقائي متدرّج: كل 90 ثانية، ويتباطأ حتى 5 دقائق إن لم يتغير شيء، ويعود للسرعة عند أي تغيير، ويتوقف والصفحة مخفية
   const POLL_MIN=90000,POLL_MAX=120000;let pollMs=POLL_MIN;
   const poll=async()=>{

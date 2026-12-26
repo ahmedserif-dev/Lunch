@@ -152,6 +152,7 @@ D['يبقى له رصيد:']='Remaining credit:';
 D['مثبّت']='Installed';
 Object.assign(D,{'الصنف':'Item','الكمية':'Qty','من طلب':'Ordered by','الأيام':'Days'});
 Object.assign(D,{'اسمك بالإنجليزية':'Your name in English','اكتب اسمك بالإنجليزية':'Enter your name in English','اكتب اسمك بالأحرف الإنجليزية':'Please write your name in English letters','الاسم بالإنجليزية':'Name in English','حفظ الاسم':'Save name','حُفظ الاسم ✓':'Name saved ✓','⚠️ ينقصه الاسم الإنجليزي':'⚠️ English name missing'});
+Object.assign(D,{'اضغط للفتح':'Tap to open','سجّل دخول الإدارة للمتابعة':'Sign in as admin to continue'});
 Object.assign(D,{'حذف نهائي':'Delete permanently','حُذف الحساب نهائياً ✓':'Account deleted ✓','حذف حساب نهائياً':'Account permanently deleted','لا يُحذف إلا حساب غير نشط':'Only inactive accounts can be deleted','لا يمكن الحذف: عليه مستحقات غير مسددة':'Cannot delete: this person has unpaid dues','لا يمكن الحذف: رصيده ليس صفراً':'Cannot delete: the balance is not zero'});
 const EMO=/(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*|✕|✓)/u;
 for(const[k,v]of Object.entries(D)){const a=k.split(EMO),b=v.split(EMO);if(a.length>1&&a.length===b.length)a.forEach((x,i)=>{if(/[\u0621-\u064A]/.test(x))D[x.trim()]??=b[i].trim()})}
