@@ -1,0 +1,237 @@
+(()=>{
+let L;try{L=localStorage.getItem('lang')}catch{}
+L=L||((navigator.languages?.[0]||navigator.language||'ar').startsWith('ar')?'ar':'en');
+const en=L==='en';window.LOC=en?'en-GB':'ar-EG-u-nu-latn';
+addEventListener('DOMContentLoaded',()=>{
+const b=document.createElement('button');b.id='lang';b.className='btn sm';b.setAttribute('data-raw','');b.setAttribute('aria-label',en?'التبديل إلى العربية':'Switch to English');
+b.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg><span>'+(en?'عربي':'EN')+'</span>';
+b.onclick=()=>{try{localStorage.setItem('lang',en?'ar':'en')}catch{}location.reload()};
+const st=document.createElement('style');st.textContent=`
+.hero{position:relative}
+#lang{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0}
+.hero>#lang{position:absolute;top:10px;inset-inline-end:10px;z-index:2}
+html body .hero h1,html body:not(.login) .hero h1{font-size:28px!important}
+html body .hero .logo{width:64px;height:64px}
+html body .hero .logo img{width:48px;height:37px}
+@media(max-width:480px){html body .hero h1,html body:not(.login) .hero h1{font-size:23px!important}html body .hero .logo{width:50px;height:50px}html body .hero .logo img{width:40px;height:31px}}
+@media(max-width:360px){html body .hero h1,html body:not(.login) .hero h1{font-size:20px!important}}`;
+document.head.append(st);
+// داخل أزرار الإطار العلوي بعد الدخول، وفي زاويته في صفحة الدخول
+const place=()=>{const h=document.querySelector('.hero');if(!h)return;const a=h.querySelector('.hact'),to=a&&!a.hidden?a.querySelector('.top'):h;if(b.parentNode!==to)to.append(b)};
+place();new MutationObserver(place).observe(document.querySelector('.hero'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})});
+window.TR=x=>x;window.ADD_NAMES=()=>{};
+if(!en)return;
+const st=document.createElement('style');st.textContent='.ft>div:first-child{display:none}.hero>div:first-child{min-width:0;flex:1 1 0}body:not(.login) .hero .tagline,body:not(.login) .dt{white-space:normal!important}';
+addEventListener('DOMContentLoaded',()=>document.head.append(st));
+document.documentElement.lang='en';document.documentElement.dir='ltr';
+const D={};`
+لمّة=Lamma
+لمّة | غداء يجمعنا بكل سهولة=Lamma | Lunch together, made easier
+غداء يجمعنا.. بكل سهولة=Lunch together, made easier
+تنزيل التطبيق=Install app
+📲 تنزيل التطبيق=📲 Install app
+✅ التطبيق مثبّت=✅ App installed
+جارٍ التحميل…=Loading…
+تصميم وتطوير أحمد شريف · 2026=Designed and developed by Ahmed Sharif · 2026
+🔐 دخول الموظفين=🔐 Staff sign in
+اسم المستخدم=Username
+اسم المستخدم (بالإنجليزية)=Username (in English)
+اكتب الجزء الذي يسبق @ من بريدك الإلكتروني الخاص بالعمل، مثال: إذا كان بريدك الإلكتروني ahmad.ali@company.com فاسم المستخدم ahmad.ali=Enter the part before @ in your work email. Example: for ahmad.ali@company.com the username is ahmad.ali
+كلمة السر=Password
+إظهار كلمة السر=Show password
+تسجيل الدخول=Sign in
+🔑 نسيت كلمة السر: اطلب من المسؤول=🔑 Forgot password: ask the admin
+➕ إنشاء حساب=➕ Create account
+⏳ متابعة طلب كلمة السر=⏳ Check password request
+اسمك بالعربية=Your name in Arabic
+الاسم والعائلة=First and last name
+4 إلى 6 أرقام=4 to 6 digits
+أعد كتابتها=Repeat it
+إرسال الطلب=Send request
+رجوع=Back
+أدخل اسم المستخدم وكلمة السر=Enter username and password
+اكتب اسم المستخدم أولاً=Enter your username first
+كلمتا السر غير متطابقتين=Passwords do not match
+أُرسل طلبك، يمكنك الدخول بعد موافقة المسؤول=Request sent. You can sign in once the admin approves
+اسم المستخدم أو كلمة السر غير صحيحة. بعد 5 محاولات خاطئة انتظر 10 دقائق=Wrong username or password. After 5 failed attempts wait 10 minutes
+حسابك بانتظار موافقة المسؤول=Your account is awaiting admin approval
+اسم المستخدم محجوز=Username already taken
+تعذر الاتصال بالخادم، تحقق من الإنترنت=Cannot reach the server, check your internet
+طلبي=My order
+الملخص=Summary
+السجل=History
+إحصاءات=Stats
+الإدارة=Admin
+🚪 تسجيل الخروج=🚪 Sign out
+هل تريد تسجيل الخروج؟=Do you want to sign out?
+الإشعارات=Notifications
+🔔 الإشعارات=🔔 Notifications
+الإشعارات مفعّلة=Notifications on
+الإشعارات غير مفعّلة=Notifications off
+لا توجد إشعارات بعد.=No notifications yet.
+🔔 هل تريد تفعيل الإشعارات؟=🔔 Enable notifications?
+لنذكّرك بالطلب والتصويت والدفع، ونخبرك عند وصول طلبك.=We will remind you to order, vote and pay, and tell you when your order arrives.
+نعم، فعّلها=Yes, enable
+لاحقاً=Later
+اختر وجبتك بكل سهولة=Choose your meal easily
+اسمك=Your name
+— اختر اسمك —=— Choose your name —
+🔒 الطلبات مغلقة يومي الجمعة والسبت=🔒 No orders on Friday and Saturday
+🔒 تم إغلاق استقبال الطلبات لليوم=🔒 Ordering is closed for today
+الطلبات مغلقة=Ordering is closed
+لا توجد مطاعم متاحة اليوم.=No restaurants available today.
+اختر المطعم والأصناف=Choose restaurant and items
+✅ طلبك الحالي=✅ Your current order
+تعديل الطلب=Edit order
+إلغاء الطلب=Cancel order
+تم إلغاء الطلب=Order cancelled
+تعديل الطلب — أضف أو احذف أصنافاً=Edit order — add or remove items
+كرّر طلبي الأخير=Repeat my last order
+لا توجد أصناف لهذا المطعم.=This restaurant has no items.
+الحد الأقصى 20 من الصنف الواحد=Maximum 20 of one item
+نفد اليوم=Sold out today
+غير متاح اليوم=Unavailable today
+ملاحظة (اختياري)=Note (optional)
+🧺 طلبك=🧺 Your order
+حذف=Remove
+إلغاء التعديل=Discard changes
+عرض الطلب=View order
+تحديث الطلب=Update order
+تأكيد الطلب=Confirm order
+تم حفظ طلبك ✓=Order saved ✓
+⭐ مفضلتك=⭐ Favourites
+ابحث عن صنف ضمن المطاعم المتاحة اليوم=Search items in today's restaurants
+أضف=Add
+لا توجد أصناف مطابقة.=No matching items.
+📦 حالة طلبك=📦 Your order status
+📦 حالات طلبات اليوم=📦 Today's order statuses
+تم إرسال الطلب=Order sent
+تم تأكيده من المطعم=Confirmed by restaurant
+قيد التحضير=Being prepared
+جاهز للاستلام=Ready for pickup
+تم التسليم=Delivered
+لا توجد طلبات اليوم.=No orders today.
+طلبوا=Ordered
+الإجمالي=Total
+الإجمالي (تقديري)=Total (estimate)
+من طلب ماذا=Who ordered what
+لا توجد طلبات حتى الآن.=No orders yet.
+الجميع طلب 🎉=Everyone has ordered 🎉
+⚠️ القيمة تقديرية، وسيُضاف إليها رسوم التوصيل، وقد تُعدَّل إذا تغيّر سعر المطعم.=⚠️ Estimated amount. Delivery fee is added and prices may change.
+🔢 المبالغ مقرّبة للأعلى لسهولة الحساب=🔢 Amounts are rounded up
+💳 الدفع=💳 Pay
+👛 رصيدك=👛 Your balance
+💰 مستحقاتك غير المسدّدة=💰 Your unpaid dues
+لم يضف المسؤول معلومات الدفع بعد.=The admin has not added payment details yet.
+نسخ=Copy
+إغلاق=Close
+تم إبلاغ المسؤول بالسداد ✓=Admin notified of your payment ✓
+تراجع عن الإبلاغ=Withdraw notice
+✅ تم تأكيد سداد هذا الطلب=✅ Payment confirmed
+⏳ بانتظار التأكيد: أبلغتَ بالسداد=⏳ Awaiting confirmation of your payment
+🗳️ صوّت على مطعم اليوم=🗳️ Vote for today's restaurant
+تم تسجيل صوتك ✓=Vote recorded ✓
+الشهر=Month
+لا توجد طلبات في هذا الشهر.=No orders this month.
+المسدّد=Paid
+المتبقي=Remaining
+التفاصيل=Details
+🏪 المطاعم=🏪 Restaurants
+🔥 أكثر الأصناف طلباً=🔥 Most ordered items
+⭐ أصنافك الأكثر طلباً=⭐ Your most ordered items
+أيام فيها طلبات=Days with orders
+عدد الطلبات=Orders
+قيمة الطلبات=Order value
+رسوم التوصيل=Delivery fees
+متابعة=Continue
+🔐 رمزك السري=🔐 Your password
+رمز غير صحيح=Wrong password`.trim().split('\n').forEach(l=>{const i=l.indexOf('=');D[l.slice(0,i)]=l.slice(i+1)});
+Object.assign(D,{"🧪 نسخة تجريبية — لا تؤثر على البيانات الحقيقية":"🧪 Test copy — real data is not affected","🧪 وضع التجربة المحلي — ضع رابط النشر التجريبي في API_URL_TEST وإلا لن يتصل الموقع بأي بيانات":"Local test mode — set API_URL_TEST or no data will load","تعذر الحفظ:":"Could not save:","خطأ":"Error","تم النسخ، الصقه في المجموعة ✓":"Copied, paste it in the group ✓","حدد النص وانسخه يدوياً":"Select the text and copy it","لا تملك صلاحية الإدارة":"You do not have admin rights","تم الدخول ✓":"Signed in ✓","أُلغيت صلاحية الإدارة لهذا الحساب":"Admin rights were removed from this account","الرمز الجديد (4 إلى 6 أرقام)":"New password (4 to 6 digits)","أعد كتابة الرمز الجديد":"Repeat the new password","الرمز من 4 إلى 6 أرقام":"Password must be 4 to 6 digits","الرمزان غير متطابقين":"Passwords do not match","تم تغيير رمزك ✓":"Password changed ✓","🔑 غيّر رمزك المؤقت":"🔑 Change your temporary password","اختر رمزاً جديداً لا يعرفه غيرك قبل المتابعة.":"Choose a new password only you know.","حفظ ومتابعة":"Save and continue","رُفض الطلب أو انتهت مدته":"Request rejected or expired","ما زال بانتظار موافقة المسؤول":"Still awaiting admin approval","⏳ بانتظار موافقة المسؤول":"⏳ Awaiting admin approval","رقم طلبك:":"Request number:","أخبر المسؤول بهذا الرقم إن سألك. اترك الصفحة مفتوحة أو ارجع إليها من هذا الجهاز.":"Give the admin this number if asked. Keep this page open or return on this device.","هل وافق المسؤول؟ تحقق الآن":"Approved? Check now","رمزك الجديد (4 إلى 6 أرقام)":"Your new password (4 to 6 digits)","أعد كتابته":"Repeat it","✅ تمت الموافقة، اختر رمزك":"✅ Approved, choose your password","حفظ ودخول":"Save and sign in","حُفظ اسم المستخدم ✓":"Username saved ✓","حفظ اسم الدخول":"Save username","تم قبول الحساب ✓":"Account approved ✓","رُفض الحساب":"Account rejected","👤 حسابات بانتظار موافقتك":"👤 Accounts awaiting your approval","قبول":"Approve","رفض":"Reject","لا يوجد رابط تجريبي (API_URL_TEST)":"No test link (API_URL_TEST)","ردّ غير متوقع من الخادم، تأكد أن النشر على Anyone":"Unexpected server reply, check deployment access is Anyone","أدخل اسمك ورمزك من جديد":"Enter your name and password again","تغيير الموظف":"Switch employee","استُعيدت مسودة طلبك":"Your draft order was restored","👁️ أنت تعاين واجهة الموظف":"👁️ Previewing the employee view","العودة للإدارة":"Back to admin","رجوع إلى دخول الموظفين":"Back to staff sign in","⚙️ دخول المسؤول":"⚙️ Admin sign in","أدخل رمزك السري لتتمكن من الطلب وتعديل طلبك.":"Enter your password to order and edit your order.","اختر رمزاً من 4 إلى 6 أرقام لحماية طلباتك. ستحتاجه لتعديل طلبك أو إلغائه من أي جهاز، ولا يستطيع غيرك تعديله بدونه. تذكّره جيداً.":"Choose a 4–6 digit password to protect your orders. You need it to edit or cancel from any device. Remember it.","حان موعد الإغلاق":"Closing time reached","متبقٍ":"Remaining","ساعة":"hours","دقيقة":"minutes","ℹ️ لم يُحدَّد وقت إغلاق، لذلك لا يظهر أي تنبيه أو عدّاد للموظفين.":"ℹ️ No closing time set, so staff see no warning or countdown.","⚠️ الإغلاق التلقائي ملغى لهذا اليوم لأنك أعدت فتح الطلبات يدوياً، فلا يظهر العدّاد.":"⚠️ Auto-close is off today because you reopened ordering.","تفعيل الإغلاق التلقائي لليوم":"Turn on auto-close for today","✅ مفعّل: يرى الموظفون تنبيه إغلاق الطلبات الساعة":"✅ On: staff see that ordering closes at","🔔 لتفعيل إشعاراتك: الإدارة ← «معاينة واجهة الموظف»، ثم اختر اسمك وأدخل رمزك.":"🔔 To enable notifications: Admin → preview employee view, choose your name and enter your password.","🔔 لتصلك الإشعارات: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتح الموقع من الأيقونة.":"🔔 For notifications: tap Share, “Add to Home Screen”, then open from the icon.","⚠️ تعذر تشغيل الإشعارات:":"⚠️ Could not start notifications:","⚠️ لم تعمل خدمة الإشعارات. تحقق من الإنترنت ومن مانع الإعلانات ثم أعد فتح التطبيق.":"⚠️ Notification service failed. Check internet and ad blocker, then reopen.","⏳ جارٍ تجهيز الإشعارات…":"⏳ Preparing notifications…","⚠️ هذا المتصفح لا يدعم الإشعارات. جرّب Chrome، أو Safari على الآيفون.":"⚠️ This browser does not support notifications. Try Chrome, or Safari on iPhone.","الإشعارات محظورة، فعّلها من إعدادات الجهاز":"Notifications are blocked, allow them in device settings","تم تفعيل الإشعارات ✓":"Notifications enabled ✓","تعذر تفعيل الإشعارات":"Could not enable notifications","أُرسل الإشعار إلى المشتركين ✓":"Notification sent ✓","لا يوجد مستلمون":"No recipients","لم تتم إضافة أسماء الموظفين بعد. أضفهم من تبويب الإدارة.":"No employees yet. Add them in Admin.","مرحباً":"Hello","🔒 أُغلق استقبال الطلبات تلقائياً الساعة":"🔒 Ordering closed automatically at","بصفتك مسؤولاً يمكنك إضافة الطلبات وتعديلها وإلغاؤها رغم الإغلاق.":"As admin you can still add, edit and cancel orders.","سيتم إغلاق استقبال الطلبات اليوم الساعة":"Ordering closes today at","بعد هذا الوقت لن يمكن إضافة الطلبات أو تعديلها أو إلغاؤها.":"After that, orders cannot be added, edited or cancelled.","🗳️ يبدأ التصويت على مطعم اليوم الساعة":"🗳️ Voting for today's restaurant starts at","، ويُفتح الطلب بعد اعتماد المطعم.":", ordering opens once a restaurant is approved.","⚖️ تعادل في التصويت بين":"⚖️ Vote tied between",". يُفتح الطلب بعد اعتماد المسؤول للمطعم.":". Ordering opens after the admin picks.","⚠️ أحد أصناف طلبك نفد اليوم، عدّل طلبك":"⚠️ An item in your order is sold out, please edit","الإجمالي (تقديري):":"Total (estimate):","صنف":"items","من":"From","آخر طلب لك من":"Your last order from","إنقاص":"Less","زيادة":"More","(تقديري)":"(estimate)","أُضيف:":"Added:","· في طلبك:":"· in your order:","تُعرض أول 30 نتيجة، أكمل الكتابة لتضييق البحث.":"Showing first 30 results, type more to narrow.","بحث عن صنف":"Search items","📍 نقطة الاستلام:":"📍 Pickup point:","تم تحديث الحالة ✓":"Status updated ✓","تغيير حالة كل الطلبات…":"Change status of all orders…","تغيير كل الطلبات إلى «":"Change all orders to “","الحالة":"Status","آخر تغيير:":"Last change:","مثال: الاستقبال، الطابق الأول":"e.g. Reception, first floor","📍 نقطة استلام الطلبات":"📍 Order pickup point","اتركه فارغاً لإخفائه.":"Leave empty to hide.","تم الحفظ ✓":"Saved ✓","حفظ الموقع":"Save location","تغيّر الطلب، حُدّث نص الرسالة":"Order changed, message updated","أضف رقم الهاتف أو واتساب من الإدارة ← المطاعم.":"Add a phone or WhatsApp number in Admin → Restaurants.","📞 اتصال":"📞 Call","رسالة واتساب":"WhatsApp message","إرسال عبر واتساب":"Send via WhatsApp","إزالة من المفضلة":"Remove from favourites","إضافة إلى المفضلة":"Add to favourites","🗑️ حذف طلبات (":"🗑️ Delete orders (","يُحذف طلب الموظف المحدد فقط. لا تتأثر الأصوات ولا بقية الطلبات.":"Only this employee's order is deleted. Votes and other orders are unaffected.","تم حذف طلب":"Order deleted for","مسجّل سداد، تأكيد الحذف؟":"Payment recorded, delete anyway?","تأكيد الحذف؟":"Confirm delete?","🔓 إعادة فتح الطلبات":"🔓 Reopen ordering","🔒 إغلاق الطلبات":"🔒 Close ordering","📣 وصل الطلب":"📣 Order arrived","💰 تذكير بالدفع":"💰 Payment reminder","✅ تأكيد استلام الطلبية وإنهاؤها":"✅ Confirm order received and finish","اضغط للتأكيد — التوصيل:":"Tap to confirm — delivery:","(لا يمكن التراجع)":"(cannot be undone)","تم إنهاء الطلبية ✓":"Order finished ✓","✅ تم استلام طلبية اليوم":"✅ Today's order received","رسوم التوصيل الإجمالية":"Total delivery fee","تخص الطلبية الحالية فقط، وتُوزَّع على":"Applies to the current order only, split between","موظف:":"employees:","لكل واحد":"each","⚠️ طلبات تحوي أصنافاً نفدت:":"⚠️ Orders with sold-out items:","لم يطلبوا بعد (":"Not ordered yet (","✏️ تعديل الأسعار الفعلية بعد الشراء":"✏️ Edit actual prices after purchase","غيّر سعر أي صنف تغيّر عند المطعم، وتُعاد حساب مبالغ كل من طلبه. لا يتغير سعر الصنف في المنيو.":"Change prices the restaurant changed; amounts are recalculated. Menu prices stay.","تم تحديث الأسعار ✓":"Prices updated ✓","حفظ الأسعار":"Save prices","💰 المبالغ المستحقة —":"💰 Amounts due —","\n\nالإجمالي:":"\n\nTotal:","\nشامل توصيل":"\nIncluding delivery","على كل شخص":"per person","المبالغ المستحقة على الموظفين":"Amounts due from employees","📤 مشاركة / نسخ للمجموعة":"📤 Share / copy to group","نص جاهز للإرسال للمطعم":"Message ready for the restaurant","📤 مشاركة / نسخ":"📤 Share / copy","💳 بعد إنهاء الطلبية يظهر زر الدفع في أعلى هذه الصفحة، في بطاقة «مستحقاتك غير المسدّدة».":"💳 After the order is finished, a pay button appears at the top under your unpaid dues.","⚠️ تعذر تحميل مستحقاتك:":"⚠️ Could not load your dues:","⚠️ عليك دين سابق:":"⚠️ Previous debt:","(يُسدَّد للمسؤول)":"(pay to the admin)","رصيدك لدى المسؤول:":"Your balance with admin:","يوم غير مسدّد · القيمة تقديرية":"unpaid days · estimate","⏳ أبلغتَ بالسداد عن":"⏳ You reported payment for","يوم، وبانتظار تأكيد المسؤول":"days, awaiting admin confirmation","أصناف طلبك السابق لم تعد في القائمة":"Items from your last order are no longer listed","أُضيف الطلب، وتعذّر":"Order added, could not add","صنف لم يعد متاحاً":"items no longer available","أُضيف آخر طلب لك، راجعه ثم أكّد ✓":"Last order added, review and confirm ✓","اختر اسمك وأدخل رمزك السري من تبويب «طلبي» لعرض إشعاراتك.":"Choose your name and enter your password in “My order” to see notifications.","المبلغ (تقديري):":"Amount (estimate):","تعذر تحميل معلومات الدفع، أغلق النافذة وحاول مجدداً.":"Could not load payment info, close and retry.","تم نسخ العنوان ✓":"Address copied ✓","حدد العنوان وانسخه يدوياً":"Select the address and copy it","أبلغت بالسداد عن هذا الطلب":"You reported payment for this order","تم تأكيد":"Confirmed","دفعة":"payments","💳 بلاغات السداد":"💳 Payment reports","🔄 تحديث":"🔄 Refresh","تعذر تحديث القائمة:":"Could not refresh:","لم يصل رد الخادم، راجع القائمة قبل إعادة المحاولة":"No server reply, check the list before retrying","✅ تم تأكيد":"✅ Confirmed","، وفشلت":", failed","بانتظار التأكيد:":"Awaiting confirmation:","تحديد الكل":"Select all","جارٍ التأكيد…":"Confirming…","تأكيد المدفوعات المحددة —":"Confirm selected payments —","تم رفض البلاغ":"Report rejected","⏳ بانتظار التأكيد":"⏳ Awaiting confirmation","✅ مؤكد:":"✅ Confirmed:","تأكيد الاستلام":"Confirm receipt","لم يصل المبلغ":"Not received","✅ المدفوعات المؤكدة":"✅ Confirmed payments","دفعة ·":"payments ·","الصورة كبيرة، قصّها على رمز QR فقط":"Image too large, crop to the QR code only","ملف غير صالح":"Invalid file","تم حفظ معلومات الدفع ✓":"Payment info saved ✓","حفظ":"Save","👛 حساب الدفع":"👛 Payment account","عنوان المحفظة":"Wallet address","صورة QR Code":"QR code image","اختر اسمك وأدخل رمزك السري من تبويب «طلبي» أولاً":"Choose your name and enter your password in “My order” first","تم التراجع عن الإبلاغ":"Report withdrawn","أُلغي تسجيل الدفع":"Payment record removed","اختر اسمك من تبويب طلبي لعرض سجلك.":"Choose your name in “My order” to see your history.","أدخل رمزك السري من تبويب «طلبي» لعرض سجلك.":"Enter your password in “My order” to see your history.","(من أصل":"(of","— مسدّد":"— paid","💰 المستحقات الشهرية —":"💰 Monthly dues —","\n\nالمتبقي:":"\n\nRemaining:","📤 مشاركة / نسخ المستحقات":"📤 Share / copy dues","⬇️ تصدير الشهر إلى Excel":"⬇️ Export month to Excel","الكل":"All","🔔 أبلغوا":"🔔 Reported","عليهم متبقٍ":"With balance due","✅ مسدّد":"✅ Paid","لم يصل رد الخادم، راجع السجل قبل إعادة المحاولة":"No server reply, check the history before retrying","الفترة":"Period","كل الشهر (المدفوعات الكاملة)":"Whole month (full payments)","يوم":"Day","لا يوجد أحد في هذه القائمة.":"Nobody in this list.","تحديد":"Select","✅ دُفع":"✅ Paid","🔔 تأكيد الدفع":"🔔 Confirm payment","تسجيل دفع":"Record payment","🔔 تأكيد":"🔔 Confirm","مسدّد":"Paid","✅ تسجيل سداد كل الأيام":"✅ Mark all days paid","يوم ·":"days ·","المتبقي:":"Remaining:","· مسدّد":"· paid","✅ مسدّد بالكامل":"✅ Fully paid","يُعتمد المطعم الأكثر أصواتاً":"The restaurant with most votes is chosen","عند الساعة":"at","بعد أن يعتمده المسؤول":"once the admin approves it","، ثم يُفتح الطلب. يمكنك تغيير صوتك قبل الاعتماد.":", then ordering opens. You can change your vote until then.","صوت":"votes","عدد المصوّتين:":"Voters:","بدء تصويت جديد سيمسح أصوات اليوم ويلغي المطعم المعتمد. هل تريد المتابعة؟":"A new vote clears today's votes and chosen restaurant. Continue?","بدأ تصويت جديد ✓":"New vote started ✓","مطعم محدد:":"Chosen restaurant:","مطعم محدد (لم يُختر بعد)":"Fixed restaurant (not chosen)","انتهى التصويت":"Voting ended","تصويت جارٍ":"Voting in progress","حتى":"until","كل المطاعم متاحة":"All restaurants available","بلا إغلاق تلقائي":"No auto-close","الإغلاق التلقائي ملغى لليوم":"Auto-close off today","يُغلق الطلب":"Ordering closes","اليوم:":"Today:","المهلة من 0 إلى 240 دقيقة":"Delay must be 0 to 240 minutes","تم حفظ المهلة ✓":"Delay saved ✓","الساعة":"Hour","الدقيقة":"Minute","اختر الساعة أولاً":"Choose the hour first","مسح":"Clear","🏪 مطعم اليوم":"🏪 Today's restaurant","مطعم محدد":"Fixed restaurant","🗳️ تصويت":"🗳️ Vote","كل المطاعم":"All restaurants","اختر المطعم":"Choose restaurant","— اختر مطعماً —":"— Choose a restaurant —","🗳️ اختير تلقائياً حسب نتيجة التصويت.":"🗳️ Chosen automatically by vote.","يرى الموظفون هذا المطعم فقط.":"Staff see only this restaurant.","يصوّت الموظفون ولا يُفتح الطلب حتى يُعتمد المطعم الفائز: تلقائياً عند انتهاء الوقت إن حدّدته، أو بزر الاعتماد.":"Staff vote; ordering opens once the winner is approved, automatically at end time if set, or by button.","ينتهي التصويت الساعة (اختياري)":"Voting ends at (optional)","مهلة الطلب بعد انتهاء التصويت (بالدقائق)":"Ordering time after voting (minutes)","يُغلق استقبال الطلبات تلقائياً بعد هذه المهلة من وقت انتهاء التصويت.":"Ordering closes this long after voting ends.","المصوّتون:":"Voters:","انتهى وقت التصويت،":"Voting time ended,","والفائز:":"winner:","والنتيجة تعادل":"result is a tie","ولا أصوات":"no votes","✅ اعتماد الفائز:":"✅ Approve winner:","⚖️ تعادل، اختر المطعم المعتمد:":"⚖️ Tie, choose the restaurant:","✅ اعتماد":"✅ Approve","لا أصوات بعد":"No votes yet","يختار كل موظف من أي مطعم يشاء.":"Each employee chooses any restaurant.","⏰ إغلاق الطلبات":"⏰ Order closing","الإغلاق التلقائي كل يوم الساعة (اختياري)":"Daily auto-close time (optional)","اتركه فارغاً لتعطيله. يظهر للموظفين تنبيه بهذا الوقت أعلى صفحة الطلب مع الوقت المتبقي. يُحتسب بتوقيت مشروع Apps Script.":"Leave empty to disable. Staff see this time and countdown. Uses the Apps Script time zone.","إغلاق الطلبات ورسوم التوصيل يدوياً من تبويب الملخص.":"Close ordering and set delivery fee in Summary.","🗳️ نتيجة آخر تصويت (":"🗳️ Last vote result (","🚫 أصناف نفدت اليوم":"🚫 Sold out today","اضغط الصنف لتعطيله لهذا اليوم فقط، ويعود تلقائياً غداً دون حذفه من القائمة.":"Tap an item to disable it today only.","التاريخ":"Date","الموظف":"Employee","المطعم":"Restaurant","الصنف":"Item","الكمية":"Quantity","سعر الوحدة":"Unit price","ملاحظات":"Notes","عدد الأيام":"Days","حصة التوصيل":"Delivery share","الإجمالي المستحق (مقرّب للأعلى)":"Total due (rounded up)","عدد الأصناف":"Items count","المجموع":"Sum","الطلبات":"Orders","الموظفون":"Employees","المطاعم":"Restaurants","الأيام":"Days","لا توجد طلبات لتصديرها":"No orders to export","تم تجهيز ملف Excel ✓":"Excel file ready ✓","🗳️ سجل التصويت":"🗳️ Vote log","اليوم":"Today","تعذر تحميل السجل:":"Could not load log:","لا توجد أصوات مسجلة في هذا اليوم.":"No votes that day.","لم يصوّتوا (":"Did not vote (","الجميع صوّت":"Everyone voted","🛡️ لديك صلاحية مسؤول":"🛡️ You have admin rights","ادخل بحسابك الشخصي، دون كلمة سر الإدارة.":"Sign in with your own account, no admin password needed.","دخول لوحة الإدارة":"Open admin panel","الرمز السري للإدارة":"Admin password","🔐 دخول المسؤول":"🔐 Admin sign in","الرمز غير صحيح":"Wrong password","دخول":"Sign in","👁️ معاينة واجهة الموظف":"👁️ Preview employee view","تم تسجيل الخروج من وضع الإدارة":"Signed out of admin mode","المعاينة تعرض الموقع كما يراه الموظف وتعود منها بضغطة، أما الخروج":"Preview shows the employee view with one tap back, but signing out","فيحتاج إدخال الرمز مرة أخرى.":"requires the password again.","فيعيدك إلى واجهة الموظف.":"returns you to the employee view.","📊 اليوم":"📊 Today","👥 الأشخاص":"👥 People","⚙️ الإعدادات":"⚙️ Settings","🗳️ الأصوات":"🗳️ Votes","💳 المدفوعات":"💳 Payments","📒 الحركات":"📒 Transactions","العملة":"Currency","رمز العملة (اختياري)":"Currency symbol (optional)","يظهر بجانب كل المبالغ في التطبيق.":"Shown next to all amounts.","المطاعم والأصناف":"Restaurants and items","اكتب كل صنف في سطر بهذا الشكل: اسم الصنف | السعر":"One item per line: item name | price","نقداً":"Cash","تحويل بنكي":"Bank transfer","محفظة إلكترونية":"E-wallet","أخرى":"Other","المبلغ المستلم":"Amount received","خصم من الرصيد":"Deduct from balance","له رصيد":"Has credit","عليه دين":"Owes","لا يوجد رصيد لهذا الموظف":"No balance for this employee","تم السداد من الرصيد ✓":"Paid from balance ✓","تأكيد الخصم":"Confirm deduction","إلغاء":"Cancel","— قيمة الطلب:":"— order value:","رصيده الآن:":"Current balance:","يبقى عليه دين:":"Still owes:","يصبح رصيده صفراً":"Balance becomes zero","لن يُسجَّل استلام أي مال.":"No money received will be recorded.","مبلغ غير صالح:":"Invalid amount:","المرجع (اختياري)":"Reference (optional)","تأكيد السداد":"Confirm payment","👛 أرصدة الموظفين":"👛 Employee balances","لا توجد أرصدة.":"No balances.","موظف غير نشط":"Inactive employee","له":"Credit","عليه":"Debt","استرداد":"Refund","تصحيح":"Correction","تصحيح (موجب أو سالب)":"Correction (positive or negative)","اختر الموظف":"Choose employee","المبلغ":"Amount","ملاحظة (إلزامية للتصحيح)":"Note (required for correction)","سُجلت الحركة ✓":"Transaction saved ✓","تسجيل الحركة":"Record transaction","➕ حركة يدوية":"➕ Manual transaction","تُضاف إلى رصيد الموظف ولا تغيّر حالة الطلبات. الاسترداد ينقص الرصيد.":"Changes the balance, not order status. A refund reduces the balance.","📒 دفتر الحركات":"📒 Ledger","عرض الدفتر":"Show ledger","مرجع:":"Reference:","طلب":"Order","سجّلها:":"Recorded by:","لا توجد حركات بعد.":"No transactions yet.","تحميل الأقدم":"Load older","تعذر التحديث:":"Could not update:","لم يطلبوا":"Not ordered","إجمالي التكلفة":"Total cost","غير مسدد اليوم":"Unpaid today","مستحقات قديمة":"Older dues","· دين رصيد":"· balance debt","لا يوجد.":"None.","اضغط على أي مؤشر لعرض تفاصيله.":"Tap a figure for details.","وقت الإغلاق اليوم:":"Closing time today:","أحدث الطلبات":"Latest orders","الوقت":"Time","الرمز الحالي":"Current password","الرمز الجديد (8 خانات على الأقل)":"New password (8+ characters)","🔑 تغيير كلمة سر الإدارة":"🔑 Change admin password","الرمز الحالي غير صحيح":"Current password is wrong","الرمز الجديد 8 خانات على الأقل":"New password needs 8+ characters","تم تغيير الرمز ✓":"Password changed ✓","تغيير الرمز":"Change password","📜 سجل العمليات الإدارية":"📜 Admin activity log","عرض السجل":"Show log","من:":"From:","← إلى:":"← to:","بواسطة":"By","لا توجد عمليات بعد.":"No activity yet.","🔑 طلبات الرمز":"🔑 Password requests","لا توجد طلبات.":"No requests.","تمت الموافقة ✓":"Approved ✓","رُفض الطلب":"Request rejected","· رقم":"· no.","✅ وافقت":"✅ Approved","للمسؤول الرئيسي فقط":"Main admin only","موافقة":"Approve","تأكد أن الموظف نفسه هو من طلب (اسأله عن رقم الطلب) قبل الموافقة.":"Make sure the employee really made the request (ask the number).","اسم مكرر:":"Duplicate name:","تم حفظ الموظفين ✓":"Employees saved ✓","اسم الموظف":"Employee name","تصفير الرمز السري":"Reset password","سيُصفَّر ✓":"Will reset ✓","🔑 تصفير":"🔑 Reset","لم يفعّل الإشعارات":"Notifications not enabled","رمز مؤقت لـ":"Temporary password for","سيُطلب منه تغييره عند أول دخول.":"They must change it at first sign-in.","تم حفظ الرمز ✓":"Password saved ✓","حفظ الرمز":"Save password","رمز مؤقت جديد":"New temporary password","⚠️ عيّن رمزاً":"⚠️ Set a password","إلغاء صلاحية المسؤول من":"Remove admin rights from","منح":"Grant","صلاحية مسؤول؟":"admin rights?","أُلغيت الصلاحية ✓":"Rights removed ✓","مُنحت الصلاحية. عيّن له رمزاً ليتمكن من الدخول":"Rights granted. Set a password so they can sign in","مُنحت الصلاحية ✓":"Rights granted ✓","إلغاء صلاحية المسؤول":"Remove admin rights","منح صلاحية مسؤول":"Grant admin rights","🛡️ مسؤول":"🛡️ Admin","يديره المسؤول الرئيسي":"Managed by main admin","· سيُصفَّر":"· will reset","الموظفون (":"Employees (","عدّل الاسم مباشرة وستبقى طلبات الموظف وسجلّه كما هي. زر 🔑 يصفّر رمزه السري إذا نسيه (سيختار رمزاً جديداً)، و✕ يعطّل الموظف بعد الضغط على حفظ، مع الاحتفاظ بطلباته ومدفوعاته.":"Edit names directly; history is kept. 🔑 resets a forgotten password, ✕ deactivates after saving, keeping orders and payments.","🔔 فعّل الإشعارات (":"🔔 Notifications on (",") · 🔕 لم يفعّلها":") · 🔕 off","➕ إضافة موظف":"➕ Add employee","حفظ الموظفين":"Save employees","غير النشطين":"Inactive","أُعيد تنشيط":"Reactivated","إعادة تنشيط":"Reactivate","اسم المطعم":"Restaurant name","شاورما دجاج | 120\nبرجر لحم | 150":"Chicken shawarma | 120\nBeef burger | 150","مثال: الطلب قبل 11، اسأل عن أبو محمد":"e.g. Order before 11, ask for Abu Mohammad","اكتب اسم المطعم":"Enter restaurant name","حفظ التعديلات":"Save changes","إضافة المطعم":"Add restaurant","اضغط مرة أخرى للتأكيد":"Tap again to confirm","حذف المطعم":"Delete restaurant","تم الحذف":"Deleted","➕ مطعم جديد":"➕ New restaurant","الاسم":"Name","الأصناف":"Items","رقم الهاتف":"Phone number","رقم واتساب (مع رمز الدولة)":"WhatsApp number (with country code)","ملاحظات التواصل":"Contact notes","تم":"Done","أنت تفتح الموقع من داخل تطبيق آخر (واتساب/تيليجرام/فيسبوك...).\nاضغط ⋮ أو أيقونة المشاركة ثم «فتح في المتصفح» (Chrome على أندرويد، Safari على آيفون)، ثم اضغط هذا الزر مرة أخرى.":"You opened the site inside another app.\nTap ⋮ or Share, “Open in browser” (Chrome / Safari), then tap this button again.","على الآيفون:\n1) افتح الموقع في Safari.\n2) اضغط زر المشاركة ⬆️ أسفل الشاشة.\n3) اختر «إضافة إلى الشاشة الرئيسية».":"On iPhone:\n1) Open the site in Safari.\n2) Tap Share ⬆️.\n3) Choose “Add to Home Screen”.","من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\nإن لم يظهر الخيار فافتح الموقع في Chrome.":"From the browser menu ⋮ choose “Install app” or “Add to Home screen”.\nIf missing, open in Chrome.","تعذر تحميل البيانات:":"Could not load data:","تأكد من إعدادات النشر":"Check deployment settings","تعذر التحديث، يُعرض آخر ما حُفظ":"Could not refresh, showing saved data","تاريخ غير صالح":"Invalid date","الموظف غير موجود":"Employee not found","هذا الحساب غير نشط، راجع المسؤول":"This account is inactive, contact the admin","الرمز السري من 4 إلى 6 أرقام":"Password must be 4 to 6 digits","محاولات خاطئة كثيرة، حاول بعد 10 دقائق أو اطلب من المسؤول":"Too many wrong attempts, wait 10 minutes or ask the admin","لا يوجد رمز لهذا الموظف، اطلبه من المسؤول":"No password for this employee, ask the admin","حساب هذا المسؤول يديره المسؤول الرئيسي فقط":"Only the main admin manages this account","حالة غير صالحة":"Invalid status","الحد الأقصى للمفضلة 50 صنفاً":"Maximum 50 favourites","لا يمكن تعديل غير طلبات اليوم":"Only today's orders can be edited","الطلب مسدّد أو أُبلغ بسداده، راجع المسؤول":"Order is paid or reported paid, contact the admin","الصنف غير موجود في القائمة:":"Item not in menu:","غيّر ADMIN_CODE في Code.gs أولاً: الإدارة معطّلة ما دام الرمز الافتراضي":"Change ADMIN_CODE in Code.gs first","محاولات خاطئة كثيرة على الإدارة، حاول بعد 10 دقائق":"Too many admin attempts, wait 10 minutes","رمز الإدارة غير صحيح":"Wrong admin password","هذه العملية للمسؤول الرئيسي فقط":"Main admin only","شهر غير صالح":"Invalid month","غير مصرح":"Not authorised","طلب غير معروف":"Unknown request","يبدأ التصويت الساعة":"Voting starts at","الطلب فارغ":"Order is empty","تعادل في التصويت، انتظر اعتماد المسؤول للمطعم":"Vote tied, wait for the admin","التصويت على المطعم جارٍ، انتظر اعتماد المطعم":"Voting in progress, wait for approval","نفد هذا الصنف اليوم:":"Sold out today:","الطلب اليوم من المطعم المعتمد فقط، حدّث الصفحة":"Only the approved restaurant today, refresh","رقم الهاتف غير صالح":"Invalid phone number","اكتب رقم واتساب مع رمز الدولة، مثل 963 ثم الرقم":"Enter WhatsApp with country code, e.g. 963…","لا يمكنك تعديل أو حذف حساب مسؤول:":"You cannot edit or delete an admin:","التصويت غير متاح الآن":"Voting is not available now","المطعم غير موجود":"Restaurant not found","تعذر الإبلاغ: إما سبق الإبلاغ أو لم تُنهَ الطلبية بعد":"Already reported, or order not finished yet","الطلب غير موجود":"Order not found","وقت الإغلاق غير صالح":"Invalid closing time","وقت انتهاء التصويت غير صالح":"Invalid voting end time","قائمة الأصناف غير صالحة":"Invalid item list","حُفظ الإشعار في الجرس، لكن الإرسال للهاتف تعذر:":"Saved in the bell, but phone sending failed:","أضف ONESIGNAL_KEY في Script Properties":"Add ONESIGNAL_KEY in Script Properties","لا يوجد بين المستلمين من فعّل الإشعارات":"No recipient has notifications enabled","معرّف غير صالح":"Invalid ID","نوع غير صالح":"Invalid type","مبلغ غير صالح":"Invalid amount","اكتب سبب التصحيح":"Enter the reason for correction","اختر طريقة الدفع":"Choose payment method","صورة QR غير صالحة أو كبيرة":"QR image invalid or too large","الطلب لم يعد موجوداً":"Order no longer exists","لم يعد بانتظار التأكيد":"No longer awaiting confirmation","عُدّل الطلب، راجعه من جديد":"Order was edited, review again","الطلب مسدّد مسبقاً":"Order already paid","اختر رمزاً مختلفاً عن المؤقت":"Choose a different password from the temporary one","الرمز المؤقت غير صحيح":"Wrong temporary password","اكتب اسمك بالعربية":"Enter your name in Arabic","اسم المستخدم: أحرف إنجليزية وأرقام ونقطة، 3 خانات على الأقل":"Username: English letters, digits and dot, 3+ characters","كلمة السر من 4 إلى 6 أرقام":"Password must be 4 to 6 digits","طلبات كثيرة بانتظار الموافقة، راجع المسؤول":"Too many pending requests, contact the admin","هذا الاسم مسجل، راجع المسؤول":"This name is registered, contact the admin","الطلب لم يعد موجوداً، حدّث الصفحة":"Order no longer exists, refresh","اسم المستخدم غير معروف":"Unknown username","يوجد طلب سابق لهذا الاسم، راجع المسؤول":"A request already exists for this name, contact the admin","الطلب غير موافق عليه أو انتهت مدته":"Request not approved or expired","الطلب تغيّر أو انتهت مدته، حدّث القائمة":"Request changed or expired, refresh","نوع إشعار غير معروف":"Unknown notification type"});
+for(const[k,v]of [["⚖️ تعادل في التصويت", "⚖️ Vote tied"], [". اعتمد المطعم من الإدارة ← الإعدادات", ". Approve one in Admin → Settings"], ["تعادل بين: ", "Tie between: "], ["🍽️ وصل الطلب", "🍽️ Order arrived"], ["طلبك وصل، تفضل باستلامه", "Your order is here, please collect it"], [" من: ", " from: "], ["💰 تذكير بالدفع", "💰 Payment reminder"], ["عليك مستحقات غداء، افتح الموقع لمعرفة المبلغ", "You have lunch dues, open the app for the amount"], ["🗳️ صوّت على مطعم اليوم", "🗳️ Vote for today's restaurant"], ["التصويت مفتوح الآن", "Voting is open"], ["⏰ لا تنسَ طلبك", "⏰ Don't forget your order"], ["يُغلق الطلب الساعة ", "Ordering closes at "], ["💳 بلاغ سداد", "💳 Payment report"], [" أبلغ بالسداد، راجع المدفوعات", " reported a payment, check Payments"], ["⚠️ لم يتم تأكيد الدفع", "⚠️ Payment not confirmed"], ["لم يؤكد المسؤول سداد طلب يوم ", "Admin did not confirm payment for the order of "], ["، راجعه", ", please check"], ["✅ تم تأكيد دفعتك", "✅ Payment confirmed"], ["تم تأكيد سداد طلب يوم ", "Payment confirmed for the order of "], [" بمبلغ ", " amount "], ["👤 حساب جديد", "👤 New account"], [") بانتظار موافقتك", ") is awaiting your approval"], ["🔑 طلب رمز دخول", "🔑 Password request"], [" يطلب رمزاً، رقم الطلب ", " requests a password, request no. "]])D[k.trim()]??=v.trim();
+D['يبقى له رصيد:']='Remaining credit:';
+D['مثبّت']='Installed';
+Object.assign(D,{'اسمك بالإنجليزية':'Your name in English','اكتب اسمك بالإنجليزية':'Enter your name in English','اكتب اسمك بالأحرف الإنجليزية':'Please write your name in English letters','الاسم بالإنجليزية':'Name in English','حفظ الاسم':'Save name','حُفظ الاسم ✓':'Name saved ✓','⚠️ ينقصه الاسم الإنجليزي':'⚠️ English name missing'});
+Object.assign(D,{'حذف نهائي':'Delete permanently','حُذف الحساب نهائياً ✓':'Account deleted ✓','حذف حساب نهائياً':'Account permanently deleted','لا يُحذف إلا حساب غير نشط':'Only inactive accounts can be deleted','لا يمكن الحذف: عليه مستحقات غير مسددة':'Cannot delete: this person has unpaid dues','لا يمكن الحذف: رصيده ليس صفراً':'Cannot delete: the balance is not zero'});
+const EMO=/(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*|✕|✓)/u;
+for(const[k,v]of Object.entries(D)){const a=k.split(EMO),b=v.split(EMO);if(a.length>1&&a.length===b.length)a.forEach((x,i)=>{if(/[\u0621-\u064A]/.test(x))D[x.trim()]??=b[i].trim()})}
+let F=Object.keys(D).filter(k=>k.length>=6||/^(صنف|يوم|صوت|ساعة|دفعة)/.test(k)).sort((a,b)=>b.length-a.length);
+const P=[[/^(.*?)متبقٍ (?:(\d+) ساعة(?: و ?)?)?(?:(\d+) دقيقة)?$/,(a,p,h,m)=>p+[h&&h+' h',m&&m+' min'].filter(Boolean).join(' ')+' left'],[/^(\d+) صنف$/,'$1 items'],[/^(\d+) يوم$/,'$1 days'],[/^(\d+) صوت$/,'$1 votes']];
+const PRE=[['مرحباً ','Hello '],['الإجمالي (تقديري): ','Total (estimate): '],['المبلغ (تقديري): ','Amount (estimate): '],['رصيدك لدى المسؤول: ','Your balance: '],['📍 نقطة الاستلام: ','📍 Pickup point: '],['🔒 أُغلق استقبال الطلبات تلقائياً الساعة ','🔒 Ordering closed automatically at '],['آخر طلب لك من ','Your last order from '],['من ','From '],['عدد المصوّتين: ','Voters: ']];
+// قوالب للجمل التي تتضمن أرقاماً أو أسماء
+const TPL=`الكل ({a})=All ({a})
+🔔 أبلغوا ({a})=🔔 Reported ({a})
+عليهم متبقٍ ({a})=With balance due ({a})
+✅ مسدّد ({a})=✅ Paid ({a})
+مسدّد ({a})=Paid ({a})
+المتبقي: {a}=Remaining: {a}
+الإجمالي: {a}=Total: {a}
+مسدّد {a} من {b}=Paid {a} of {b}
+مسدّد {a}=Paid {a}
+تم تأكيد سداد طلب يوم {a} بقيمة {b}=Payment confirmed for the order of {a}, amount {b}
+تم تأكيد سداد طلب يوم {a} بمبلغ {b}=Payment confirmed for the order of {a}, amount {b}
+لم يؤكد المسؤول سداد طلب يوم {a}، راجعه=The admin did not confirm payment for {a}, please check with them
+{a} أبلغ بالسداد، راجع المدفوعات{b}={a} reported a payment, check payments{b}
+{a} ({b}) بانتظار موافقتك={a} ({b}) is waiting for your approval
+{a} يطلب رمزاً، رقم الطلب {b}={a} is asking for a code, request no. {b}
+{a} يوم غير مسدّد=Unpaid days: {a}
+القيمة تقديرية=Estimated amount
+⚠️ عليك دين سابق: {a} (يُسدَّد للمسؤول)=⚠️ Previous debt: {a} (pay the admin)
+⏳ أبلغتَ بالسداد عن {a} يوم، وبانتظار تأكيد المسؤول=⏳ Payment reported for {a} day(s), waiting for admin confirmation
+✅ تم تأكيد {a} دفعة، وفشلت {b}=✅ Payments confirmed: {a}, failed: {b}
+✅ تم تأكيد {a} دفعة=✅ Payments confirmed: {a}
+تم تأكيد {a} من {b} دفعة=Confirmed {a} of {b} payments
+بانتظار التأكيد: {a}=Waiting for confirmation: {a}
+تأكيد المدفوعات المحددة — {a}=Confirm selected payments — {a}
+✅ مؤكد: {a}=✅ Confirmed: {a}
+{a} دفعة={a} payments
+يوم {a}=Day {a}
+تحديد {a}=Select {a}
+رقم {a}=No. {a}
+الموظفون ({a})=Employees ({a})
+غير النشطين ({a})=Inactive ({a})
+لم يطلبوا بعد ({a})=Not ordered yet ({a})
+لم يصوّتوا ({a}): {b}=Not voted yet ({a}): {b}
+🗑️ حذف طلبات ({a})=🗑️ Delete orders ({a})
+آخر تغيير: {a}=Last change: {a}
+🔔 فعّل الإشعارات ({a} من {b})=🔔 Notifications on ({a} of {b})
+🔕 لم يفعّلها=🔕 not enabled
+المصوّتون: {a}=Voters: {a}
+🗳️ نتيجة آخر تصويت ({a})=🗳️ Last vote result ({a})
+إلغاء صلاحية المسؤول من {a}؟=Remove admin rights from {a}?
+منح {a} صلاحية مسؤول؟=Give {a} admin rights?
+رمز مؤقت لـ {a}=Temporary code for {a}
+أُعيد تنشيط {a}={a} reactivated
+اسم مكرر: {a}=Duplicate name: {a}
+تم حذف طلب {a}=Deleted the order of {a}
+أُضيف: {a}=Added: {a}
+بواسطة {a}=By {a}
+سجّلها: {a}=Recorded by: {a}
+مرجع: {a}=Ref: {a}
+حذف حساب {a} نهائياً؟ لا يمكن التراجع.=Permanently delete the account of {a}? This cannot be undone.
+تعذر الحفظ: {a}=Could not save: {a}`.split('\n').map(l=>{const i=l.indexOf('='),names=[];
+const re=l.slice(0,i).replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{(\w)\}/g,(_,n)=>{names.push(n);return'([\\s\\S]*?)'});
+return[new RegExp('^'+re+'$'),l.slice(i+1),names]});
+const tpl=t=>{for(const[re,out,names]of TPL){const m=t.match(re);if(m)return out.replace(/\{(\w)\}/g,(_,n)=>{const v=m[names.indexOf(n)+1];return D[v]||v})}};
+// قوائم الأسماء المفصولة بفاصلة، والأسماء المسبوقة برمز
+const names=t=>{const p=t.match(/^([◂▸◀▶►•]\s*)([\s\S]+)$/);if(p&&D[p[2]])return p[1]+D[p[2]];
+const a=t.split('، ');if(a.length>1&&a.some(x=>D[x]))return a.map(x=>D[x]||x).join(', ')};
+const one=s=>{const m=s.match(/^(\u2068?)([\s\S]*?)(\u2069?)$/),t=m[2];
+if(Object.hasOwn(D,t))return m[1]+D[t]+m[3];
+const q=tpl(t)??names(t);if(q!=null)return m[1]+q+m[3];
+for(const[r,v]of P)if(r.test(t))return m[1]+t.replace(r,v)+m[3];
+for(const[a,v]of PRE)if(t.startsWith(a)){const x=t.slice(a.length);return m[1]+v+(D[x]||x)+m[3]}
+let o=t;for(const k of F){const x=k.trim(),v=D[k].trim();if(x.length<2)continue;
+if(o.startsWith(x+' ')){const r=o.slice(x.length+1);o=v+' '+(D[r]||r)}if(o.endsWith(' '+x))o=o.slice(0,-x.length)+v;
+if(x.length>8&&o.includes(x))o=o.replace(x,v)}
+return o===t?s:m[1]+o+m[3]};
+const tr=s=>{const t=s.trim();if(!t)return s;const r=Object.hasOwn(D,t)?D[t]:!t.includes(' · ')?one(t):t.split(' · ').map(one).join(' · ');return r===t?s:s.replace(t,()=>r)};
+const walk=n=>{if(n.nodeType===3){if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName))return;const v=tr(n.data);if(v!==n.data)n.data=v;return}
+if(n.nodeType!==1||n.hasAttribute('data-raw'))return;
+for(const a of['placeholder','aria-label','title'])if(n.hasAttribute(a)){const o=n.getAttribute(a),v=tr(o);if(v!==o)n.setAttribute(a,v)}
+n.childNodes.forEach(walk)};
+new MutationObserver(ms=>ms.forEach(m=>m.type==='childList'?m.addedNodes.forEach(walk):walk(m.target))).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+const c=window.confirm.bind(window);window.confirm=s=>c(tr(String(s)));
+window.TR=tr;
+// أسماء الموظفين تأتي من الخادم بعد الدخول، ولا تُحفظ في هذا الملف
+window.ADD_NAMES=l=>{for(const[a,b]of l){D[a]=b;if(a.length>=6&&!F.includes(a))F.push(a)}F.sort((a,b)=>b.length-a.length)};
+})();
