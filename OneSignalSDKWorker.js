@@ -1,6 +1,6 @@
 // حفظ الواجهة على الجهاز: الشبكة أولاً، والنسخة المحفوظة عند انقطاعها أو بطئها
 // عند تغيير رقم النسخة أدناه تُحذف الكاشات القديمة وتأخذ الأجهزة التحديث فوراً
-const CACHE = 'lunch-v31';
+const CACHE = 'lunch-v33';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
@@ -15,7 +15,8 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(r, { ignoreSearch: own });
     if (font && hit) return hit;
-    const net = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; });
+    // no-cache: يتحقق من الخادم ولا يكتفي بنسخة المتصفح القديمة
+    const net = fetch(own ? new Request(r.url, { cache: 'no-cache' }) : r).then(res => { if (res.ok) c.put(r, res.clone()); return res; });
     if (!hit) return net;
     e.waitUntil(net.catch(() => {}));
     return Promise.race([net, new Promise(ok => setTimeout(() => ok(hit), 3000))]).catch(() => hit);

@@ -230,11 +230,11 @@ body.login #menu,body.login #side,body.login #shade{display:none!important}
 .ic.adm-ic{vertical-align:baseline}
 .ic.adm-ic svg.i{vertical-align:-.1em}
 
-/* بطاقة سؤال اليوم: أصغر بنحو 20% */
+/* بطاقة سؤال اليوم: أقصر بتقليل الفراغات والحشو فقط، والخط كباقي البطاقات */
 .card.qcard{padding:14px 15px}
-.qcard h2{font-size:16px!important;margin:0 0 4px}
-.qcard p{margin:4px 0;font-size:14px}
-.qcard .btn{margin-top:7px!important;padding:7px 10px;min-height:42px;font-size:14px!important}
+.qcard h2{margin:0;line-height:1.3}
+.qcard p{margin:8px 0 0;line-height:1.4}
+.qcard .btn{margin-top:8px!important;padding:6px 10px;min-height:44px;line-height:1.3}
 
 /* سطر التصميم: لغة الواجهة فقط */
 html[dir=rtl] .ft>div+div{display:none}
