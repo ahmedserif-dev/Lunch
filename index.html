@@ -1003,6 +1003,8 @@ function updateHero(){
   if(!act){act=el('div',{class:'hact'},el('div',{class:'top'}));h.append(act)}
   act.hidden=out;act.style.display=out?'none':'';
   if(out)txt.append(inst);else $('#sfoot').append(inst);
+  // سطر التصميم: أسفل الشريط بعد الدخول، وأسفل صفحة الدخول قبله
+  $(out?'main':'#side').append($('.ft'));
   inst.style.marginTop=out?'8px':'0';
   $('#logout').hidden=!S.auth;
   const u=$('#uname'),m=!out&&!!S.auth&&S.staff.find(s=>s.id===S.auth.id);

@@ -299,5 +299,8 @@ Object.assign(D,{"😄 الأسئلة":"😄 Questions","➕ سؤال جديد":
 Object.assign(D,{"⏳ بانتظارك":"⏳ Waiting for you","👤 حسابات جديدة":"👤 New accounts"});
 
 Object.assign(D,{"➕ إضافة أسئلة":"➕ Add questions"});
-Object.assign(D,{"القائمة":"Menu","تصغير":"Collapse","توسيع":"Expand","إخفاء القائمة":"Hide menu"});
+Object.assign(D,{"عدد الذين طلبوا:":"Employees who ordered:","اضغط لفتح «طلبي»":"Tap to open “My order”","القائمة":"Menu","تصغير":"Collapse","توسيع":"Expand","إخفاء القائمة":"Hide menu"});
+// الأيقونة تُفصل عن النص عند العرض، فنضيف كل عبارة أيضاً بدونها
+const bare=x=>x.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,'');
+for(const[k,v]of Object.entries(D)){const b=bare(k);if(b&&b!==k&&!Object.hasOwn(D,b))D[b]=bare(v)}
 })();

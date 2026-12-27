@@ -29,13 +29,17 @@ function rHome(){
   }
   if(me&&h.q){
     const x=h.q,tot=x.n.reduce((a,b)=>a+b,0);
-    c.append(hcard(el('h2',{},'😄 سؤال اليوم'),el('p',{},x.t),...x.opts.map((o,i)=>hbtn(o+(x.my!=null&&tot?' — '+Math.round(x.n[i]*100/tot)+'%':'')+(x.my===i?' ✓':''),()=>hsend({op:'qa',i})))));
+    // data-raw: نص السؤال وأجوبته يبقى كما كُتب دون ترجمة
+    const qc=hcard(el('h2',{},'😄 سؤال اليوم'),el('p',{dir:'auto','data-raw':''},x.t),...x.opts.map((o,i)=>{
+      const b=hbtn(o+(x.my!=null&&tot?' — '+Math.round(x.n[i]*100/tot)+'%':'')+(x.my===i?' ✓':''),()=>hsend({op:'qa',i}));
+      b.dir='auto';b.setAttribute('data-raw','');return b}));
+    qc.classList.add('qcard');c.append(qc);
   }
   const vc=(title,sub)=>el('button',{class:'card',style:'display:block;width:100%;margin-top:14px;text-align:start;font:inherit;color:inherit;cursor:pointer',onclick:goOrder},el('h2',{},title),...sub);
   if(S.early)c.append(vc('🗳️ التصويت لم يبدأ',[el('div',{},'يبدأ الساعة '+S.early)]));
   else if(voting()){const t=voteTally();c.append(vc('🗳️ التصويت مفتوح',[...S.rest.map(r=>el('div',{class:'line'},el('span',{},r.name),el('b',{},Math.round((t[r.id]||0)*100/(S.votes.length||1))+'%'))),el('div',{class:'mut'},'اضغط للتصويت')]))}
   else if(tied())c.append(vc('⚖️ تعادل في التصويت',[el('div',{},'بانتظار اعتماد المسؤول')]));
-  else c.append(vc(closed()?'🔒 الطلبات مغلقة':'✅ الطلبات مفتوحة',[el('div',{},'طلب '+S.orders.filter(o=>openL(o).length).length+' من '+S.staff.length),el('div',{class:'mut'},!closed()&&S.cfg.closeAt&&S.cfg.openDay!==key?'تُغلق الساعة '+S.cfg.closeAt:'اضغط لفتح «طلبي»')]));
+  else c.append(vc(closed()?'🔒 الطلبات مغلقة':'✅ الطلبات مفتوحة',[el('div',{},el('span',{},'عدد الذين طلبوا:'),' ',el('bdi',{dir:'ltr'},S.orders.filter(o=>openL(o).length).length+' / '+S.staff.length)),el('div',{class:'mut'},!closed()&&S.cfg.closeAt&&S.cfg.openDay!==key?'تُغلق الساعة '+S.cfg.closeAt:'اضغط لفتح «طلبي»')]));
   if(me&&!S.admin){if(S.duesFor!==S.me)loadDues();const d=duesCard();if(d)c.append(d)}
   if(me&&!S.admin){const nc=notifCard();if(nc)c.append(nc)}
   if(mine){

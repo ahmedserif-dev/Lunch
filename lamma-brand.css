@@ -229,3 +229,14 @@ body.login #menu,body.login #side,body.login #shade{display:none!important}
 /* رفع التاج وأيقونة المسؤول لتحاذي الاسم */
 .ic.adm-ic{vertical-align:baseline}
 .ic.adm-ic svg.i{vertical-align:-.1em}
+
+/* بطاقة سؤال اليوم: أصغر بنحو 20% */
+.card.qcard{padding:14px 15px}
+.qcard h2{font-size:16px!important;margin:0 0 4px}
+.qcard p{margin:4px 0;font-size:14px}
+.qcard .btn{margin-top:7px!important;padding:7px 10px;min-height:42px;font-size:14px!important}
+
+/* سطر التصميم: لغة الواجهة فقط */
+html[dir=rtl] .ft>div+div{display:none}
+#side .ft{margin:auto 0 0;padding:10px 0 0;text-align:center;font-size:12px!important}
+@media(max-width:899px){body.side-mini #side .ft{display:none}}
