@@ -50,25 +50,38 @@ function rHome(){
 }
 
 // إدارة أسئلة اليوم (صفحة الإدارة)
+// كل مقطع سؤال ثم أجوبته في أسطر، وبين السؤالين سطر فارغ. أو سؤال كامل في سطر: السؤال | جواب | جواب
+function parseQs(text){
+  return text.split(/\n\s*\n/).flatMap(b=>{
+    const L=b.split('\n').map(x=>x.trim()).filter(Boolean);
+    return L.every(x=>x.includes('|'))?L.map(x=>x.split('|')):L.length?[L]:[];
+  }).map(q=>q.map(x=>x.trim().replace(/^([0-9٠-٩]+[.)-]|[-•*])\s+/,'').slice(0,100)).filter(Boolean));
+}
 function rQs(){
   if(Date.now()-(S.homeAt||0)>30000){S.homeAt=Date.now();hsend({})}
   const list=S.home?.qs;
   if(!list)return el('p',{class:'mut'},'جارٍ التحميل…');
-  const d=S.qd??={i:-1,t:'',o:''};
-  const t=el('input',{type:'text',maxlength:100,placeholder:'نص السؤال',value:d.t,oninput:e=>d.t=e.target.value});
-  const o=el('textarea',{rows:4,placeholder:'من جوابين إلى أربعة، كل جواب في سطر',oninput:e=>d.o=e.target.value});o.value=d.o;
-  const send=async qs=>{await hsend({op:'qs',qs},'تم الحفظ ✓')};
+  const d=S.qd??={i:-1,o:''};
+  const o=el('textarea',{rows:10,placeholder:d.i<0?'كيف تحب الشاورما؟\nمع ثوم\nمع مخلل\n\nمشروبك مع الغداء؟\nعيران\nكولا\nماء':'السطر الأول للسؤال، ثم كل جواب في سطر',oninput:e=>d.o=e.target.value});o.value=d.o;
+  const send=qs=>hsend({op:'qs',qs},'تم الحفظ ✓');
   const save=async()=>{
-    const q=d.t.trim(),a=d.o.split('\n').map(x=>x.trim()).filter(Boolean);
-    if(!q||a.length<2||a.length>4)return toast('اكتب السؤال ومن جوابين إلى أربعة');
-    if(d.i<0&&list.length>=60)return toast('الحد الأقصى 60 سؤالاً');
-    const qs=list.slice();if(d.i<0)qs.push([q,...a]);else qs[d.i]=[q,...a];
+    const add=parseQs(d.o);
+    if(!add.length)return toast('اكتب سؤالاً واحداً على الأقل');
+    const bad=add.find(q=>q.length<3||q.length>5);
+    if(bad)return toast('«'+bad[0]+'» يحتاج من جوابين إلى أربعة');
+    if(d.i>=0&&add.length>1)return toast('عدّل سؤالاً واحداً فقط');
+    const qs=list.slice();let skip=0;
+    if(d.i>=0)qs[d.i]=add[0];
+    else for(const q of add){if(qs.some(x=>x[0]===q[0]))skip++;else qs.push(q)}
+    if(qs.length>200||JSON.stringify(qs).length>45000)return toast('القائمة كبيرة، احذف أسئلة قديمة أولاً');
     S.qd=null;await send(qs);
+    if(skip)toast('تم الحفظ، وتُرك المكرر: '+skip);
   };
   return el('div',{},
-    hcard(el('h2',{},d.i<0?'➕ سؤال جديد':'✏️ تعديل السؤال'),t,o,hbtn('حفظ السؤال',save,'btn pri'),d.i<0?null:hbtn('إلغاء',()=>{S.qd=null;render()})),
+    hcard(el('h2',{},d.i<0?'➕ إضافة أسئلة':'✏️ تعديل السؤال'),el('p',{class:'mut'},'السؤال ثم أجوبته (2 إلى 4) كل منها في سطر، واترك سطراً فارغاً بين سؤال وآخر.'),o,
+      hbtn('حفظ',save,'btn pri'),d.i<0?null:hbtn('إلغاء',()=>{S.qd=null;render()})),
     el('p',{class:'mut'},list.length?'يظهر سؤال واحد كل يوم بالتناوب. العدد: '+list.length:'لا توجد أسئلة، لذلك لا تظهر البطاقة للموظفين.'),
     ...list.map((x,i)=>hcard(el('b',{},x[0]),el('div',{class:'mut'},x.slice(1).join(' / ')),
-      el('div',{class:'row'},el('button',{class:'btn',style:'flex:1',onclick:()=>{S.qd={i,t:x[0],o:x.slice(1).join('\n')};render();window.scrollTo(0,0)}},'تعديل'),
+      el('div',{class:'row'},el('button',{class:'btn',style:'flex:1',onclick:()=>{S.qd={i,o:x.join('\n')};render();window.scrollTo(0,0)}},'تعديل'),
         el('button',{class:'btn danger',style:'flex:1',onclick:()=>{if(confirm('تأكيد الحذف؟')){S.qd=null;send(list.filter((_,j)=>j!==i))}}},'حذف')))));
 }

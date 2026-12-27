@@ -298,3 +298,5 @@ Object.assign(D,{"الرئيسية": "Home", "📢 إعلان": "📢 Announceme
 Object.assign(D,{"😄 الأسئلة":"😄 Questions","➕ سؤال جديد":"➕ New question","✏️ تعديل السؤال":"✏️ Edit question","حفظ السؤال":"Save question","نص السؤال":"Question"});
 
 Object.assign(D,{"⏳ بانتظارك":"⏳ Waiting for you","👤 حسابات جديدة":"👤 New accounts"});
+
+Object.assign(D,{"➕ إضافة أسئلة":"➕ Add questions"});
