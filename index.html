@@ -173,7 +173,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div class="hero"><div><h1><span class="logo"><img src="lamma-mark.svg" alt="" width="42" height="32"></span><span class="appname">لمّة</span></h1><div class="mut tagline">غداء يجمعنا.. بكل سهولة</div>
 <div class="mut dt"><svg class="i" viewBox="0 -960 960 960" aria-hidden="true"><path d="M180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></svg><span id="date"></span></div>
 <button class="btn sm" id="inst" hidden style="margin-top:8px;width:auto"><svg class="i" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-313 287-506l43-43 120 120v-371h60v371l120-120 43 43-193 193ZM220-160q-24 0-42-18t-18-42v-143h60v143h520v-143h60v143q0 24-18 42t-42 18H220Z"/></svg> تنزيل التطبيق</button></div></div>
-<div class="tabs" id="tabs"></div>
+<aside id="side"><div class="shead"><button class="btn" id="smini" type="button" title="تصغير" aria-label="تصغير">⇥</button><button class="btn" id="swide" type="button" title="توسيع" aria-label="توسيع">⇤</button><button class="btn" id="sx" type="button" title="إخفاء القائمة" aria-label="إخفاء القائمة">✕</button></div><div class="urow"><span id="uname" hidden></span></div><nav id="tabs"></nav><div id="sfoot"></div></aside><div id="shade"></div>
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
@@ -574,6 +574,27 @@ function scrollToId(id,tries=20){
   if(x){x.scrollIntoView({behavior:'smooth',block:'start'});x.style.outline='3px solid var(--coral)';setTimeout(()=>x.style.outline='',2500)}
   else if(tries)setTimeout(()=>scrollToId(id,tries-1),300);
 }
+// الشريط الجانبي: closed مخفي، open فوق المحتوى، mini أيقونات (يُحفظ على الجهاز)
+function sideSet(m){
+  document.body.classList.toggle('side-open',m==='open');document.body.classList.toggle('side-mini',m==='mini');
+  $('#menu')?.setAttribute('aria-expanded',m==='open');
+  try{localStorage.setItem('sideMini',m==='mini'?'1':'')}catch{}
+}
+function goTab(k){
+  if(document.body.classList.contains('side-open'))sideSet('closed');
+  if(k!=='order'&&S.behalf)setBehalf(false);S.tab=k;if(k==='log'||k==='stats')S.logO=undefined;render();
+}
+(function(){
+  $('.hero h1').prepend(el('button',{id:'menu',class:'btn',type:'button',title:'القائمة','aria-label':'القائمة','aria-expanded':'false',onclick:()=>sideSet('open')},'☰'));
+  const logo=$('.hero .logo'),home=()=>{if(!locked()){goTab('home');window.scrollTo(0,0)}};
+  logo.setAttribute('role','button');logo.tabIndex=0;logo.setAttribute('aria-label','الرئيسية');logo.onclick=home;
+  logo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();home()}};
+  $('#side .urow').append(el('button',{id:'logout',class:'btn',title:'تسجيل الخروج',onclick:logout},'🚪 تسجيل الخروج'));
+  $('#smini').onclick=()=>sideSet('mini');$('#swide').onclick=()=>sideSet('open');
+  $('#sx').onclick=$('#shade').onclick=()=>sideSet('closed');
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('side-open'))sideSet('closed')});
+  try{if(localStorage.getItem('sideMini'))sideSet('mini')}catch{}
+})();
 function render(){
   syncMode();
   paint();
@@ -583,7 +604,7 @@ function paint(){
   draftSync();
   updateBell();
   const tabs=[['home','الرئيسية'],['order','طلبي'],['dir','المطاعم'],['sum','الملخص'],['log','السجل'],['stats','إحصاءات'],['admin','الإدارة']].filter(t=>t[0]!=='admin'||mgr()||S.admin);
-  $('#tabs').replaceChildren(...tabs.map(([k,n])=>el('button',{class:'tab'+(S.tab===k?' on':''),onclick:()=>{if(k!=='order'&&S.behalf)setBehalf(false);S.tab=k;if(k==='log'||k==='stats')S.logO=undefined;render()}},tabIcon(k),el('span',{},n))));
+  $('#tabs').replaceChildren(...tabs.map(([k,n])=>el('button',{class:'tab'+(S.tab===k?' on':''),title:n,'aria-current':S.tab===k?'page':'false',onclick:()=>goTab(k)},tabIcon(k),el('span',{},n))));
   {let pb=$('#pb');const on=!!S.behalf;document.body.classList.toggle('prev',on);
     if(on){if(!pb){pb=document.createElement('div');pb.id='pb';pb.className='prevbar';document.body.prepend(pb)}
       const m=S.staff.find(s=>s.id===S.me);
@@ -975,21 +996,18 @@ function modal(...kids){
   const box=el('div',{class:'card',style:'width:100%;max-width:400px;max-height:85vh;overflow:auto;margin:0'},...kids,el('button',{class:'btn',style:'width:100%;margin-top:12px',onclick:()=>ov.remove()},'إغلاق'));
   ov.append(box);document.body.append(ov);return ov;
 }
-// رأس الصفحة: اسم المستخدم تحت التاريخ، وأزرار الخروج والتنزيل على اليسار
+// رأس الصفحة والشريط: الإشعارات في الإطار العلوي، والحساب واللغة والتنزيل في الشريط
 function updateHero(){
   const h=$('.hero'),txt=h.querySelector('div'),inst=$('#inst'),out=locked();
   let act=h.querySelector('.hact');
-  if(!act){
-    act=el('div',{class:'hact'},el('div',{class:'top'}));
-    h.append(act,el('div',{class:'urow'},el('span',{id:'uname'}),el('button',{id:'logout',class:'btn',onclick:logout},'🚪 تسجيل الخروج')));
-  }
+  if(!act){act=el('div',{class:'hact'},el('div',{class:'top'}));h.append(act)}
   act.hidden=out;act.style.display=out?'none':'';
-  if(out)txt.append(inst);else act.append(inst);
+  if(out)txt.append(inst);else $('#sfoot').append(inst);
   inst.style.marginTop=out?'8px':'0';
   $('#logout').hidden=!S.auth;
   const u=$('#uname'),m=!out&&!!S.auth&&S.staff.find(s=>s.id===S.auth.id);
   u.hidden=!m;
-  h.querySelector('.urow').hidden=out||(!m&&$('#logout').hidden);
+  $('#side .urow').hidden=out||(!m&&$('#logout').hidden);
   if(m){
     const push=TEST||!OS?null:!!(pins[m.id]&&OS.User.PushSubscription.optedIn),x=[el('span',{},m.name)];
     if(push!==null){const i=tabIcon(push?'bell':'belloff');i.title=push?'الإشعارات مفعّلة':'الإشعارات غير مفعّلة';x.push(i)}

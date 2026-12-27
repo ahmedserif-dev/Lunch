@@ -17,7 +17,7 @@ html body .hero .logo img{width:48px;height:37px}
 @media(max-width:360px){html body .hero h1,html body:not(.login) .hero h1{font-size:20px!important}}`;
 document.head.append(st);
 // داخل أزرار الإطار العلوي بعد الدخول، وفي زاويته في صفحة الدخول
-const place=()=>{const h=document.querySelector('.hero');if(!h)return;const a=h.querySelector('.hact'),to=a&&!a.hidden?a.querySelector('.top'):h;if(b.parentNode!==to)to.append(b)};
+const place=()=>{const h=document.querySelector('.hero');if(!h)return;const f=document.querySelector('#sfoot'),to=f&&!document.body.classList.contains('login')?f:h;if(b.parentNode!==to)to.append(b)};
 place();new MutationObserver(place).observe(document.querySelector('.hero'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})});
 window.TR=x=>x;window.ADD_NAMES=()=>{};
 if(!en)return;
@@ -291,7 +291,6 @@ window.TR=tr;
 Object.assign(D,{"طلبات كثيرة، حاول لاحقاً":"Too many requests, try later","محاولات خاطئة كثيرة، حاول لاحقاً أو اطلب من المسؤول":"Too many wrong attempts, try later or ask the admin","اسم المستخدم أو كلمة السر غير صحيحة. تكرار الخطأ يقفل الدخول مؤقتاً":"Wrong username or password. Repeated mistakes lock sign-in temporarily","كلمة السر للحساب الجديد 6 أرقام":"New accounts need a 6-digit password","6 أرقام":"6 digits","حدّث الصفحة ثم أعد المحاولة":"Refresh the page and try again","تعذر إنشاء الحساب: الاسم أو اسم المستخدم مسجل، راجع المسؤول":"Could not create the account: name or username is registered, contact the admin"});
 // أسماء الموظفين تأتي من الخادم بعد الدخول، ولا تُحفظ في هذا الملف
 window.ADD_NAMES=l=>{for(const[a,b]of l){D[a]=b;if(a.length>=6&&!F.includes(a))F.push(a)}F.sort((a,b)=>b.length-a.length)};
-})();
 
 Object.assign(D,{"الرئيسية": "Home", "📢 إعلان": "📢 Announcement", "📢 إدارة الإعلان": "📢 Manage announcement", "حفظ الإعلان": "Save announcement", "🍽️ وصل الغداء!": "🍽️ Lunch is here!", "استلمت": "Got it", "🙋 من يستلم طلبية اليوم؟": "🙋 Who collects today's order?", "أتطوع لاستلام الطلبية": "I'll collect it", "تراجع": "Withdraw", "😄 سؤال اليوم": "😄 Question of the day", "🗳️ التصويت مفتوح": "🗳️ Voting is open", "✅ الطلبات مفتوحة": "✅ Ordering is open", "🔒 الطلبات مغلقة": "🔒 Ordering is closed", "عدّل طلبك": "Edit order", "⭐ كيف كان غداؤك الأخير؟": "⭐ How was your last lunch?"});
 
@@ -300,3 +299,5 @@ Object.assign(D,{"😄 الأسئلة":"😄 Questions","➕ سؤال جديد":
 Object.assign(D,{"⏳ بانتظارك":"⏳ Waiting for you","👤 حسابات جديدة":"👤 New accounts"});
 
 Object.assign(D,{"➕ إضافة أسئلة":"➕ Add questions"});
+Object.assign(D,{"القائمة":"Menu","تصغير":"Collapse","توسيع":"Expand","إخفاء القائمة":"Hide menu"});
+})();
