@@ -292,3 +292,5 @@ Object.assign(D,{"طلبات كثيرة، حاول لاحقاً":"Too many reque
 // أسماء الموظفين تأتي من الخادم بعد الدخول، ولا تُحفظ في هذا الملف
 window.ADD_NAMES=l=>{for(const[a,b]of l){D[a]=b;if(a.length>=6&&!F.includes(a))F.push(a)}F.sort((a,b)=>b.length-a.length)};
 })();
+
+Object.assign(D,{"الرئيسية": "Home", "📢 إعلان": "📢 Announcement", "📢 إدارة الإعلان": "📢 Manage announcement", "حفظ الإعلان": "Save announcement", "🍽️ وصل الغداء!": "🍽️ Lunch is here!", "استلمت": "Got it", "🙋 من يستلم طلبية اليوم؟": "🙋 Who collects today's order?", "أتطوع لاستلام الطلبية": "I'll collect it", "تراجع": "Withdraw", "😄 سؤال اليوم": "😄 Question of the day", "🗳️ التصويت مفتوح": "🗳️ Voting is open", "✅ الطلبات مفتوحة": "✅ Ordering is open", "🔒 الطلبات مغلقة": "🔒 Ordering is closed", "عدّل طلبك": "Edit order", "⭐ كيف كان غداؤك الأخير؟": "⭐ How was your last lunch?"});
