@@ -433,7 +433,7 @@ function pendingBox(){
 }
 
 // الضغط المتكرر: الطلب المطابق الذي ما زال قيد التنفيذ لا يُرسل مرة ثانية
-const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|decide|setUser)$/;
+const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
 const call=(a,p={})=>{
   if(!ONCE.test(a))return send(a,p);
   const k=a+JSON.stringify(p);
@@ -542,8 +542,8 @@ function draftSync(){
 }
 // ---------- فتح المكان المطلوب من الإشعار ----------
 // يطابق NOTIF_GO في Code.gs
-const NOTIF_GO={'💳 بلاغ سداد':'pay','👤 حساب جديد':'accounts','🔑 طلب رمز دخول':'pinreqs','⚖️ تعادل في التصويت':'votes','⚠️ لم يتم تأكيد الدفع':'dues','💰 تذكير بالدفع':'dues','🗳️ صوّت على مطعم اليوم':'vote','⏰ لا تنسَ طلبك':'order','🍽️ وصل الطلب':'status'};
-const GO={pay:{adm:'pay',id:'claims'},accounts:{adm:'staff',id:'pending'},pinreqs:{adm:'staff',id:'pinreqs'},votes:{adm:'votes',id:'mode'},dues:{id:'dues'},vote:{id:'vote'},order:{id:'order-form'},status:{id:'ost'}};
+const NOTIF_GO={'🍴 مقترح مطعم جديد':'sugs','✅ قُبل مقترحك':'mysug','❌ لم يُقبل مقترحك':'mysug','💳 بلاغ سداد':'pay','👤 حساب جديد':'accounts','🔑 طلب رمز دخول':'pinreqs','⚖️ تعادل في التصويت':'votes','⚠️ لم يتم تأكيد الدفع':'dues','💰 تذكير بالدفع':'dues','🗳️ صوّت على مطعم اليوم':'vote','⏰ لا تنسَ طلبك':'order','🍽️ وصل الطلب':'status'};
+const GO={sugs:{adm:'rest',id:'sugs'},mysug:{id:'mysug'},pay:{adm:'pay',id:'claims'},accounts:{adm:'staff',id:'pending'},pinreqs:{adm:'staff',id:'pinreqs'},votes:{adm:'votes',id:'mode'},dues:{id:'dues'},vote:{id:'vote'},order:{id:'order-form'},status:{id:'ost'}};
 let going=false;
 function goTo(k){if(!Object.hasOwn(GO,k))return;S.go=k;runGo()}
 async function runGo(){
@@ -598,7 +598,7 @@ function paint(){
   S.adminLogin=false;
   if(S.err){a.replaceChildren(el('div',{class:'banner bad'},S.err));return}
   if(!S.loaded){a.replaceChildren(el('p',{class:'mut'},'جارٍ التحميل…'));return}
-  a.replaceChildren(S.tab==='order'?rOrder():S.tab==='sum'?rSum():S.tab==='log'?rLog():S.tab==='stats'?rStats():rAdmin());
+  a.replaceChildren(S.tab==='order'?withSug(rOrder()):S.tab==='sum'?rSum():S.tab==='log'?rLog():S.tab==='stats'?rStats():rAdmin());
 }
 function refresh(){const f=document.activeElement;if(f&&(f.tagName==='TEXTAREA'||(f.tagName==='INPUT'&&f.type!=='checkbox'))&&$('#app').contains(f))return;render()}
 
@@ -1491,6 +1491,69 @@ function auditCard(){
     c.append(el('p',{class:'mut'},'لم يصوّتوا ('+miss.length+'): '+(miss.join('، ')||'الجميع صوّت')))}
   return c;
 }
+// ---------- اقتراح مطعم ----------
+const SUG_ST={pending:'قيد المراجعة',approved:'مقبول',rejected:'مرفوض'};
+const sDate=t=>new Date(+t).toLocaleString(window.LOC||'ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});
+function sFetch(k,a,box,draw){
+  if(S[k])draw(S[k]);else box.replaceChildren(el('p',{class:'mut'},'جارٍ التحميل…'));
+  if(S[k]&&Date.now()-S[k+'At']<60000)return;
+  call(a).then(d=>{S[k]=d;S[k+'At']=Date.now();draw(d)}).catch(e=>{if(!S[k])box.replaceChildren(el('p',{class:'mut'},'تعذر تحميل المقترحات'))});
+}
+function sField(label,area){const i=el(area?'textarea':'input',{style:'width:100%'});return[el('label',{},label),i]}
+function sForm(){
+  const f=[['name','اسم المطعم *'],['area','المنطقة أو الموقع *'],['phone','رقم التواصل *'],['meal','أفضل وجبة *'],['maps','رابط Google Maps'],['web','الموقع أو صفحة التواصل'],['notes','ملاحظاتك',1]].map(([k,n,a])=>[k,...sField(n,a)]);
+  let busy=false;
+  const ov=modal(el('h2',{},'اقترح مطعماً'),...f.flatMap(x=>[x[1],x[2]]),el('button',{class:'btn pri',style:'width:100%;margin-top:12px',onclick:async()=>{
+    const p=Object.fromEntries(f.map(x=>[x[0],x[2].value.trim()]));p.phone=nd(p.phone);
+    if(!p.name||!p.area||!p.phone||!p.meal)return toast('أكمل الحقول الإلزامية');
+    if(busy)return;busy=true;
+    try{const d=await call('suggest',p);if(d&&d.exists)toast('هذا المطعم موجود في القائمة: '+d.exists);else{toast('استلمنا مقترحك، وهو قيد المراجعة ✓');ov.remove();S.mySug=null;render()}}catch(e){fail(e)}
+    busy=false}},'إرسال المقترح'));
+}
+function withSug(v){
+  if(!S.me||S.admin||!S.pin)return v;
+  const box=el('div',{});
+  v.append(el('div',{class:'card',id:'mysug',style:'margin-top:14px'},el('button',{class:'btn',style:'width:100%',onclick:sForm},'اقترح مطعماً'),el('details',{ontoggle:e=>{S.sugOpen=e.target.open;if(e.target.open)sFetch('mySug','mySug',box,d=>box.replaceChildren(...(d.length?d.map(x=>el('div',{class:'line'},el('b',{},x.name),' ',el('span',{class:'pill'},SUG_ST[x.status]),el('div',{class:'mut'},sDate(x.ts)),x.reason?el('div',{},el('span',{},'سبب الرفض'),': ',x.reason):'')):[el('p',{class:'mut'},'لم تقدّم أي مقترح بعد')])))},...(S.sugOpen?{open:''}:{})},el('summary',{},'مقترحاتي'),box)));
+  return v;
+}
+async function sAct(a,p,ov){try{await call(a,p);toast('تم الحفظ ✓');if(ov)ov.remove();S.sugs=null;await reload(true);render()}catch(e){fail(e)}}
+function sApprove(g){
+  const x=g.rows[0],f={name:x.name,phone:x.phone,wa:'',cnote:x.area},i={};
+  const kids=[['name','اسم المطعم'],['phone','رقم الهاتف'],['wa','واتساب (مع رمز الدولة)'],['cnote','ملاحظة التواصل']].flatMap(([k,n])=>{const[l,e]=sField(n);e.value=f[k];i[k]=e;return[l,e]});
+  const[l,ta]=sField('الأصناف: اسم الصنف | السعر',1);ta.value=x.meal+' | ';
+  const ov=modal(el('h2',{},'مراجعة وقبول'),...kids,l,ta,el('button',{class:'btn pri',style:'width:100%;margin-top:12px',onclick:()=>confirm('إضافة المطعم إلى القائمة الرسمية؟')&&sAct('sugApprove',{gid:g.id,name:i.name.value.trim(),phone:nd(i.phone.value.trim()),wa:nd(i.wa.value.trim()),cnote:i.cnote.value.trim(),items:parseItems(ta.value)},ov)},'تأكيد القبول'));
+}
+function sReject(g){
+  const[l,t]=sField('سبب الرفض',1);
+  const ov=modal(el('h2',{},g.rows[0].name),l,t,el('button',{class:'btn pri',style:'width:100%;margin-top:12px',onclick:()=>t.value.trim()?sAct('sugReject',{gid:g.id,reason:t.value.trim()},ov):toast('اكتب سبب الرفض')},'تأكيد الرفض'));
+}
+function sugAdmin(){
+  const F=S.sf||(S.sf={q:'',st:'',from:'',to:'',sort:'new'}),stats=el('div',{class:'scount'}),list=el('div',{}),body=el('div',{});
+  const draw=()=>{
+    const d=S.sugs;if(!d)return;
+    const m=new Map();d.list.forEach(x=>{if(!m.has(x.groupId))m.set(x.groupId,[]);m.get(x.groupId).push(x)});
+    let gs=[...m].map(([id,rows])=>({id,rows,st:rows[0].status,n:new Set(rows.map(r=>r.by)).size,ts:Math.max(...rows.map(r=>+r.ts))}));
+    stats.replaceChildren(...Object.entries(SUG_ST).map(([k,n])=>el('span',{class:'pill'},el('span',{},n),': ',String(gs.filter(g=>g.st===k).length))));
+    const q=F.q.trim().toLowerCase(),day=t=>new Date(t).toLocaleDateString('en-CA');
+    gs=gs.filter(g=>(!F.st||g.st===F.st)&&(!q||g.rows.some(r=>(r.name+' '+r.byName).toLowerCase().includes(q)))&&(!F.from||day(g.ts)>=F.from)&&(!F.to||day(g.ts)<=F.to));
+    gs.sort((a,b)=>F.sort==='old'?a.ts-b.ts:F.sort==='top'?b.n-a.n||b.ts-a.ts:b.ts-a.ts);
+    list.replaceChildren(...gs.map(g=>{
+      const x=g.rows[0],s=d.similar[g.id]||{groups:[],official:[]},link=(u,n)=>u?el('a',{href:u,target:'_blank',rel:'noopener noreferrer',style:'margin-inline-end:10px'},n):'';
+      return el('div',{class:'card'},el('b',{},x.name),' ',el('span',{class:'pill'},SUG_ST[g.st]),
+        el('div',{class:'mut'},el('span',{},'عدد المهتمين'),': ',String(g.n)),
+        ...g.rows.map(r=>el('div',{style:'border-top:1px solid var(--bd);padding:6px 0;overflow-wrap:anywhere'},el('b',{},r.byName),el('span',{class:'mut'},' · '+sDate(r.ts)),el('div',{},r.name+' · '+r.area+' · '+r.phone),el('div',{},el('span',{},'أفضل وجبة'),': ',r.meal),r.notes?el('div',{class:'mut'},r.notes):'',link(r.maps,'الخريطة'),link(r.web,'الرابط'))),
+        x.reviewedBy?el('div',{class:'mut'},x.reviewedBy+' · '+sDate(x.reviewedAt)+(x.reason?' · '+x.reason:'')):'',
+        s.official.length&&g.st==='pending'?el('div',{class:'banner'},el('span',{},'قد يكون موجوداً في القائمة'),': ',s.official.join('، ')):'',
+        ...s.groups.map(o=>el('div',{class:'banner note'},el('span',{},'قد يكون مكرراً'),': ',o.name,' (',el('span',{},SUG_ST[o.status]),') ',g.st==='pending'&&o.status==='pending'?el('button',{class:'btn',onclick:()=>confirm('هل هما المطعم نفسه؟')&&sAct('sugGroup',{gid:g.id,to:o.id})},'دمج'):'')),
+        g.st==='pending'?el('div',{class:'row'},el('button',{class:'btn pri',onclick:()=>sApprove(g)},'قبول'),el('button',{class:'btn',onclick:()=>sReject(g)},'رفض')):'');
+    }));
+  };
+  const ctl=(k,type,ph)=>el('input',{type,placeholder:ph,'aria-label':ph,value:F[k],style:'margin-top:8px',oninput:e=>{F[k]=e.target.value;draw()}});
+  const sel=(k,o)=>{const s=el('select',{style:'margin-top:8px',onchange:e=>{F[k]=e.target.value;draw()}},...o.map(([v,n])=>el('option',{value:v},n)));s.value=F[k];return s};
+  body.append(stats,ctl('q','search','بحث باسم المطعم أو الموظف'),sel('st',[['','كل الحالات'],...Object.entries(SUG_ST)]),ctl('from','date','من تاريخ'),ctl('to','date','إلى تاريخ'),sel('sort',[['new','الأحدث'],['old','الأقدم'],['top','الأكثر اهتماماً']]),list);
+  sFetch('sugs','sugList',list,draw);
+  return el('div',{id:'sugs',style:'margin-top:24px;border-top:3px solid var(--bd)'},el('h2',{},'مقترحات المطاعم'),body);
+}
 function rAdmin(){
   const c=el('div');
   if(!S.admin){
@@ -1521,6 +1584,7 @@ function rAdmin(){
   c.append(el('h2',{},'المطاعم والأصناف'),el('p',{class:'mut'},'اكتب كل صنف في سطر بهذا الشكل: اسم الصنف | السعر'));
   for(const r of [...S.rest].sort((a,b)=>a.name.localeCompare(b.name,'ar')))c.append(rc(r));
   c.append(rc(null));
+  c.append(sugAdmin());
   return c;
 }
 const PAY_METHODS=['نقداً','تحويل بنكي','محفظة إلكترونية','أخرى']; // يطابق Code.gs
