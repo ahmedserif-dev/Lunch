@@ -255,7 +255,10 @@ try{S.auth=JSON.parse(localStorage.getItem('auth')||'null')}catch{}
 if(!S.auth&&S.me&&pins[S.me])S.auth={id:S.me,pin:pins[S.me]};
 const locked=()=>!S.auth&&!S.admin&&!S.prev;
 const saveAuth=()=>{try{localStorage.setItem('auth',JSON.stringify(S.auth))}catch{}};
-function wipe(){draftOwner='';S.fav=null;S.canAdmin=false;try{localStorage.removeItem('am');localStorage.removeItem('snap');localStorage.removeItem('auth')}catch{}Object.assign(S,{auth:null,rest:[],staff:[],orders:[],votes:[],notifs:[],logO:undefined,dues:null,duesFor:'',loaded:0,_j:''})}
+// معرّفات الإشعارات الخاصة بصاحب الجهاز، تأتي من الخادم
+const getPids=()=>{try{return JSON.parse(localStorage.getItem('pids')||'{}')}catch{return{}}};
+const keepPids=m=>{if(m&&Object.keys(m).length)try{localStorage.setItem('pids',JSON.stringify({...getPids(),...m}))}catch{}};
+function wipe(){draftOwner='';S.fav=null;S.canAdmin=false;try{localStorage.removeItem('am');localStorage.removeItem('pids');localStorage.removeItem('snap');localStorage.removeItem('auth')}catch{}Object.assign(S,{auth:null,rest:[],staff:[],orders:[],votes:[],notifs:[],logO:undefined,dues:null,duesFor:'',loaded:0,_j:''})}
 function lockOut(){if(S.admin)return;S.prev=false;wipe();render()}
 // المسؤول المفوَّض يبقى هو صاحب الجهاز حتى لو اختار موظفاً آخر من وضع الإدارة
 function restoreMe(){if(!S.auth)return;S.me=S.auth.id;S.pin=S.auth.pin;S.pick=false;try{localStorage.setItem('me',S.me)}catch{}}
@@ -497,7 +500,7 @@ function badgeText(t){
   }
 }
 new MutationObserver(ms=>ms.forEach(m=>m.type==='childList'?m.addedNodes.forEach(badge):badge(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true});
-function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.owner=d.owner||'';S.fav=d.fav||null;if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
+function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.owner=d.owner||'';S.fav=d.fav||null;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
 async function W(a,p,msg){try{const d=await call(a,p);if(msg)toast(msg);if(d&&d.rest)apply(d);else await reload(true);return true}catch(e){fail(e);if(e&&/رمز غير صحيح/.test(e.message))forgetPin();return false}}
 const saveCfg=p=>W('saveCfg',{cfg:{date:key,...p}}); // يُرسل ما تغيّر فقط
 
@@ -638,13 +641,13 @@ function notifCard(){
   if(osErr)return info('⚠️ تعذر تشغيل الإشعارات: '+osErr,true);
   if(!OS)return info(osLate?'⚠️ لم تعمل خدمة الإشعارات. تحقق من الإنترنت ومن مانع الإعلانات ثم أعد فتح التطبيق.':'⏳ جارٍ تجهيز الإشعارات…',osLate);
   if(!OS.Notifications.isPushSupported())return info('⚠️ هذا المتصفح لا يدعم الإشعارات. جرّب Chrome، أو Safari على الآيفون.',true);
-  if(OS.User.PushSubscription.optedIn){if(linked!==S.me){linked=S.me;Promise.resolve(OS.login(S.me)).then(markPush).catch(()=>{linked=''})}return null}
+  if(OS.User.PushSubscription.optedIn){const pid=getPids()[S.me];if(pid&&linked!==S.me){linked=S.me;Promise.resolve(OS.login(pid)).then(markPush).catch(()=>{linked=''})}return null}
   if(askLater)return null;
   const on=async()=>{
     try{
       await OS.Notifications.requestPermission();
       if(!OS.Notifications.permission)return toast('الإشعارات محظورة، فعّلها من إعدادات الجهاز');
-      await OS.login(S.me);linked=S.me;await OS.User.PushSubscription.optIn();await markPush();toast('تم تفعيل الإشعارات ✓');render();
+      const pid=getPids()[S.me];if(!pid)return toast('حدّث الصفحة ثم أعد المحاولة');await OS.login(pid);linked=S.me;await OS.User.PushSubscription.optIn();await markPush();toast('تم تفعيل الإشعارات ✓');render();
     }catch{toast('تعذر تفعيل الإشعارات')}};
   return el('div',{class:'card',style:'margin-top:14px'},el('h2',{},'🔔 هل تريد تفعيل الإشعارات؟'),
     el('p',{class:'mut'},'لنذكّرك بالطلب والتصويت والدفع، ونخبرك عند وصول طلبك.'),
