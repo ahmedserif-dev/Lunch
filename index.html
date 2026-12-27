@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=17"></script>
+<script src="i18n.js?v=20"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -681,7 +681,6 @@ function rOrder(){
   if(!rests.length){c.append(el('p',{class:'mut'},'لا توجد مطاعم متاحة اليوم.'));return c}
   if(!S.me)return c;
   if(!S.admin&&!S.pin){c.append(pinCard());return c}
-  {const nc=notifCard();if(nc)c.append(nc)}
   if(S.early&&!S.admin){c.append(el('div',{class:'banner note',style:'margin-top:12px'},'🗳️ يبدأ التصويت على مطعم اليوم الساعة '+S.early+'، ويُفتح الطلب بعد اعتماد المطعم.'));return c}
   if(voting()){c.append(voteCard());return c}
   if(tied()&&!S.admin){c.append(el('div',{class:'banner',style:'margin-top:12px'},'⚖️ تعادل في التصويت بين '+topRests().map(r=>r.name).join(' و')+'. يُفتح الطلب بعد اعتماد المسؤول للمطعم.'));return c}
@@ -909,7 +908,7 @@ function rSum(){
   if(S.admin)for(const[name,os]of Object.entries(by)){const card=contactCard(name,os);if(card)c.append(card)}
   if(!cur_.length)c.append(el('p',{class:'mut'},'لا توجد طلبات حتى الآن.'));
   const miss=S.staff.filter(s=>!cur_.some(o=>o.staffId===s.id)).map(s=>s.name).sort((a,b)=>a.localeCompare(b,'ar'));
-  if(S.staff.length)c.append(el('div',{class:'card'},el('h2',{},'لم يطلبوا بعد ('+miss.length+')'),el('div',{class:'mut'},miss.join('، ')||'الجميع طلب 🎉')));
+  if(S.staff.length)c.append(el('details',{class:'card',open:S.op.miss||false,ontoggle:e=>{S.op.miss=e.target.open}},el('summary',{},'لم يطلبوا بعد ('+miss.length+')'),el('div',{class:'mut',style:'margin-top:8px'},miss.join('، ')||'الجميع طلب 🎉')));
   if(S.admin&&O.length){
     const g={};for(const o of O)for(const l of lns(o)){const k=l.rn+'|'+l.item;(g[k]??={item:l.item,rn:l.rn,p:l.price||0,q:0}).q+=l.qty||1}
     const ins={};
@@ -939,7 +938,7 @@ function payBox(o){
   if(S.admin||!ordTotal(o))return null;
   if(o.paid!=null)return el('div',{class:'banner',style:'margin-top:10px'},'✅ تم تأكيد سداد هذا الطلب');
   if(o.claim)return el('div',{class:'banner',style:'margin-top:10px'},'⏳ بانتظار التأكيد: أبلغتَ بالسداد',el('button',{class:'btn',style:'margin-top:8px;width:100%',onclick:()=>claim([o],false)},'تراجع عن الإبلاغ'));
-  return el('div',{class:'mut',style:'margin-top:10px'},'💳 بعد إنهاء الطلبية يظهر زر الدفع في أعلى هذه الصفحة، في بطاقة «مستحقاتك غير المسدّدة».');
+  return el('div',{class:'mut',style:'margin-top:10px'},'💳 بعد إنهاء الطلبية يظهر زر الدفع في صفحة «الرئيسية»، في بطاقة «مستحقاتك غير المسدّدة».');
 }
 function duesCard(){
   const x=S.dues;if(!x)return null;
@@ -1604,7 +1603,8 @@ function rAdmin(){
   if(S.code&&!S.owner)c.append(ownerCard());
   const at=S.atab||'dash';
   c.classList.add('adm');
-  c.append(el('div',{class:'row anav',style:'margin-bottom:14px;flex-wrap:wrap'},...[['dash','📊 اليوم'],['votes','🗳️ التصويت واختيار المطعم'],['pay','💳 المدفوعات'],['rest','🏪 المطاعم'],['staff','👥 الأشخاص'],...(boss()?[['visits','🕒 الدخول']]:[]),['set','⚙️ الإعدادات']].map(([k,n])=>el('button',{class:'chip'+(at===k?' on':''),style:'flex:1',onclick:()=>{S.atab=k;S.va=null;S.cl=null;S.rq=null;S.al=null;render();if(k==='staff')reload(true).catch(()=>{})}},n))));
+  c.append(el('div',{class:'row anav',style:'margin-bottom:14px;flex-wrap:wrap'},...[['dash','📊 اليوم'],['votes','🗳️ التصويت واختيار المطعم'],['pay','💳 المدفوعات'],['rest','🏪 المطاعم'],['staff','👥 الأشخاص'],...(boss()?[['visits','🕒 الدخول']]:[]),['qs','😄 الأسئلة'],['set','⚙️ الإعدادات']].map(([k,n])=>el('button',{class:'chip'+(at===k?' on':''),style:'flex:1',onclick:()=>{S.atab=k;S.va=null;S.cl=null;S.rq=null;S.al=null;render();if(k==='staff')reload(true).catch(()=>{})}},n))));
+  if(at==='qs'){c.append(rQs());return c}
   if(at==='visits'&&boss()){c.append(visitsCard());return c}
   if(at==='pay'){c.append(claimsCard(),balCard(),txnCard());return c}
   if(at==='dash'){c.append(dashCard());return c}

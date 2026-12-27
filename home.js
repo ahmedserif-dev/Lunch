@@ -1,26 +1,4 @@
 // الصفحة الرئيسية (تعتمد على دوال index.html)
-const QS=`كيف تحب الشاورما؟|مع ثوم زيادة|مع مخلل زيادة|الاثنين وبلا نقاش
-من يأكل آخر حبة بطاطا؟|الأسرع|صاحب الطلب|نتفاوض رسمياً
-حالتك قبل الغداء؟|هادئ|لا تكلمني|بدأت أرى الملفات سندويشات
-الطلب تأخر، ماذا تفعل؟|أنتظر بصبر|أسأل كل دقيقتين|أهاجم بسكويت الزميل
-زميلك يقول «لقمة بس»، تقصد؟|لقمة فعلاً|نصف السندويشة|وداعاً يا غدائي
-الفلافل بالنسبة لك؟|فطور فقط|تصلح لكل وقت|أسلوب حياة
-بعد الغداء أنت؟|نشيط جداً|أحتاج شاي|أحتاج مخدة
-كم «حبة» مخلل تكفيك؟|واحدة|صحن|البرطمان
-لو صار زميلك طبخة، ماذا يكون؟|كبة (متماسك)|فتوش (منعش)|شطة (انتبه منه)
-أصعب قرار اليوم؟|ماذا أطلب|متى أطلب|حمية أم لا
-حميتك تبدأ؟|اليوم|الأحد القادم|أي حمية؟
-الثوم قبل الاجتماع؟|مستحيل|عادي|سلاح استراتيجي
-رائحة أكل زميلك؟|أتجاهلها|أسأل من أين|أقترب بحجة سؤال
-المقبلات؟|حمص|متبل|الاثنين، الحساب لاحقاً
-مشروب الغداء؟|عيران|كولا|ماء، أنا ملتزم
-نسيت أن تطلب، ماذا تفعل؟|أصوم بكرامة|أشارك زميلاً|أنظر بحزن حتى يعطوني
-الخبز؟|قليل|ضروري|هو الوجبة الأساسية
-من يختار المطعم؟|التصويت|أنا|أي أحد المهم نأكل
-الحلو بعد الغداء؟|لا شكراً|قطعة صغيرة|أين الصينية؟
-وصل طلبك ناقصاً؟|أسامح|أتصل فوراً|أكتب قصيدة عتاب
-أكلتك المفضلة يوم الخميس؟|مشاوي|بيتزا|أي شيء لأنه الخميس`.split('\n').map(x=>x.split('|'));
-const todayQ=()=>Math.floor(Date.parse(key)/864e5)%QS.length;
 const hcard=(...k)=>el('div',{class:'card',style:'margin-top:14px'},...k);
 const hbtn=(t,f,c='btn')=>el('button',{class:c,style:'width:100%;margin-top:8px',onclick:f},t);
 const goOrder=()=>{S.tab='order';render();window.scrollTo(0,0)};
@@ -29,10 +7,12 @@ async function hsend(p,msg){
   catch(e){S.homeAt=Date.now();fail(e)}
 }
 function rHome(){
-  const c=el('div'),h=S.home||{},me=S.staff.find(s=>s.id===S.me),mine=!S.admin&&S.orders.find(x=>x.staffId===S.me),q=todayQ();
+  const c=el('div'),h=S.home||{},me=S.staff.find(s=>s.id===S.me),mine=!S.admin&&S.orders.find(x=>x.staffId===S.me);
   if(S.homeFor!==S.me||Date.now()-(S.homeAt||0)>30000){S.homeFor=S.me;S.homeAt=Date.now();hsend({})}
   if(me&&!S.admin)c.append(el('div',{class:'greet'},el('h2',{},'مرحباً '+me.name)));
   if(h.ann)c.append(el('div',{class:'banner note',style:'margin-top:12px'},el('b',{},'📢 إعلان'),el('div',{},h.ann.t)));
+  const w=S.admin&&h.wait;
+  if(w&&(w.pay||w.acc||w.pin))c.append(hcard(el('h2',{},'⏳ بانتظارك'),...[['pay','💳 بلاغات السداد',w.pay],['accounts','👤 حسابات جديدة',w.acc],['pinreqs','🔑 طلبات الرمز',w.pin]].filter(x=>x[2]).map(([k,n,v])=>hbtn(n+' ('+v+')',()=>goTo(k)))));
   if(S.admin){
     const t=el('input',{type:'text',maxlength:200,placeholder:'نص الإعلان (اتركه فارغاً لحذفه)',value:h.ann?.t||''}),u=el('input',{type:'date',value:h.ann?.until||key}),n=el('input',{type:'checkbox'});
     c.append(el('details',{class:'card',style:'margin-top:14px'},el('summary',{},'📢 إدارة الإعلان'),t,el('label',{},'ينتهي في'),u,el('label',{},n,' أرسل إشعاراً أيضاً'),
@@ -48,22 +28,47 @@ function rHome(){
       S.admin?el('select',{onchange:e=>e.target.value&&hsend({op:'take',who:e.target.value})},el('option',{value:''},'تغيير المتطوع…'),...S.staff.map(s=>el('option',{value:s.id},s.name))):null));
   }
   if(me&&h.q){
-    const qa=h.q,tot=qa.n.reduce((a,b)=>a+b,0),x=QS[q];
-    c.append(hcard(el('h2',{},'😄 سؤال اليوم'),el('p',{},x[0]),...x.slice(1).map((o,i)=>hbtn(o+(qa.my!=null&&tot?' — '+Math.round(qa.n[i]*100/tot)+'%':'')+(qa.my===i?' ✓':''),()=>hsend({op:'qa',i})))));
+    const x=h.q,tot=x.n.reduce((a,b)=>a+b,0);
+    c.append(hcard(el('h2',{},'😄 سؤال اليوم'),el('p',{},x.t),...x.opts.map((o,i)=>hbtn(o+(x.my!=null&&tot?' — '+Math.round(x.n[i]*100/tot)+'%':'')+(x.my===i?' ✓':''),()=>hsend({op:'qa',i})))));
   }
   const vc=(title,sub)=>el('button',{class:'card',style:'display:block;width:100%;margin-top:14px;text-align:start;font:inherit;color:inherit;cursor:pointer',onclick:goOrder},el('h2',{},title),...sub);
   if(S.early)c.append(vc('🗳️ التصويت لم يبدأ',[el('div',{},'يبدأ الساعة '+S.early)]));
   else if(voting()){const t=voteTally();c.append(vc('🗳️ التصويت مفتوح',[...S.rest.map(r=>el('div',{class:'line'},el('span',{},r.name),el('b',{},Math.round((t[r.id]||0)*100/(S.votes.length||1))+'%'))),el('div',{class:'mut'},'اضغط للتصويت')]))}
   else if(tied())c.append(vc('⚖️ تعادل في التصويت',[el('div',{},'بانتظار اعتماد المسؤول')]));
-  else c.append(vc(closed()?'🔒 الطلبات مغلقة':'✅ الطلبات مفتوحة',[el('div',{class:'mut'},!closed()&&S.cfg.closeAt&&S.cfg.openDay!==key?'تُغلق الساعة '+S.cfg.closeAt:'اضغط لفتح «طلبي»')]));
+  else c.append(vc(closed()?'🔒 الطلبات مغلقة':'✅ الطلبات مفتوحة',[el('div',{},'طلب '+S.orders.filter(o=>openL(o).length).length+' من '+S.staff.length),el('div',{class:'mut'},!closed()&&S.cfg.closeAt&&S.cfg.openDay!==key?'تُغلق الساعة '+S.cfg.closeAt:'اضغط لفتح «طلبي»')]));
   if(me&&!S.admin){if(S.duesFor!==S.me)loadDues();const d=duesCard();if(d)c.append(d)}
+  if(me&&!S.admin){const nc=notifCard();if(nc)c.append(nc)}
   if(mine){
     const L=openL(mine),t=ordTotal({lines:L}),lk=lns(mine).some(l=>l.done)||mine.paid!=null||!!mine.claim;
-    if(L.length)c.append(hcard(el('h2',{},'✅ طلبك الحالي'),pickupLine(),...L.map(l=>el('div',{class:'line'},el('span',{},lineTxt(l)),el('span',{class:'mut'},l.rn))),t?el('div',{class:'mut'},'الإجمالي (تقديري): '+money(t)):null,
-      closed()?null:hbtn('عدّل طلبك',goOrder),closed()||lk?null:hbtn('إلغاء الطلب',()=>confirm('تأكيد الحذف؟')&&W('delOrder',{staffId:S.me,pin:S.pin},'تم إلغاء الطلب'),'btn danger')));
+    if(L.length)c.append(hcard(el('h2',{},'✅ طلبك الحالي'),el('div',{},L.map(lineTxt).join('، ')),t?el('div',{class:'mut'},'الإجمالي (تقديري): '+money(t)):null,
+      closed()?null:hbtn('عدّل طلبك',goOrder)));
     c.append(statusCard(mine));
   }
   if(me&&h.rate)c.append(hcard(el('h2',{},'⭐ كيف كان غداؤك الأخير؟'),el('div',{class:'mut'},'اختياري · '+h.rate.rn),
     el('div',{class:'row'},...['😋 لذيذ','😐 عادي','🙁 لم يعجبني'].map((n,i)=>el('button',{class:'btn'+(h.rate.my===i?' pri':''),style:'flex:1',onclick:()=>hsend({op:'rate',i})},n)))));
   return c;
+}
+
+// إدارة أسئلة اليوم (صفحة الإدارة)
+function rQs(){
+  if(Date.now()-(S.homeAt||0)>30000){S.homeAt=Date.now();hsend({})}
+  const list=S.home?.qs;
+  if(!list)return el('p',{class:'mut'},'جارٍ التحميل…');
+  const d=S.qd??={i:-1,t:'',o:''};
+  const t=el('input',{type:'text',maxlength:100,placeholder:'نص السؤال',value:d.t,oninput:e=>d.t=e.target.value});
+  const o=el('textarea',{rows:4,placeholder:'من جوابين إلى أربعة، كل جواب في سطر',oninput:e=>d.o=e.target.value});o.value=d.o;
+  const send=async qs=>{await hsend({op:'qs',qs},'تم الحفظ ✓')};
+  const save=async()=>{
+    const q=d.t.trim(),a=d.o.split('\n').map(x=>x.trim()).filter(Boolean);
+    if(!q||a.length<2||a.length>4)return toast('اكتب السؤال ومن جوابين إلى أربعة');
+    if(d.i<0&&list.length>=60)return toast('الحد الأقصى 60 سؤالاً');
+    const qs=list.slice();if(d.i<0)qs.push([q,...a]);else qs[d.i]=[q,...a];
+    S.qd=null;await send(qs);
+  };
+  return el('div',{},
+    hcard(el('h2',{},d.i<0?'➕ سؤال جديد':'✏️ تعديل السؤال'),t,o,hbtn('حفظ السؤال',save,'btn pri'),d.i<0?null:hbtn('إلغاء',()=>{S.qd=null;render()})),
+    el('p',{class:'mut'},list.length?'يظهر سؤال واحد كل يوم بالتناوب. العدد: '+list.length:'لا توجد أسئلة، لذلك لا تظهر البطاقة للموظفين.'),
+    ...list.map((x,i)=>hcard(el('b',{},x[0]),el('div',{class:'mut'},x.slice(1).join(' / ')),
+      el('div',{class:'row'},el('button',{class:'btn',style:'flex:1',onclick:()=>{S.qd={i,t:x[0],o:x.slice(1).join('\n')};render();window.scrollTo(0,0)}},'تعديل'),
+        el('button',{class:'btn danger',style:'flex:1',onclick:()=>{if(confirm('تأكيد الحذف؟')){S.qd=null;send(list.filter((_,j)=>j!==i))}}},'حذف')))));
 }
