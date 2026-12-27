@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=11"></script>
+<script src="i18n.js?v=12"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -926,19 +926,51 @@ async function openBell(){
   try{S.notifs=await call('notifs',who);S.notifsAdm=!!S.admin}catch(e){return body.replaceChildren(el('p',{class:'mut'},(e&&e.message)||'خطأ'))}
   updateBell();
   if(!S.notifs.length)return body.replaceChildren(el('p',{class:'mut'},'لا توجد إشعارات بعد.'));
-  body.replaceChildren(...S.notifs.map(n=>{
-    const k=NOTIF_GO[n.title];
-    if(k)return el('button',{class:'btn',style:'display:block;width:100%;text-align:start;margin-top:8px'+(n.read?'':';border-color:var(--ac)'),onclick:()=>{
-      if(!n.read){n.read=true;updateBell();call('readNotif',{...who,id:n.id}).catch(()=>{})}
-      ov.remove();goTo(k);
-    }},el('b',{},(n.read?'':'🔵 ')+n.title),el('div',{},n.body),el('div',{class:'mut'},new Date(n.ts).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})),el('div',{style:'color:var(--ac)'},'اضغط للفتح'));
-    const t=el('summary',{style:n.read?'':'font-weight:700'},(n.read?'':'🔵 ')+n.title);
-    return el('details',{style:'padding:8px 0;border-bottom:1px solid #8884',ontoggle:e=>{
-      if(!e.target.open||n.read)return;
-      n.read=true;t.replaceChildren(ic(n.title));t.style.fontWeight='';updateBell();
-      call('readNotif',{...who,id:n.id}).catch(()=>{});
-    }},t,el('p',{style:'margin:6px 0'},n.body),el('div',{class:'mut'},new Date(n.ts).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})));
-  }));
+  const empty=()=>body.replaceChildren(el('p',{class:'mut'},'لا توجد إشعارات بعد.'));
+  const clearAll=el('button',{class:'btn',style:'width:100%',onclick:async()=>{
+    if(!confirm('مسح كل الإشعارات؟'))return;
+    clearAll.disabled=true;
+    try{await call('clearNotifs',{...who,all:1});S.notifs=[];updateBell();empty()}catch(e){clearAll.disabled=false;toast((e&&e.message)||'خطأ')}
+  }},'🗑️ مسح الكل');
+  const item=n=>{
+    const k=NOTIF_GO[n.title],go=()=>{ov.remove();goTo(k)};
+    const title=el('span',{style:'flex:1;min-width:0;font-weight:'+(n.read?400:700)},(n.read?'':'🔵 ')+n.title),arrow=el('span',{class:'mut','aria-hidden':'true'},'▾');
+    const more=el('div',{style:'padding:0 12px 12px;display:none'},
+      el('div',{style:k?'cursor:pointer':'',onclick:()=>{if(k)go()}},el('p',{style:'margin:0 0 6px'},n.body),el('div',{class:'mut'},new Date(n.ts).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'}))),
+      k?el('button',{class:'btn pri',style:'width:100%;margin-top:8px',onclick:go},'فتح'):null);
+    const head=el('button',{type:'button','aria-expanded':'false',style:'display:flex;gap:8px;align-items:center;width:100%;padding:12px;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer',onclick:()=>{
+      const open=more.style.display==='none';
+      more.style.display=open?'':'none';arrow.textContent=open?'▴':'▾';head.setAttribute('aria-expanded',String(open));
+      if(open&&!n.read){n.read=true;title.replaceChildren(ic(n.title));title.style.fontWeight='400';card.style.borderColor='#8884';updateBell();call('readNotif',{...who,id:n.id}).catch(()=>{})}
+    }},title,arrow);
+    const card=el('div',{style:'border:1px solid '+(n.read?'#8884':'var(--ac)')+';border-radius:14px;touch-action:pan-y;user-select:none'},head,more);
+    const row=el('div',{style:'margin-top:8px'},card);
+    // السحب يميناً أو يساراً يمسح الإشعار
+    let x0=null,y0=0,dx=0,swiping=false,swiped=false;
+    const back=()=>{card.style.transition='transform .2s,opacity .2s';card.style.transform='';card.style.opacity=''};
+    card.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;x0=e.clientX;y0=e.clientY;dx=0;swiping=swiped=false;card.style.transition='none'});
+    card.addEventListener('pointermove',e=>{
+      if(x0===null||!e.isPrimary)return;
+      dx=e.clientX-x0;
+      if(!swiping){if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(e.clientY-y0)*1.5)return;swiping=swiped=true;card.setPointerCapture(e.pointerId)}
+      card.style.transform='translateX('+dx+'px)';card.style.opacity=String(Math.max(.2,1-Math.abs(dx)/card.offsetWidth));
+    });
+    card.addEventListener('pointercancel',()=>{x0=null;back()});
+    card.addEventListener('pointerup',async()=>{
+      if(x0===null)return;x0=null;
+      if(!swiping||Math.abs(dx)<card.offsetWidth*.35)return back();
+      card.style.transition='transform .2s,opacity .2s';card.style.transform='translateX('+(dx>0?120:-120)+'%)';card.style.opacity='0';
+      setTimeout(()=>{row.style.display='none'},200);
+      try{
+        await call('clearNotifs',{...who,id:n.id});
+        S.notifs=S.notifs.filter(x=>x.id!==n.id);updateBell();row.remove();if(!S.notifs.length)empty();
+      }catch(e){row.style.display='';back();toast((e&&e.message)||'خطأ')}
+    });
+    // لا يُحتسب السحب ضغطةً
+    card.addEventListener('click',e=>{if(swiped){e.stopPropagation();e.preventDefault();swiped=false}},true);
+    return row;
+  };
+  body.replaceChildren(clearAll,el('p',{class:'mut'},'اسحب الإشعار يميناً أو يساراً لمسحه'),...S.notifs.map(item));
 }
 // ---------- الدفع ----------
 async function payModal(os,amount){
