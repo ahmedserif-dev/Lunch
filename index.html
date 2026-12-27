@@ -382,11 +382,12 @@ function loginView(){
 function signupView(){
   const mk=(type,ph,x={})=>el('input',{type,placeholder:ph,...x});
   const name=mk('text','الاسم والعائلة',{maxlength:60}),en=mk('text','First Last',{dir:'ltr',maxlength:60}),user=mk('text','name.family',{dir:'ltr',maxlength:40,autocapitalize:'none'});
-  const a=mk('password','4 إلى 6 أرقام',{inputmode:'numeric',maxlength:6,autocomplete:'new-password'}),b=mk('password','أعد كتابتها',{inputmode:'numeric',maxlength:6,autocomplete:'new-password'});
+  const a=mk('password','6 أرقام',{inputmode:'numeric',maxlength:6,autocomplete:'new-password'}),b=mk('password','أعد كتابتها',{inputmode:'numeric',maxlength:6,autocomplete:'new-password'});
   const back=()=>{S.signup=false;render()};
   return el('div',{class:'card'},el('h2',{},'➕ إنشاء حساب'),el('label',{},'اسمك بالعربية'),name,el('label',{},'اسمك بالإنجليزية'),en,el('label',{},'اسم المستخدم (بالإنجليزية)'),user,el('div',{class:'mut',style:'margin-top:4px'},'اكتب الجزء الذي يسبق @ من بريدك الإلكتروني الخاص بالعمل، مثال: إذا كان بريدك الإلكتروني ahmad.ali@company.com فاسم المستخدم ahmad.ali'),el('label',{},'كلمة السر'),a,b,
     el('button',{class:'btn pri',onclick:async()=>{
       const v=nd(a.value.trim());
+      if(!/^\d{6}$/.test(v))return toast('كلمة السر للحساب الجديد 6 أرقام');
       if(v!==nd(b.value.trim()))return toast('كلمتا السر غير متطابقتين');
       try{await call('register',{name:name.value,en:en.value,user:user.value,newPin:v});toast('أُرسل طلبك، يمكنك الدخول بعد موافقة المسؤول');back()}catch(e){toast((e&&e.message)||'خطأ')}
     }},'إرسال الطلب'),el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:back},'رجوع'));

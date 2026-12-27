@@ -235,6 +235,7 @@ n.childNodes.forEach(walk)};
 new MutationObserver(ms=>ms.forEach(m=>m.type==='childList'?m.addedNodes.forEach(walk):walk(m.target))).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
 const c=window.confirm.bind(window);window.confirm=s=>c(tr(String(s)));
 window.TR=tr;
+Object.assign(D,{"طلبات كثيرة، حاول لاحقاً":"Too many requests, try later","محاولات خاطئة كثيرة، حاول لاحقاً أو اطلب من المسؤول":"Too many wrong attempts, try later or ask the admin","اسم المستخدم أو كلمة السر غير صحيحة. تكرار الخطأ يقفل الدخول مؤقتاً":"Wrong username or password. Repeated mistakes lock sign-in temporarily","كلمة السر للحساب الجديد 6 أرقام":"New accounts need a 6-digit password","6 أرقام":"6 digits","تعذر إنشاء الحساب: الاسم أو اسم المستخدم مسجل، راجع المسؤول":"Could not create the account: name or username is registered, contact the admin"});
 // أسماء الموظفين تأتي من الخادم بعد الدخول، ولا تُحفظ في هذا الملف
 window.ADD_NAMES=l=>{for(const[a,b]of l){D[a]=b;if(a.length>=6&&!F.includes(a))F.push(a)}F.sort((a,b)=>b.length-a.length)};
 })();
