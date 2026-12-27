@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=15"></script>
+<script src="i18n.js?v=16"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=12">
+<link rel="stylesheet" href="lamma-brand.css?v=13">
 </head>
 <body>
 <main>
@@ -1210,6 +1210,8 @@ function rLog(){
     const line=e=>{const t=tot(e.os),m=rem(t);if(!t.d)return '• '+e.name+' — —';return m>0.005?'• '+e.name+' — '+money(m)+(t.p?' (من أصل '+money(t.d)+')':''):'✅ '+e.name+' — مسدّد'};
     const mt='💰 المستحقات الشهرية — '+S.month+'\n\n'+list.map(line).join('\n')+'\n\nالمتبقي: '+(money(left)||'—')+(RN?'\n'+RN:'');
     c.append(el('div',{class:'card'},el('textarea',{readonly:true,value:mt}),el('button',{class:'btn',style:'margin-top:8px',onclick:()=>share(mt)},'📤 مشاركة / نسخ المستحقات')));
+    const ids=list.filter(e=>rem(tot(e.os))>0.005).map(e=>e.id);
+    if(ids.length&&!TEST)c.append(el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:async e=>{const b=e.currentTarget;b.disabled=true;await notify('pay',{ids});b.disabled=false}},'💰 تذكير بالدفع'));
     c.append(el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:exportXlsx},'⬇️ تصدير الشهر إلى Excel'));
   }
   if(RN)c.append(el('div',{class:'mut',style:'margin:8px 2px'},RN));
@@ -1499,7 +1501,8 @@ function rAdmin(){
   if(S.code&&!S.owner)c.append(ownerCard());
   const at=S.atab||'dash';
   c.classList.add('adm');
-  c.append(el('div',{class:'row anav',style:'margin-bottom:14px;flex-wrap:wrap'},...[['dash','📊 اليوم'],['votes','🗳️ التصويت واختيار المطعم'],['pay','💳 المدفوعات'],['rest','🏪 المطاعم'],['staff','👥 الأشخاص'],['set','⚙️ الإعدادات']].map(([k,n])=>el('button',{class:'chip'+(at===k?' on':''),style:'flex:1',onclick:()=>{S.atab=k;S.va=null;S.cl=null;S.rq=null;S.al=null;render();if(k==='staff')reload(true).catch(()=>{})}},n))));
+  c.append(el('div',{class:'row anav',style:'margin-bottom:14px;flex-wrap:wrap'},...[['dash','📊 اليوم'],['votes','🗳️ التصويت واختيار المطعم'],['pay','💳 المدفوعات'],['rest','🏪 المطاعم'],['staff','👥 الأشخاص'],...(boss()?[['visits','🕒 الدخول']]:[]),['set','⚙️ الإعدادات']].map(([k,n])=>el('button',{class:'chip'+(at===k?' on':''),style:'flex:1',onclick:()=>{S.atab=k;S.va=null;S.cl=null;S.rq=null;S.al=null;render();if(k==='staff')reload(true).catch(()=>{})}},n))));
+  if(at==='visits'&&boss()){c.append(visitsCard());return c}
   if(at==='pay'){c.append(claimsCard(),balCard(),txnCard());return c}
   if(at==='dash'){c.append(dashCard());return c}
   if(at==='votes'){c.append(summaryLine(),modeCard(),closeCard(),auditCard());return c}
@@ -1692,6 +1695,25 @@ async function loadAudit(more){
   try{const r=await call('adminLog',more?{before:q.next}:{});q.list.push(...r.list);q.next=r.next;q.ok=true}catch(e){fail(e)}
   q.busy=false;if(S.al===q)render();
 }
+async function loadVisits(){
+  const q=S.vis||(S.vis={});if(q.busy)return;q.busy=true;
+  try{q.d=await call('visits');q.err=''}catch(e){q.err=(e&&e.message)||'خطأ'}
+  q.busy=false;q.at=Date.now();render();
+}
+function visitsCard(){
+  const q=S.vis,c=el('div');
+  if(!q||(!q.busy&&Date.now()-q.at>60000))setTimeout(loadVisits);
+  const d=q&&q.d,fmt=t=>new Date(t).toLocaleString(window.LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  if(q&&q.err)c.append(el('div',{class:'banner bad'},q.err));
+  if(!d){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
+  c.append(el('div',{class:'card'},el('h2',{},'🟢 داخل التطبيق الآن'),el('div',{class:'mut'},String(d.online.length)),
+    ...(d.online.length?d.online.map(n=>el('div',{style:'padding:6px 0'},el('b',{},n))):[el('p',{class:'mut'},'لا أحد الآن')]),
+    el('button',{class:'btn sm',onclick:loadVisits},'🔄 تحديث')));
+  c.append(el('div',{class:'card'},el('h2',{},'سجل الدخول'),
+    ...(d.list.length?d.list.map(x=>el('div',{style:'padding:8px 0;border-top:1px solid var(--bd)'},el('b',{},x.name),
+      el('div',{class:'mut'},el('span',{},'دخل: '),fmt(x.start)),el('div',{class:'mut'},el('span',{},'آخر نشاط: '),fmt(x.last)))):[el('p',{class:'mut'},'لا يوجد دخول مسجّل بعد.')])));
+  return c;
+}
 function auditLogCard(){
   const q=S.al,c=el('div',{class:'card'},el('h2',{},'📜 سجل العمليات الإدارية'),el('button',{class:'btn sm',onclick:()=>loadAudit()},q?'🔄 تحديث':'عرض السجل'));
   if(!q)return c;
@@ -1859,6 +1881,10 @@ render();
     setTimeout(poll,pollMs);
   };
   setTimeout(poll,pollMs);
+  // نبضة الحضور: كل دقيقتين ما دام التطبيق ظاهراً على الشاشة
+  let pingAt=0;
+  const ping=()=>{if(document.hidden||!S.auth||locked()||Date.now()-pingAt<115000)return;pingAt=Date.now();call('ping').catch(()=>{})};
+  ping();setInterval(ping,15000);document.addEventListener('visibilitychange',ping);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(S.lastAt||0)>20000){pollMs=POLL_MIN;reload().catch(()=>{})}});
 })();
 </script>

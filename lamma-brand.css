@@ -212,3 +212,7 @@ html body .urow .btn,html body .urow #uname{font-size:14px!important;padding:6px
 .sboard .st0{background-color:color-mix(in srgb,var(--coral) 14%,var(--card))}
 .sboard .st1,.sboard .st2{background-color:color-mix(in srgb,#E9B949 22%,var(--card))}
 .sboard .st3,.sboard .st4{background-color:var(--ac2)}
+
+/* رفع التاج وأيقونة المسؤول لتحاذي الاسم */
+.ic.adm-ic{vertical-align:baseline;position:relative;top:-.2em}
+.ic.adm-ic svg.i{vertical-align:baseline}
