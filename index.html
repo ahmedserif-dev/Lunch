@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=12"></script>
+<script src="i18n.js?v=14"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -258,20 +258,62 @@ const saveAuth=()=>{try{localStorage.setItem('auth',JSON.stringify(S.auth))}catc
 function wipe(){draftOwner='';S.fav=null;S.canAdmin=false;try{localStorage.removeItem('am');localStorage.removeItem('snap');localStorage.removeItem('auth')}catch{}Object.assign(S,{auth:null,rest:[],staff:[],orders:[],votes:[],notifs:[],logO:undefined,dues:null,duesFor:'',loaded:0,_j:''})}
 function lockOut(){if(S.admin)return;S.prev=false;wipe();render()}
 // المسؤول المفوَّض يبقى هو صاحب الجهاز حتى لو اختار موظفاً آخر من وضع الإدارة
-function restoreMe(){if(S.code||!S.auth)return;S.me=S.auth.id;S.pin=S.auth.pin;S.pick=false;try{localStorage.setItem('me',S.me)}catch{}}
-async function enterDelegate(){
-  S.admin=true;
-  try{
-    if(!await call('check'))throw new Error('لا تملك صلاحية الإدارة');
-    try{localStorage.setItem('am','1')}catch{}
-    S.atab='dash';S.logO=undefined;toast('تم الدخول ✓');await reload(true);render();
-  }catch(e){S.admin=false;toast((e&&e.message)||'خطأ');render()}
+function restoreMe(){if(!S.auth)return;S.me=S.auth.id;S.pin=S.auth.pin;S.pick=false;try{localStorage.setItem('me',S.me)}catch{}}
+// صاحب الحساب مسؤول (أو دخل بكلمة سر الإدارة)
+const mgr=()=>!!S.code||(!!S.auth&&!!S.canAdmin);
+// أدوات المسؤول تعمل تلقائياً في كل تبويب عدا «طلبي»، وفيه فقط عند العمل نيابة عن موظف
+function syncMode(){
+  if(!mgr())S.behalf=false;
+  const on=mgr()&&(!S.auth||S.tab!=='order'||!!S.behalf);
+  if(on===!!S.admin)return;
+  S.admin=on;S.logO=undefined;
+  if(!on)restoreMe();
+  reload(true).catch(()=>{});
+}
+function setBehalf(on){
+  S.behalf=on;S.cart=[];S.edit=0;S.pick=false;S.notifsPick=null;
+  if(on){S.me='';S.pin=''}else restoreMe();
+  render();window.scrollTo(0,0);
+}
+// المسؤول الرئيسي: الحساب الرئيسي، أو الداخل بكلمة سر الإدارة للطوارئ
+const boss=()=>!!S.code||(S.admin&&!!S.boss);
+// إنهاء الدخول بكلمة سر الإدارة
+function leaveAdmin(){
+  S.code='';S.emg=false;S.behalf=false;S.boss=false;S.va=S.cl=S.rq=S.al=S.acc=S.sdraft=null;S.logO=undefined;
+  try{localStorage.removeItem('ac');localStorage.removeItem('snap')}catch{}
+  if(!S.auth){S.admin=false;S.tab='order';wipe()}
+  render();reload(true).catch(()=>{});
+}
+// ربط الحساب الرئيسي أو نقله (يتطلب كلمة سر الإدارة)
+function ownerCard(){
+  const own=S.staff.find(s=>s.id===S.owner),c=el('div',{class:'card',id:'owner'},el('h2',{},'👑 الحساب الرئيسي'),
+    own?el('p',{},el('b',{},own.name)):el('p',{class:'mut'},'لم يُربط حساب رئيسي بعد. اختر حسابك لتدخل الإدارة به دون كلمة سر الإدارة.'));
+  if(!S.code){c.append(el('p',{class:'mut'},'لنقله إلى حساب آخر ادخل بكلمة سر الإدارة (دخول الطوارئ).'));return c}
+  const sel=el('select',{style:'width:100%'},el('option',{value:''},'— اختر الحساب —'),...[...S.staff].sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(s=>el('option',{value:s.id},s.name)));
+  const mk=ph=>el('input',{type:'password',inputmode:'numeric',maxlength:6,placeholder:ph,autocomplete:'new-password',style:'margin-top:8px'});
+  const a=mk('رمز جديد من 6 أرقام'),b=mk('أعد كتابة الرمز الجديد');
+  const btn=el('button',{class:'btn pri',onclick:async()=>{
+    const id=sel.value,v=nd(a.value.trim());
+    if(!id)return toast('اختر الحساب');
+    if(!/^\d{6}$/.test(v))return toast('رمز الحساب الرئيسي 6 أرقام');
+    if(v!==nd(b.value.trim()))return toast('الرمزان غير متطابقين');
+    if(!confirm('ربط هذا الحساب كمسؤول رئيسي؟'))return;
+    btn.disabled=true;
+    try{
+      await call('setOwner',{id,newPin:v});
+      // الدخول بالحساب المربوط مباشرة
+      S.me=id;S.auth={id,pin:v};setPin(v);saveAuth();S.code='';S.boss=true;S.canAdmin=true;S.behalf=false;
+      try{localStorage.setItem('me',id);localStorage.removeItem('ac')}catch{}
+      await reload(true);render();toast('تم ربط الحساب الرئيسي ✓');
+    }catch(e){btn.disabled=false;fail(e)}
+  }},own?'نقل الحساب الرئيسي':'ربط الحساب');
+  c.append(sel,a,b,btn);return c;
 }
 // سُحبت الصلاحية: خروج فوري من وضع الإدارة ومسح ما حُمّل بصفة مسؤول
 function dropAdmin(){
-  if(!S.admin||S.code)return;
-  try{localStorage.removeItem('am');localStorage.removeItem('snap')}catch{}
-  Object.assign(S,{admin:false,prev:false,canAdmin:false,tab:'order',atab:'rest',va:null,cl:null,rq:null,al:null,sdraft:null,draft:{},votes:[],notifs:[],logO:undefined,cart:[],edit:0,_j:''});
+  if(S.code||(!S.admin&&!S.canAdmin))return;
+  try{localStorage.removeItem('snap')}catch{}
+  Object.assign(S,{admin:false,behalf:false,canAdmin:false,boss:false,tab:'order',atab:'rest',va:null,cl:null,rq:null,al:null,sdraft:null,draft:{},votes:[],notifs:[],logO:undefined,cart:[],edit:0,_j:''});
   restoreMe();toast('أُلغيت صلاحية الإدارة لهذا الحساب');render();reload(true).catch(()=>{});
 }
 // دخول ناجح: يُحفظ على الجهاز
@@ -404,18 +446,20 @@ const send=async(a,p)=>{
 };
 async function reload(force){
   if(locked())return;
-  const d=await call('load'),j=JSON.stringify(d);
+  const m=!!S.admin,d=await call('load'),j=JSON.stringify(d);
+  if(m!==!!S.admin)return;
   S.lastAt=Date.now();
   if(!force&&S.loaded&&j===S._j)return;
   apply(d);
 }
-function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;S.fav=d.fav||null;if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs){S.notifs=d.notifs;S.notifsAdm=!!S.admin}S.loaded=1;updateBell();refresh();askEn()}
+function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;S.boss=!!d.boss;S.owner=d.owner||'';S.fav=d.fav||null;if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
 async function W(a,p,msg){try{const d=await call(a,p);if(msg)toast(msg);if(d&&d.rest)apply(d);else await reload(true);return true}catch(e){fail(e);if(e&&/رمز غير صحيح/.test(e.message))forgetPin();return false}}
 const saveCfg=p=>W('saveCfg',{cfg:{date:key,...p}}); // يُرسل ما تغيّر فقط
 
 const tabIcon=k=>{const x=document.createElement('span');x.setAttribute('aria-hidden','true');x.innerHTML=TAB_ICONS[k];return x};
 function logout(){
   if(!confirm('هل تريد تسجيل الخروج؟'))return;
+  S.behalf=false;restoreMe();S.code='';S.admin=false;try{localStorage.removeItem('ac')}catch{}
   delete pins[S.me];savePins(); // وإلا يعود الدخول تلقائياً عند فتح الصفحة
   if(OS){Promise.resolve(OS.logout()).catch(()=>{});linked=''} // لا تصل إشعاراته إلى هذا الجهاز
   wipe();
@@ -459,20 +503,16 @@ async function runGo(){
   const k=S.go,t=GO[k];
   going=true;
   try{
-    if(t.adm&&!S.admin){
-      if(!locked()&&!S.loaded)return;
-      if(!locked()&&S.canAdmin&&S.auth){await enterDelegate();if(!S.admin){S.go=null;return}}
-      else{ // يبقى المطلوب محفوظاً إلى أن يدخل المسؤول
-        if(locked())S.adminLogin=true;else S.tab='admin';
-        render();toast('سجّل دخول الإدارة للمتابعة');return;
-      }
-    }
-    if(!t.adm){
-      if(locked()||!S.loaded)return;
-      if(S.admin){S.admin=false;S.prev=true;restoreMe();S.cart=[];S.edit=0;S.logO=undefined}
-      S.tab='order';S.pick=false;S.duesFor='';
+    // يبقى المطلوب محفوظاً إلى أن يسجل صاحب الحساب دخوله
+    if(locked()){if(S.goAsked!==k){S.goAsked=k;toast('سجّل دخولك للمتابعة')}return}
+    if(!S.loaded)return;
+    S.goAsked='';
+    if(t.adm){
+      if(!mgr()){S.go=null;return}
+      S.behalf=false;S.tab='admin';S.atab=t.adm;S.cl=null;S.acc=null;S.rq=null;S.va=null;
     }else{
-      S.tab='admin';S.atab=t.adm;S.cl=null;S.acc=null;S.rq=null;S.va=null;
+      if(S.behalf)setBehalf(false);
+      S.tab='order';S.pick=false;S.duesFor='';
     }
     S.go=null;render();
     reload(true).catch(()=>{});
@@ -486,6 +526,7 @@ function scrollToId(id,tries=20){
   else if(tries)setTimeout(()=>scrollToId(id,tries-1),300);
 }
 function render(){
+  syncMode();
   paint();
   if(S.go&&!going)setTimeout(runGo);
 }
@@ -493,17 +534,18 @@ function paint(){
   draftSync();
   updateBell();
   const tabs=[['order','طلبي'],['sum','الملخص'],['log','السجل'],['stats','إحصاءات'],['admin','الإدارة']];
-  $('#tabs').replaceChildren(...tabs.map(([k,n])=>el('button',{class:'tab'+(S.tab===k?' on':''),onclick:()=>{S.tab=k;if(k==='log'||k==='stats')S.logO=undefined;render()}},tabIcon(k),el('span',{},n))));
-  {let pb=$('#pb');const on=S.prev&&!S.admin;document.body.classList.toggle('prev',on);
+  $('#tabs').replaceChildren(...tabs.map(([k,n])=>el('button',{class:'tab'+(S.tab===k?' on':''),onclick:()=>{if(k!=='order'&&S.behalf)setBehalf(false);S.tab=k;if(k==='log'||k==='stats')S.logO=undefined;render()}},tabIcon(k),el('span',{},n))));
+  {let pb=$('#pb');const on=!!S.behalf;document.body.classList.toggle('prev',on);
     if(on){if(!pb){pb=document.createElement('div');pb.id='pb';pb.className='prevbar';document.body.prepend(pb)}
-      pb.replaceChildren(el('span',{},'👁️ أنت تعاين واجهة الموظف'),el('button',{class:'btn sm',onclick:()=>{S.admin=true;S.prev=false;S.logO=undefined;render();reload(true).catch(()=>{})}},'العودة للإدارة'))}
+      const m=S.staff.find(s=>s.id===S.me);
+      pb.replaceChildren(el('span',{},m?'👥 تعمل الآن نيابة عن '+m.name:'👥 اختر الموظف'),el('button',{class:'btn sm',onclick:()=>setBehalf(false)},'إنهاء'))}
     else if(pb)pb.remove()}
   const a=$('#app');
   document.body.classList.toggle('login',locked());
   if(locked()){
     a.replaceChildren(...(S.adminLogin
       ?[rAdmin(),el('button',{class:'btn',style:'width:100%',onclick:()=>{S.adminLogin=false;render()}},'رجوع إلى دخول الموظفين')]
-      :[loginView(),el('button',{class:'btn',style:'width:100%',onclick:()=>{S.adminLogin=true;render()}},'⚙️ دخول المسؤول')]));
+      :[loginView(),el('button',{class:'btn',style:'width:100%',onclick:()=>{S.adminLogin=true;render()}},'⚙️ دخول الطوارئ')]));
     return}
   S.adminLogin=false;
   if(S.err){a.replaceChildren(el('div',{class:'banner bad'},S.err));return}
@@ -544,7 +586,7 @@ let linked='';
 function notifCard(){
   if(TEST)return null;
   const info=(t,bad)=>el('div',{class:'banner '+(bad?'bad':'note'),style:'margin-top:12px'},t);
-  if(!pins[S.me])return S.admin?info('🔔 لتفعيل إشعاراتك: الإدارة ← «معاينة واجهة الموظف»، ثم اختر اسمك وأدخل رمزك.'):null;
+  if(!pins[S.me]||(S.auth&&S.me!==S.auth.id))return null;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   if(ios&&!installed)return info('🔔 لتصلك الإشعارات: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتح الموقع من الأيقونة.');
@@ -582,6 +624,7 @@ function rOrder(){
   if(!S.staff.length){c.append(el('p',{class:'mut'},'لم تتم إضافة أسماء الموظفين بعد. أضفهم من تبويب الإدارة.'));return c}
   const staff=[...S.staff].sort((a,b)=>a.name.localeCompare(b.name,'ar'));
   const who=!S.pick&&staff.find(s=>s.id===S.me);
+  if(S.auth&&mgr()&&!S.behalf)c.append(el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:()=>setBehalf(true)},'👥 العمل نيابة عن موظف'));
   if(who&&!S.admin)c.append(el('div',{class:'greet'},el('h2',{},'مرحباً '+who.name),el('div',{class:'mut'},'اختر وجبتك بكل سهولة')));
   c.append(...who?(S.auth&&!S.admin&&!S.prev?[]:[whoBar(who)]):[el('label',{},'اسمك'),el('select',{onchange:e=>{S.pick=false;S.me=e.target.value;S.notifs=[];S.pin=pins[S.me]||'';S.cart=[];S.edit=0;try{localStorage.setItem('me',S.me)}catch{}render();reload().catch(()=>{})}},el('option',{value:''},'— اختر اسمك —'),...staff.map(s=>el('option',{value:s.id,selected:s.id===S.me},s.name)))]);
   if(closed())c.append(el('div',{class:'banner bad',style:'margin-top:12px'},S.auto&&!manual()&&S.weekend?'🔒 الطلبات مغلقة يومي الجمعة والسبت':S.auto&&!manual()?'🔒 أُغلق استقبال الطلبات تلقائياً الساعة '+S.cfg.closeAt:'🔒 تم إغلاق استقبال الطلبات لليوم',S.admin?el('div',{class:'mut',style:'margin-top:2px'},'بصفتك مسؤولاً يمكنك إضافة الطلبات وتعديلها وإلغاؤها رغم الإغلاق.'):null));
@@ -898,12 +941,12 @@ function updateHero(){
   act.hidden=out;act.style.display=out?'none':'';
   if(out)txt.append(inst);else act.append(inst);
   inst.style.marginTop=out?'8px':'0';
-  $('#logout').hidden=!(S.auth&&!S.admin&&!S.prev);
-  const u=$('#uname'),m=!out&&!S.admin&&S.staff.find(s=>s.id===S.me);
+  $('#logout').hidden=!S.auth;
+  const u=$('#uname'),m=!out&&!!S.auth&&S.staff.find(s=>s.id===S.auth.id);
   u.hidden=!m;
   h.querySelector('.urow').hidden=out||(!m&&$('#logout').hidden);
   if(m){
-    const push=TEST||!OS?null:!!(pins[S.me]&&OS.User.PushSubscription.optedIn),x=[el('span',{},m.name)];
+    const push=TEST||!OS?null:!!(pins[m.id]&&OS.User.PushSubscription.optedIn),x=[el('span',{},m.name)];
     if(push!==null){const i=tabIcon(push?'bell':'belloff');i.title=push?'الإشعارات مفعّلة':'الإشعارات غير مفعّلة';x.push(i)}
     u.replaceChildren(...x);
   }
@@ -915,15 +958,15 @@ function updateBell(){
   let b=$('#bell');
   if(!b){b=el('button',{id:'bell',class:'btn','aria-label':'الإشعارات',onclick:openBell});$('.hact .top').append(b)}
   b.hidden=false;
-  const n=!!S.notifsAdm===!!S.admin?unread():0;
+  const n=unread();
   b.replaceChildren(ic('🔔'),...(n?[el('span',{style:'position:absolute;top:-6px;right:-6px;min-width:20px;border-radius:10px;background:#c62828;color:#fff;font-size:12px;line-height:20px;font-weight:700'},String(n))]:[]));
 }
 async function openBell(){
   const body=el('div',{},el('p',{class:'mut'},'جارٍ التحميل…'));
   const ov=modal(el('h2',{},'🔔 الإشعارات'),body);
-  const me=S.me,pin=S.pin,who=S.admin?{admin:1}:{staffId:me,pin};
-  if(!S.admin&&(!me||!pin))return body.replaceChildren(el('p',{class:'mut'},'اختر اسمك وأدخل رمزك السري من تبويب «طلبي» لعرض إشعاراتك.'));
-  try{S.notifs=await call('notifs',who);S.notifsAdm=!!S.admin}catch(e){return body.replaceChildren(el('p',{class:'mut'},(e&&e.message)||'خطأ'))}
+  const who=S.auth?{staffId:S.auth.id,pin:S.auth.pin}:S.admin?{admin:1}:{staffId:S.me,pin:S.pin};
+  if(!who.admin&&(!who.staffId||!who.pin))return body.replaceChildren(el('p',{class:'mut'},'اختر اسمك وأدخل رمزك السري من تبويب «طلبي» لعرض إشعاراتك.'));
+  try{S.notifs=await call('notifs',who)}catch(e){return body.replaceChildren(el('p',{class:'mut'},(e&&e.message)||'خطأ'))}
   updateBell();
   if(!S.notifs.length)return body.replaceChildren(el('p',{class:'mut'},'لا توجد إشعارات بعد.'));
   const empty=()=>body.replaceChildren(el('p',{class:'mut'},'لا توجد إشعارات بعد.'));
@@ -1401,27 +1444,26 @@ function auditCard(){
 function rAdmin(){
   const c=el('div');
   if(!S.admin){
-    if(S.canAdmin&&S.auth)c.append(el('div',{class:'card'},el('h2',{},'🛡️ لديك صلاحية مسؤول'),el('p',{class:'mut'},'ادخل بحسابك الشخصي، دون كلمة سر الإدارة.'),el('button',{class:'btn pri',onclick:enterDelegate},'دخول لوحة الإدارة')));
+    if(!locked())c.append(el('div',{class:'card'},el('h2',{},'🛡️ الإدارة'),el('p',{class:'mut'},'هذا القسم للمسؤولين فقط.')));
+    if(!locked()&&!S.emg){c.append(el('button',{class:'btn sm',style:'display:block;margin:8px auto',onclick:()=>{S.emg=true;render()}},'دخول الطوارئ'));return c}
     const pw=el('input',{type:'password',placeholder:'الرمز السري للإدارة'});
-    c.append(el('div',{class:'card'},el('h2',{},'🔐 دخول المسؤول'),pw,el('button',{class:'btn pri',onclick:async()=>{
-      try{if(await call('check',{code:pw.value})){S.code=pw.value;S.admin=true;try{localStorage.setItem('ac',S.code)}catch{}toast('تم الدخول ✓');await reload(true).catch(()=>{});render()}else toast('الرمز غير صحيح')}catch(e){toast((e&&e.message)||'خطأ')}}},'دخول')));
+    c.append(el('div',{class:'card'},el('h2',{},'🔐 دخول الطوارئ'),el('p',{class:'mut'},'بكلمة سر الإدارة، للربط الأول أو عند نسيان رمز الحساب الرئيسي.'),pw,el('button',{class:'btn pri',onclick:async()=>{
+      try{if(await call('check',{code:pw.value})){S.code=pw.value;S.emg=false;S.tab='admin';S.atab='dash';try{localStorage.setItem('ac',S.code)}catch{}toast('تم الدخول ✓');await reload(true).catch(()=>{});render()}else toast('الرمز غير صحيح')}catch(e){toast((e&&e.message)||'خطأ')}}},'دخول')));
     return c;
   }
-  c.append(el('div',{class:'card'},el('div',{class:'row'},
-    el('button',{class:'btn',style:'flex:1',onclick:()=>{S.admin=false;S.prev=true;restoreMe();S.tab='order';S.cart=[];S.edit=0;S.logO=undefined;render();reload(true).catch(()=>{})}},'👁️ معاينة واجهة الموظف'),
-    el('button',{class:'btn danger',style:'flex:1',onclick:()=>{restoreMe();S.admin=false;S.prev=false;S.code='';try{localStorage.removeItem('ac');localStorage.removeItem('am');localStorage.removeItem('snap')}catch{}S.va=null;S.al=null;S.sdraft=null;S.votes=[];if(!S.auth)wipe();else reload(true).catch(()=>{});S.tab='order';S.cart=[];S.edit=0;S.logO=undefined;toast('تم تسجيل الخروج من وضع الإدارة');render()}},'🚪 تسجيل الخروج')),
-    el('div',{class:'mut',style:'margin-top:8px'},'المعاينة تعرض الموقع كما يراه الموظف وتعود منها بضغطة، أما الخروج '+(S.code?'فيحتاج إدخال الرمز مرة أخرى.':'فيعيدك إلى واجهة الموظف.'))));
+  if(S.code)c.append(el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:leaveAdmin},S.auth?'إنهاء دخول الطوارئ':'🚪 تسجيل الخروج'));
+  if(S.code&&!S.owner)c.append(ownerCard());
   const at=S.atab||'dash';
   c.classList.add('adm');
   c.append(el('div',{class:'row anav',style:'margin-bottom:14px;flex-wrap:wrap'},...[['dash','📊 اليوم'],['votes','🗳️ التصويت واختيار المطعم'],['pay','💳 المدفوعات'],['rest','🏪 المطاعم'],['staff','👥 الأشخاص'],['set','⚙️ الإعدادات']].map(([k,n])=>el('button',{class:'chip'+(at===k?' on':''),style:'flex:1',onclick:()=>{S.atab=k;S.va=null;S.cl=null;S.rq=null;S.al=null;render();if(k==='staff')reload(true).catch(()=>{})}},n))));
   if(at==='pay'){c.append(claimsCard(),balCard(),txnCard());return c}
   if(at==='dash'){c.append(dashCard());return c}
   if(at==='votes'){c.append(summaryLine(),modeCard(),closeCard(),auditCard());return c}
-  if(at==='staff'){c.append(reqCard(),rStaff());if(S.code)c.append(auditLogCard());return c}
+  if(at==='staff'){c.append(reqCard(),rStaff());if(boss())c.append(auditLogCard());return c}
   if(at==='set'){
   c.append(el('div',{class:'card'},el('h2',{},'العملة'),el('label',{style:'margin-top:0'},'رمز العملة (اختياري)'),el('input',{type:'text',maxlength:8,placeholder:'₺',value:S.cfg.cur||'',onchange:e=>saveCfg({cur:e.target.value.trim()})}),el('div',{class:'mut',style:'margin-top:6px'},'يظهر بجانب كل المبالغ في التطبيق.')));
   c.append(walletCard());
-  if(S.code)c.append(codeCard());
+  if(boss()){if(S.owner)c.append(ownerCard());c.append(codeCard())}
     return c;
   }
   c.append(stockAdmin());
@@ -1593,10 +1635,10 @@ function codeCard(){
   return el('div',{class:'card'},el('h2',{},'🔑 تغيير كلمة سر الإدارة'),o,n,n2,
     el('button',{class:'btn pri',onclick:async()=>{
       const v=n.value.trim();
-      if(o.value!==S.code)return toast('الرمز الحالي غير صحيح');
+      if(!o.value)return toast('اكتب الرمز الحالي');
       if(v.length<8)return toast('الرمز الجديد 8 خانات على الأقل');
       if(v!==n2.value.trim())return toast('الرمزان غير متطابقين');
-      try{await call('setCode',{newCode:v});S.code=v;try{localStorage.setItem('ac',v)}catch{}o.value=n.value=n2.value='';toast('تم تغيير الرمز ✓')}catch(e){toast((e&&e.message)||'خطأ')}
+      try{await call('setCode',{newCode:v,oldCode:o.value});if(S.code){S.code=v;try{localStorage.setItem('ac',v)}catch{}}o.value=n.value=n2.value='';toast('تم تغيير الرمز ✓')}catch(e){toast((e&&e.message)||'خطأ')}
     }},'تغيير الرمز'));
 }
 async function loadAudit(more){
@@ -1628,7 +1670,7 @@ function reqCard(){
   if(!list){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
   if(!list.length)c.append(el('p',{class:'mut'},'لا توجد طلبات.'));
   const answer=async(q,approve)=>{try{await call('answerReq',{id:q.id,num:q.num,approve});toast(approve?'تمت الموافقة ✓':'رُفض الطلب')}catch(e){fail(e)}loadReqs()};
-  list.forEach(q=>c.append(el('div',{class:'line'},el('span',{},q.name+' · رقم '+q.num),q.ok?el('span',{class:'mut'},'✅ وافقت'):!S.code&&S.staff.some(x=>x.id===q.id&&x.admin)?el('span',{class:'mut'},'للمسؤول الرئيسي فقط'):el('span',{},el('button',{class:'btn sm pri',onclick:()=>answer(q,true)},'موافقة'),el('button',{class:'btn sm danger',onclick:()=>answer(q,false)},'رفض')))));
+  list.forEach(q=>c.append(el('div',{class:'line'},el('span',{},q.name+' · رقم '+q.num),q.ok?el('span',{class:'mut'},'✅ وافقت'):!boss()&&S.staff.some(x=>x.id===q.id&&x.admin)?el('span',{class:'mut'},'للمسؤول الرئيسي فقط'):el('span',{},el('button',{class:'btn sm pri',onclick:()=>answer(q,true)},'موافقة'),el('button',{class:'btn sm danger',onclick:()=>answer(q,false)},'رفض')))));
   if(list.length)c.append(el('p',{class:'mut'},'تأكد أن الموظف نفسه هو من طلب (اسأله عن رقم الطلب) قبل الموافقة.'));
   return c;
 }
@@ -1645,14 +1687,14 @@ function rStaff(){
     // الحالة من الخادم دائماً، لا من المسودة المحفوظة
     if(s&&s.id)s={...s,...(({hasPin,push,admin}={})=>({hasPin,push,admin}))(S.staff.find(x=>x.id===s.id))};
     const r={id:s?s.id:'',i,reset:!!(s&&s.reset),s:s||{}};
-    const isAdm=!!(r.id&&s.admin),locked_=isAdm&&!S.code; // حساب مسؤول لا يعدّله إلا الرئيسي
+    const isAdm=!!(r.id&&s.admin),locked_=isAdm&&!boss(),own=!!r.id&&r.id===S.owner; // حساب مسؤول لا يعدّله إلا الرئيسي
     if(locked_){i.value=(S.staff.find(x=>x.id===r.id)||s).name;i.disabled=true;r.reset=false}
-    const rb=s&&s.hasPin&&!locked_?el('button',{class:'btn',title:'تصفير الرمز السري',onclick:()=>{r.reset=!r.reset;rb.replaceChildren(ic(r.reset?'سيُصفَّر ✓':'🔑 تصفير'));keep()}},r.reset?'سيُصفَّر ✓':'🔑 تصفير'):null;
+    const rb=s&&s.hasPin&&!locked_&&!own?el('button',{class:'btn',title:'تصفير الرمز السري',onclick:()=>{r.reset=!r.reset;rb.replaceChildren(ic(r.reset?'سيُصفَّر ✓':'🔑 تصفير'));keep()}},r.reset?'سيُصفَّر ✓':'🔑 تصفير'):null;
     const w=el('div',{class:'line'},r.id?el('span',{title:s.push?'الإشعارات مفعّلة':'لم يفعّل الإشعارات'},s.push?'🔔':'🔕'):null,i,rb,r.id&&!locked_?el('button',{class:'btn',onclick:()=>{
       const inp=el('input',{type:'text',inputmode:'numeric',maxlength:6,placeholder:'4 إلى 6 أرقام'});
       const ov=modal(el('h2',{},'رمز مؤقت لـ '+s.name),el('p',{class:'mut'},'سيُطلب منه تغييره عند أول دخول.'),inp,el('button',{class:'btn pri',onclick:async()=>{try{await call('setPin',{id:r.id,newPin:nd(inp.value.trim())});s.hasPin=true;ov.remove();toast('تم حفظ الرمز ✓');reload().catch(()=>{})}catch(e){fail(e)}}},'حفظ الرمز'));
-    }},s.hasPin?'رمز مؤقت جديد':'⚠️ عيّن رمزاً'):null,locked_?null:el('button',{class:'btn danger',title:'حذف',onclick:()=>{row.remove();L.splice(L.indexOf(r),1);if(r.id)(S.gone??=new Set()).add(r.id);keep()}},'✕'));
-    const toggle=r.id&&S.code?el('button',{class:'btn sm'+(isAdm?' danger':''),onclick:async()=>{
+    }},s.hasPin?'رمز مؤقت جديد':'⚠️ عيّن رمزاً'):null,locked_||own?null:el('button',{class:'btn danger',title:'حذف',onclick:()=>{row.remove();L.splice(L.indexOf(r),1);if(r.id)(S.gone??=new Set()).add(r.id);keep()}},'✕'));
+    const toggle=r.id&&boss()&&!own?el('button',{class:'btn sm'+(isAdm?' danger':''),onclick:async()=>{
       const name=(S.staff.find(x=>x.id===r.id)||s).name;
       if(!confirm(isAdm?'إلغاء صلاحية المسؤول من '+name+'؟':'منح '+name+' صلاحية مسؤول؟'))return;
       toggle.disabled=true;
@@ -1660,14 +1702,14 @@ function rStaff(){
     }},isAdm?'إلغاء صلاحية المسؤول':'منح صلاحية مسؤول'):null;
     const row=el('div',{style:'padding:4px 0;border-top:1px solid var(--bd)'},w,
       isAdm||toggle?el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:4px'},
-        el('b',{style:'color:var(--ac)'},isAdm?'🛡️ مسؤول':''),toggle||el('span',{class:'mut'},'يديره المسؤول الرئيسي')):null);
+        el('b',{style:'color:var(--ac)'},own?'👑 المسؤول الرئيسي':isAdm?'🛡️ مسؤول مفوَّض':''),toggle||(own?null:el('span',{class:'mut'},'يديره المسؤول الرئيسي'))):null);
     w.style.borderTop='0';w.style.flexWrap='wrap';i.style.flex='1 1 200px'; // الاسم بعرض كامل على الهاتف
     // طي أزرار الشخص: يظهر الاسم فقط، والضغط عليه يفتح الحقل والأزرار. الموظف الجديد يبقى مفتوحاً
     if(r.id){
       S.sopen??={};
       const body=el('div',{},...row.childNodes);
       const head=el('button',{class:'btn',style:'width:100%;margin:0;text-align:start'});
-      const paint=()=>{const o=!!S.sopen[r.id];body.hidden=!o;head.setAttribute('aria-expanded',o);head.replaceChildren(ic((o?'▾ ':'◂ ')+i.value+(noEn(S.staff.find(x=>x.id===r.id))?' · ⚠️ ينقصه الاسم الإنجليزي':'')+(isAdm?' 🛡️':'')+(r.reset?' · سيُصفَّر':'')))};
+      const paint=()=>{const o=!!S.sopen[r.id];body.hidden=!o;head.setAttribute('aria-expanded',o);head.replaceChildren(ic((o?'▾ ':'◂ ')+i.value+(noEn(S.staff.find(x=>x.id===r.id))?' · ⚠️ ينقصه الاسم الإنجليزي':'')+(own?' 👑':isAdm?' 🛡️':'')+(r.reset?' · سيُصفَّر':'')))};
       head.onclick=()=>{S.sopen[r.id]=!S.sopen[r.id];paint()};
       if(!S.acc)loadAccounts();
       if(!locked_)body.append(enRow(r.id),userRow(r.id));
@@ -1694,7 +1736,7 @@ function formerBox(){
   const l=S.former?.list,c=el('div',{style:'margin-top:14px'},el('h3',{},'غير النشطين'+(l?' ('+l.length+')':'')));
   if(!l){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
   if(!l.length)c.append(el('p',{class:'mut'},'لا يوجد.'));
-  for(const x of l)c.append(el('div',{class:'line'},el('span',{},x.name),S.code?el('button',{class:'btn sm danger',style:'width:auto;margin:0',onclick:async e=>{
+  for(const x of l)c.append(el('div',{class:'line'},el('span',{},x.name),boss()?el('button',{class:'btn sm danger',style:'width:auto;margin:0',onclick:async e=>{
     if(!confirm('حذف حساب '+x.name+' نهائياً؟ لا يمكن التراجع.'))return;
     e.target.disabled=true;
     try{await call('delFormer',{id:x.id});toast('حُذف الحساب نهائياً ✓');S.former=null;await reload(true)}catch(err){e.target.disabled=false;return fail(err)}
@@ -1752,13 +1794,8 @@ setInterval(newDay,60000);
 
 render();
 (async()=>{
-  const chk=savedCode?call('check',{code:savedCode}).then(ok=>{if(ok){S.code=savedCode;S.admin=true}}).catch(()=>{}):Promise.resolve();
+  const chk=savedCode?call('check',{code:savedCode}).then(ok=>{if(ok){S.code=savedCode;if(!S.auth)S.admin=true}}).catch(()=>{}):Promise.resolve();
   await chk;
-  let am='';try{am=localStorage.getItem('am')||''}catch{}
-  if(am&&!S.admin&&S.auth){
-    S.admin=true;
-    try{if(!await call('check'))S.admin=false}catch{S.admin=false} // NOADMIN يمسح العلامة في dropAdmin
-  }
   let snap=null;try{snap=JSON.parse(localStorage.getItem('snap')||'null')}catch{}
   if(!locked()&&snap&&snap.key===key&&snap.d)apply(snap.d);
   try{await reload(true)}catch(e){if(!S.loaded&&!locked()){S.err='تعذر تحميل البيانات: '+((e&&e.message)||'تأكد من إعدادات النشر');render();return}toast('تعذر التحديث، يُعرض آخر ما حُفظ')}
