@@ -1499,13 +1499,15 @@ function sFetch(k,a,box,draw){
   if(S[k]&&Date.now()-S[k+'At']<60000)return;
   call(a).then(d=>{S[k]=d;S[k+'At']=Date.now();draw(d)}).catch(e=>{if(!S[k])box.replaceChildren(el('p',{class:'mut'},'تعذر تحميل المقترحات'))});
 }
-function sField(label,area){const i=el(area?'textarea':'input',{style:'width:100%'});return[el('label',{},label),i]}
+function sField(label,area,ph){const i=el(area?'textarea':'input',{style:'width:100%',placeholder:ph});return[el('label',{},label),i]}
 function sForm(){
-  const f=[['name','اسم المطعم *'],['area','المنطقة أو الموقع *'],['phone','رقم التواصل *'],['meal','أفضل وجبة *'],['maps','رابط Google Maps'],['web','الموقع أو صفحة التواصل'],['notes','ملاحظاتك',1]].map(([k,n,a])=>[k,...sField(n,a)]);
+  const f=[['name','اسم المطعم *','مثال: مطعم البيت الحلبي'],['area','المنطقة أو الموقع *','مثال: وسط المدينة، قرب الساحة'],['phone','رقم التواصل مع رمز الدولة *','مثال: +963944123456'],['meal','أفضل وجبة *','مثال: شاورما دجاج'],['maps','رابط Google Maps','https://maps.app.goo.gl/...'],['web','الموقع أو صفحة التواصل','https://instagram.com/...'],['notes','ملاحظاتك','مثال: أسعاره مناسبة والتوصيل سريع',1]].map(([k,n,ph,a])=>[k,...sField(n,a,ph)]);
+  f[2][2].type='tel';f[2][2].dir='auto';
   let busy=false;
   const ov=modal(el('h2',{},'اقترح مطعماً'),...f.flatMap(x=>[x[1],x[2]]),el('button',{class:'btn pri',style:'width:100%;margin-top:12px',onclick:async()=>{
-    const p=Object.fromEntries(f.map(x=>[x[0],x[2].value.trim()]));p.phone=nd(p.phone);
+    const p=Object.fromEntries(f.map(x=>[x[0],x[2].value.trim()]));p.phone=nd(p.phone).replace(/[\s()-]/g,'');
     if(!p.name||!p.area||!p.phone||!p.meal)return toast('أكمل الحقول الإلزامية');
+    if(!/^\+[1-9]\d{7,14}$/.test(p.phone))return toast('رقم الهاتف يجب أن يبدأ بـ + ثم رمز الدولة، مثل +963944123456');
     if(busy)return;busy=true;
     try{const d=await call('suggest',p);if(d&&d.exists)toast('هذا المطعم موجود في القائمة: '+d.exists);else{toast('استلمنا مقترحك، وهو قيد المراجعة ✓');ov.remove();S.mySug=null;render()}}catch(e){fail(e)}
     busy=false}},'إرسال المقترح'));
