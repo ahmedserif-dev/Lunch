@@ -217,7 +217,33 @@ let F=Object.keys(D).filter(k=>k.length>=6||/^(صنف|يوم|صوت|ساعة|د�
 const P=[[/^(.*?)متبقٍ (?:(\d+) ساعة(?: و ?)?)?(?:(\d+) دقيقة)?$/,(a,p,h,m)=>p+[h&&h+' h',m&&m+' min'].filter(Boolean).join(' ')+' left'],[/^(\d+) صنف$/,'$1 items'],[/^(\d+) يوم$/,'$1 days'],[/^(\d+) صوت$/,'$1 votes']];
 const PRE=[['مرحباً ','Hello '],['الإجمالي (تقديري): ','Total (estimate): '],['المبلغ (تقديري): ','Amount (estimate): '],['رصيدك لدى المسؤول: ','Your balance: '],['📍 نقطة الاستلام: ','📍 Pickup point: '],['🔒 أُغلق استقبال الطلبات تلقائياً الساعة ','🔒 Ordering closed automatically at '],['آخر طلب لك من ','Your last order from '],['من ','From '],['عدد المصوّتين: ','Voters: ']];
 // قوالب للجمل التي تتضمن أرقاماً أو أسماء
-const TPL=`الكل ({a})=All ({a})
+const TPL=`حسابات جديدة ({a})=New accounts ({a})
+له رصيد {a}=Has credit of {a}
+عليه دين {a}=Owes {a}
+له {a}=Credit {a}
+عليه {a}=Owes {a}
+طلب {a}-{b}-{c}=Order of {a}-{b}-{c}
+{a} يستلم طلبية اليوم، شكراً!={a} is collecting today's order, thank you!
+يبدأ الساعة {a}=Starts at {a}
+تُغلق الساعة {a}=Closes at {a}
+يظهر سؤال واحد كل يوم بالتناوب. العدد: {a}=One question appears each day in rotation. Total: {a}
+تم الحفظ، وتُرك المكرر: {a}=Saved, duplicates skipped: {a}
+«{a}» يحتاج من جوابين إلى أربعة=“{a}” needs two to four answers
+هذا المطعم موجود في القائمة: {a}=This restaurant is already on the list: {a}
+المطعم موجود مسبقاً: {a}=Restaurant already exists: {a}
+«{a}» موظف غير نشط، أعد تنشيطه بدل إضافته=“{a}” is inactive, reactivate them instead of adding
+تخص الطلبية الحالية فقط، وتُوزَّع على {a} موظف: {b} لكل واحد=Applies to the current order only, split between {a} employees: {b} each
+فعّل الإشعارات ({a} من {b}) ·=Notifications on ({a} of {b}) ·
+سعر في طلب {a}=Price in the order of {a}
+تواصل {a}=Contact of {a}
+سعر {a}=Price of {a}
+صلاحية {a}=Role of {a}
+رمز {a}=Code of {a}
+اسم دخول {a}=Username of {a}
+إعداد {a}=Setting {a}
+{a} (غير نشط)={a} (inactive)
+{a} (بانتظار الموافقة)={a} (awaiting approval)
+الكل ({a})=All ({a})
 🔔 أبلغوا ({a})=🔔 Reported ({a})
 عليهم متبقٍ ({a})=With balance due ({a})
 ✅ مسدّد ({a})=✅ Paid ({a})
@@ -268,10 +294,10 @@ const TPL=`الكل ({a})=All ({a})
 سجّلها: {a}=Recorded by: {a}
 مرجع: {a}=Ref: {a}
 حذف حساب {a} نهائياً؟ لا يمكن التراجع.=Permanently delete the account of {a}? This cannot be undone.
-تعذر الحفظ: {a}=Could not save: {a}`.split('\n').map(l=>{const i=l.indexOf('='),names=[];
+تعذر الحفظ: {a}=Could not save: {a}`.split('\n').flatMap(l=>{const b=x=>x.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,''),i=l.indexOf('='),k=b(l.slice(0,i));return k===l.slice(0,i)?[l]:[l,k+'='+b(l.slice(i+1))]}).map(l=>{const i=l.indexOf('='),names=[];
 const re=l.slice(0,i).replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{(\w)\}/g,(_,n)=>{names.push(n);return'([\\s\\S]*?)'});
 return[new RegExp('^'+re+'$'),l.slice(i+1),names]});
-const tpl=t=>{for(const[re,out,names]of TPL){const m=t.match(re);if(m)return out.replace(/\{(\w)\}/g,(_,n)=>{const v=m[names.indexOf(n)+1];return D[v]||v})}};
+const tpl=t=>{for(const[re,out,names]of TPL){const m=t.match(re);if(m)return out.replace(/\{(\w)\}/g,(_,n)=>{const v=m[names.indexOf(n)+1];return Object.hasOwn(D,v)?D[v]:tpl(v)??v})}};
 // قوائم الأسماء المفصولة بفاصلة، والأسماء المسبوقة برمز
 const names=t=>{const p=t.match(/^([◂▸◀▶►•]\s*)([\s\S]+)$/);if(p&&D[p[2]])return p[1]+D[p[2]];
 const a=t.split('، ');if(a.length>1&&a.some(x=>D[x]))return a.map(x=>D[x]||x).join(', ')};
@@ -304,6 +330,7 @@ Object.assign(D,{"⏳ بانتظارك":"⏳ Waiting for you","👤 حسابات
 
 Object.assign(D,{"➕ إضافة أسئلة":"➕ Add questions"});
 Object.assign(D,{"عدد الذين طلبوا:":"Employees who ordered:","اضغط لفتح «طلبي»":"Tap to open “My order”","القائمة":"Menu","تصغير":"Collapse","توسيع":"Expand","إخفاء القائمة":"Hide menu"});
+Object.assign(D,{"🍴 مقترح مطعم جديد": "🍴 New restaurant suggestion", "✅ قُبل مقترحك": "✅ Your suggestion was approved", "❌ لم يُقبل مقترحك": "❌ Your suggestion was not approved", "تعذر تحميل المقترحات": "Could not load suggestions", "واتساب (مع رمز الدولة)": "WhatsApp (with country code)", "ملاحظة التواصل": "Contact note", "الأصناف: اسم الصنف | السعر": "Items: item name | price", "إضافة المطعم إلى القائمة الرسمية؟": "Add this restaurant to the official list?", "اكتب سبب الرفض": "Enter the rejection reason", "الخريطة": "Map", "الرابط": "Link", "هل هما المطعم نفسه؟": "Are they the same restaurant?", "من تاريخ": "From date", "إلى تاريخ": "To date", "من": "From", "إلى": "To", "اضغط للتصويت": "Tap to vote", "نص الإعلان (اتركه فارغاً لحذفه)": "Announcement text (leave empty to delete)", "ينتهي في": "Ends on", "أرسل إشعاراً أيضاً": "Also send a notification", "بالهناء والشفاء ✓": "Enjoy your meal ✓", "خطوة صغيرة منك تُفرح الفريق كله.": "A small step from you makes the whole team happy.", "إلغاء المتطوع": "Remove volunteer", "تغيير المتطوع…": "Change volunteer…", "🗳️ التصويت لم يبدأ": "🗳️ Voting has not started", "بانتظار اعتماد المسؤول": "Waiting for the admin to decide", "اختياري": "Optional", "😋 لذيذ": "😋 Delicious", "😐 عادي": "😐 Okay", "🙁 لم يعجبني": "🙁 Didn't like it", "السطر الأول للسؤال، ثم كل جواب في سطر": "First line is the question, then one answer per line", "اكتب سؤالاً واحداً على الأقل": "Enter at least one question", "عدّل سؤالاً واحداً فقط": "Edit only one question", "القائمة كبيرة، احذف أسئلة قديمة أولاً": "The list is too long, delete old questions first", "السؤال ثم أجوبته (2 إلى 4) كل منها في سطر، واترك سطراً فارغاً بين سؤال وآخر.": "Write the question, then its answers (2 to 4), one per line. Leave an empty line between questions.", "لا توجد أسئلة، لذلك لا تظهر البطاقة للموظفين.": "No questions yet, so employees don't see the card.", "تعديل": "Edit", "النظام": "System", "موظف محذوف": "Deleted employee", "مطعم محذوف": "Deleted restaurant", "غير محدد": "Not specified", "تأكيد سداد": "Payment confirmed", "إلغاء سداد": "Payment cancelled", "عُدّل الطلب، أعد المحاولة": "The order was changed, try again", "تغيّرت الطلبات أثناء الإنهاء، أعد المحاولة": "Orders changed while finishing, try again", "الحساب ليس ضمن غير النشطين، حدّث الصفحة": "This account is not inactive, refresh the page", "هذا الحساب غير نشط": "This account is inactive", "أضف السر ONESIGNAL_KEY في إعدادات Worker": "Add the ONESIGNAL_KEY secret in the Worker settings", "لم تُنقل هذه العملية بعد": "This operation is not available", "رابط الخريطة غير صالح": "Invalid map link", "الرابط يجب أن يبدأ بـ https://": "The link must start with https://", "سبق أن اقترحت هذا المطعم": "You already suggested this restaurant", "المقترح غير موجود أو سبق البت فيه": "This suggestion no longer exists or was already decided", "لا يمكن الدمج إلا بين مقترحين قيد المراجعة": "Only suggestions under review can be merged", "أدخل اسم المطعم وصنفاً واحداً على الأقل بسعره": "Enter the restaurant name and at least one item with its price", "اتركه فارغاً لتعطيله. يظهر للموظفين تنبيه بهذا الوقت أعلى صفحة الطلب مع الوقت المتبقي. يُحتسب بتوقيت دمشق.": "Leave empty to disable. Employees see this time and the time left at the top of the order page. Damascus time is used.", "ردّ غير متوقع من الخادم، حاول بعد قليل": "Unexpected server response, try again shortly", "حاول بعد قليل": "Try again shortly", "حفظ مطعم": "Restaurant saved", "حذف مطعم": "Restaurant deleted", "تغيير الأسعار": "Prices changed", "تعديل إعدادات الطلبات": "Order settings changed", "تعديل معلومات الدفع": "Payment details changed", "إعادة التصويت": "Voting restarted", "عدد الأصوات": "Number of votes", "إنهاء اليوم": "Day finished", "طلبات مفتوحة": "Open orders", "تعديل سداد": "Payment changed", "تغيير حالة طلب": "Order status changed", "حركة مالية يدوية": "Manual transaction", "تعديل الموظفين": "Employees changed", "إعادة تنشيط موظف": "Employee reactivated", "قبول أو رفض حساب جديد": "New account approved or rejected", "تغيير اسم مستخدم": "Username changed", "منح صلاحية مسؤول": "Admin rights granted", "إلغاء صلاحية مسؤول": "Admin rights removed", "ربط الحساب الرئيسي": "Main account linked", "تعيين رمز موظف": "Employee code set", "الموافقة على طلب رمز": "Code request approved", "رفض طلب رمز": "Code request rejected", "تغيير رمز الإدارة": "Admin password changed", "دمج مقترحي مطعم": "Restaurant suggestions merged", "قبول مقترح مطعم": "Restaurant suggestion approved", "رفض مقترح مطعم": "Restaurant suggestion rejected", "تعذرت قراءة التفاصيل": "Details unavailable", "موظف": "Employee", "مطعم": "Restaurant", "مسؤول": "Admin", "موجود": "Set", "العملة": "Currency", "يوم الإعدادات": "Settings day", "المطعم المعتمد": "Approved restaurant", "إغلاق الطلبات يدوياً": "Manual closing", "رسوم التوصيل": "Delivery fee", "وقت الإغلاق": "Closing time", "إعادة فتح الطلبات": "Ordering reopened", "الأصناف النافدة": "Sold-out items", "يوم التصويت": "Voting day", "نهاية التصويت": "Voting end", "نقطة الاستلام": "Pickup point", "عنوان المحفظة": "Wallet address", "صورة QR": "QR image"});
 // الأيقونة تُفصل عن النص عند العرض، فنضيف كل عبارة أيضاً بدونها
 const bare=x=>x.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,'');
 for(const[k,v]of Object.entries(D)){const b=bare(k);if(b&&b!==k&&!Object.hasOwn(D,b))D[b]=bare(v)}

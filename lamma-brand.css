@@ -257,3 +257,6 @@ html[dir=rtl] .ft>div+div{display:none}
 .btn:active,.item:active,.chip:active{transform:scale(.97)}
 html.busy::after{content:"";position:fixed;top:0;left:0;right:0;height:4px;z-index:99;background:linear-gradient(90deg,transparent,var(--coral),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:busy 1s linear infinite}
 @keyframes busy{from{background-position:-100% 0}to{background-position:200% 0}}
+/* مسافة بين الإطار العلوي وأول بطاقة على الهاتف، وأزرار القبول والرفض في سطر واحد */
+@media(max-width:899px){body:not(.login) .hero{margin-bottom:12px}}
+.line .btn.sm.pri,.line .btn.sm.danger{width:auto;margin:2px 4px}
