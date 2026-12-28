@@ -252,3 +252,8 @@ html[dir=rtl] .ft>div+div{display:none}
 .vleg>div{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px}
 .vleg i{width:10px;height:10px;border-radius:3px;flex:none}
 .vleg span{flex:1;min-width:0;overflow-wrap:anywhere}
+
+/* رد فوري على الضغط */
+.btn:active,.item:active,.chip:active{transform:scale(.97)}
+html.busy::after{content:"";position:fixed;top:0;left:0;right:0;height:4px;z-index:99;background:linear-gradient(90deg,transparent,var(--coral),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:busy 1s linear infinite}
+@keyframes busy{from{background-position:-100% 0}to{background-position:200% 0}}

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=37"></script>
+<script src="i18n.js?v=39"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=37">
+<link rel="stylesheet" href="lamma-brand.css?v=39">
 </head>
 <body>
 <main>
@@ -177,11 +177,11 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=37"></script>
+<script src="home.js?v=39"></script>
 <script>
 // رابط نشر Apps Script (ينتهي بـ /exec). غيّره هنا فقط إذا أنشأت نشراً جديداً
 const API_URL='https://script.google.com/macros/s/AKfycbx4buVcXlYh_76g2iSsuBKUpSJvHzFo1Gj_-qCgXOd14WttXVsF003gH-CJNazq9T_8/exec';
-const API_URL_TEST='https://script.google.com/macros/s/AKfycbz0kw1E04RYpPqVMs6rFtGw4FT8s91Uo0djvaafijFsvXf4zd5g9PLXCpk_lVCdD8AB4g/exec'; // رابط النشر التجريبي: يُستخدم تلقائياً فقط عند فتح الملف من جهازك (file://)، أما النسخة المرفوعة للموظفين فتتصل بـ API_URL دائماً
+const API_URL_TEST='https://script.google.com/macros/s/AKfycbyCIZ-j_-iSSnLopy_KYbFQm272J5UJ2HpQItStBT48bJJhGgW0gJs8g-IK0FPRp9GK_w/exec'; // رابط النشر التجريبي: يُستخدم تلقائياً فقط عند فتح الملف من جهازك (file://)، أما النسخة المرفوعة للموظفين فتتصل بـ API_URL دائماً
 const TEST=location.protocol==='file:',API=TEST?API_URL_TEST:API_URL;
 if(TEST){const b=document.createElement('div');b.className='testbar';queueMicrotask(()=>b.replaceChildren(ic(API?'🧪 نسخة تجريبية — لا تؤثر على البيانات الحقيقية':'🧪 وضع التجربة المحلي — ضع رابط النشر التجريبي في API_URL_TEST وإلا لن يتصل الموقع بأي بيانات')));document.body.prepend(b)}
 const $=s=>document.querySelector(s);
@@ -440,7 +440,13 @@ const call=(a,p={})=>{
   const k=a+JSON.stringify(p);
   return inflight[k]??=send(a,p).finally(()=>delete inflight[k]);
 };
+let busyN=0;
+const busy=d=>{busyN+=d;document.documentElement.classList.toggle('busy',busyN>0)};
 const send=async(a,p)=>{
+  busy(1);
+  try{return await send0(a,p)}finally{busy(-1)}
+};
+const send0=async(a,p)=>{
   let r,j;
   if(!API)throw new Error('لا يوجد رابط تجريبي (API_URL_TEST)');
   try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,p:{key,code:S.admin?S.code:'',tok,authId:S.auth?.id,authPin:S.auth?.pin,authCode:S.code||undefined,asAdmin:(S.admin&&!S.code)||undefined,...(a==='load'&&!S.admin&&S.me&&S.pin?{staffId:S.me,pin:S.pin}:{}),...p}})})}
@@ -1293,7 +1299,10 @@ function voteCard(){
     el('div',{class:'mut',style:'margin-top:8px'},'عدد المصوّتين: '+S.votes.length+' / '+S.staff.length),
     mine?el('div',{class:'mut'},'اضغط على اختيارك مرة أخرى للتراجع عنه.'):null);
 }
-const castVote=rid=>W('vote',{staffId:S.me,pin:S.pin,rid},rid?'تم تسجيل صوتك ✓':'تم إلغاء صوتك ✓');
+const castVote=async rid=>{
+  S.votes=S.votes.filter(v=>v.staffId!==S.me).concat(rid?[{staffId:S.me,rid}]:[]);refresh();
+  if(!await W('vote',{staffId:S.me,pin:S.pin,rid},rid?'تم تسجيل صوتك ✓':'تم إلغاء صوتك ✓'))await reload(true).catch(()=>{});
+};
 // ---------- إعدادات اليوم: وضع المطعم + الإغلاق ----------
 // الأوضاع تُترجم إلى نفس الحقول المحفوظة: مطعم محدد (rest)، تصويت (voteDay=اليوم)، كل المطاعم (لا هذا ولا ذاك)
 const curMode=()=>S.pickFixed||only()?'fixed':S.cfg.voteDay===key?'vote':'all';
