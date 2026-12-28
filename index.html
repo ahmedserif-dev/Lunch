@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=35"></script>
+<script src="i18n.js?v=37"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=35">
+<link rel="stylesheet" href="lamma-brand.css?v=37">
 </head>
 <body>
 <main>
@@ -177,7 +177,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=35"></script>
+<script src="home.js?v=37"></script>
 <script>
 // رابط نشر Apps Script (ينتهي بـ /exec). غيّره هنا فقط إذا أنشأت نشراً جديداً
 const API_URL='https://script.google.com/macros/s/AKfycbx4buVcXlYh_76g2iSsuBKUpSJvHzFo1Gj_-qCgXOd14WttXVsF003gH-CJNazq9T_8/exec';
@@ -1289,10 +1289,11 @@ function voteCard(){
   const t=voteTally(),mine=S.votes.find(v=>v.staffId===S.me);
   return el('div',{class:'card',id:'vote',style:'margin-top:14px'},el('h2',{},'🗳️ صوّت على مطعم اليوم'),
     el('p',{class:'mut'},'يُعتمد المطعم الأكثر أصواتاً'+(S.cfg.voteEnd?' عند الساعة '+S.cfg.voteEnd:' بعد أن يعتمده المسؤول')+'، ثم يُفتح الطلب. يمكنك تغيير صوتك قبل الاعتماد.'),
-    ...S.rest.map(r=>{const on=mine&&mine.rid===r.id;return el('button',{class:'btn',style:'display:flex;justify-content:space-between;width:100%;margin-top:8px'+(on?';border-color:var(--ac);outline:2px solid var(--ac)':''),onclick:()=>castVote(r.id)},el('span',{},(on?'✅ ':'')+r.name),el('b',{},(t[r.id]||0)+' صوت'))}),
-    el('div',{class:'mut',style:'margin-top:8px'},'عدد المصوّتين: '+S.votes.length+' / '+S.staff.length));
+    ...S.rest.map(r=>{const on=mine&&mine.rid===r.id;return el('button',{class:'btn',style:'display:flex;justify-content:space-between;width:100%;margin-top:8px'+(on?';border-color:var(--ac);outline:2px solid var(--ac)':''),onclick:()=>castVote(on?'':r.id)},el('span',{},(on?'✅ ':'')+r.name),el('b',{},(t[r.id]||0)+' صوت'))}),
+    el('div',{class:'mut',style:'margin-top:8px'},'عدد المصوّتين: '+S.votes.length+' / '+S.staff.length),
+    mine?el('div',{class:'mut'},'اضغط على اختيارك مرة أخرى للتراجع عنه.'):null);
 }
-const castVote=rid=>W('vote',{staffId:S.me,pin:S.pin,rid},'تم تسجيل صوتك ✓');
+const castVote=rid=>W('vote',{staffId:S.me,pin:S.pin,rid},rid?'تم تسجيل صوتك ✓':'تم إلغاء صوتك ✓');
 // ---------- إعدادات اليوم: وضع المطعم + الإغلاق ----------
 // الأوضاع تُترجم إلى نفس الحقول المحفوظة: مطعم محدد (rest)، تصويت (voteDay=اليوم)، كل المطاعم (لا هذا ولا ذاك)
 const curMode=()=>S.pickFixed||only()?'fixed':S.cfg.voteDay===key?'vote':'all';

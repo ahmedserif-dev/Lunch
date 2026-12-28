@@ -6,6 +6,19 @@ async function hsend(p,msg){
   try{S.home=await call('home',{staffId:S.me,pin:S.pin,...p});S.homeFor=S.me;S.homeAt=Date.now();if(msg)toast(msg);if(p.op==='recv')await reload(true);refresh()}
   catch(e){S.homeAt=Date.now();fail(e)}
 }
+// بطاقة التصويت: مخطط دائري ملون مع مفتاح للمطاعم التي نالت أصواتاً
+const PIE=['#2E7D5B','#F4823C','#E9B949','#3B82C4','#B5473B','#8E6BBF','#2BA6A4','#D4669A','#7A8B3C','#8C6A4F'];
+function voteDonut(){
+  const t=voteTally(),n=S.votes.length,mine=S.votes.find(v=>v.staffId===S.me);
+  const L=S.rest.map((r,i)=>({r,c:PIE[i%PIE.length],k:t[r.id]||0})).filter(x=>x.k).sort((a,b)=>b.k-a.k);
+  const sum=L.reduce((a,x)=>a+x.k,0);let at=0;
+  const g=L.map(x=>x.c+' '+at/sum*100+'% '+(at+=x.k)/sum*100+'%').join(',');
+  return el('div',{class:'card vpie',style:'margin-top:14px',onclick:goOrder},el('h2',{},'🗳️ التصويت مفتوح'),
+    el('div',{class:'vwrap'},
+      el('div',{class:'donut',style:'background:'+(sum?'conic-gradient('+g+')':'var(--bd)')},el('div',{},el('bdi',{dir:'ltr'},n+' / '+S.staff.length),el('small',{},'صوّتوا'))),
+      el('div',{class:'vleg'},...(L.length?L.map(x=>el('div',{},el('i',{style:'background:'+x.c}),el('span',{},(mine&&mine.rid===x.r.id?'✓ ':'')+x.r.name),el('b',{},Math.round(x.k*100/n)+'%'))):[el('p',{class:'mut'},'لا أصوات بعد')]))),
+    el('div',{class:'mut',style:'margin-top:8px'},'اضغط للتصويت'));
+}
 function rHome(){
   const c=el('div'),h=S.home||{},me=S.staff.find(s=>s.id===S.me),mine=!S.admin&&S.orders.find(x=>x.staffId===S.me);
   if(S.homeFor!==S.me||Date.now()-(S.homeAt||0)>30000){S.homeFor=S.me;S.homeAt=Date.now();hsend({})}
@@ -37,7 +50,7 @@ function rHome(){
   }
   const vc=(title,sub)=>el('button',{class:'card',style:'display:block;width:100%;margin-top:14px;text-align:start;font:inherit;color:inherit;cursor:pointer',onclick:goOrder},el('h2',{},title),...sub);
   if(S.early)c.append(vc('🗳️ التصويت لم يبدأ',[el('div',{},'يبدأ الساعة '+S.early)]));
-  else if(voting()){const t=voteTally();c.append(vc('🗳️ التصويت مفتوح',[...S.rest.map(r=>el('div',{class:'line'},el('span',{},r.name),el('b',{},Math.round((t[r.id]||0)*100/(S.votes.length||1))+'%'))),el('div',{class:'mut'},'اضغط للتصويت')]))}
+  else if(voting())c.append(voteDonut());
   else if(tied())c.append(vc('⚖️ تعادل في التصويت',[el('div',{},'بانتظار اعتماد المسؤول')]));
   else c.append(vc(closed()?'🔒 الطلبات مغلقة':'✅ الطلبات مفتوحة',[el('div',{},el('span',{},'عدد الذين طلبوا:'),' ',el('bdi',{dir:'ltr'},S.orders.filter(o=>openL(o).length).length+' / '+S.staff.length)),el('div',{class:'mut'},!closed()&&S.cfg.closeAt&&S.cfg.openDay!==key?'تُغلق الساعة '+S.cfg.closeAt:'اضغط لفتح «طلبي»')]));
   if(me&&!S.admin){if(S.duesFor!==S.me)loadDues();const d=duesCard();if(d)c.append(d)}
