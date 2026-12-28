@@ -181,7 +181,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <script>
 // رابط نشر Apps Script (ينتهي بـ /exec). غيّره هنا فقط إذا أنشأت نشراً جديداً
 const API_URL='https://script.google.com/macros/s/AKfycbx4buVcXlYh_76g2iSsuBKUpSJvHzFo1Gj_-qCgXOd14WttXVsF003gH-CJNazq9T_8/exec';
-const API_URL_TEST='https://script.google.com/macros/s/AKfycbyCIZ-j_-iSSnLopy_KYbFQm272J5UJ2HpQItStBT48bJJhGgW0gJs8g-IK0FPRp9GK_w/exec'; // رابط النشر التجريبي: يُستخدم تلقائياً فقط عند فتح الملف من جهازك (file://)، أما النسخة المرفوعة للموظفين فتتصل بـ API_URL دائماً
+const API_URL_TEST='https://script.google.com/macros/s/AKfycbz0kw1E04RYpPqVMs6rFtGw4FT8s91Uo0djvaafijFsvXf4zd5g9PLXCpk_lVCdD8AB4g/exec'; // رابط النشر التجريبي: يُستخدم تلقائياً فقط عند فتح الملف من جهازك (file://)، أما النسخة المرفوعة للموظفين فتتصل بـ API_URL دائماً
 const TEST=location.protocol==='file:',API=TEST?API_URL_TEST:API_URL;
 if(TEST){const b=document.createElement('div');b.className='testbar';queueMicrotask(()=>b.replaceChildren(ic(API?'🧪 نسخة تجريبية — لا تؤثر على البيانات الحقيقية':'🧪 وضع التجربة المحلي — ضع رابط النشر التجريبي في API_URL_TEST وإلا لن يتصل الموقع بأي بيانات')));document.body.prepend(b)}
 const $=s=>document.querySelector(s);
