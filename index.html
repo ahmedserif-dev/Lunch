@@ -180,8 +180,8 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <script src="home.js?v=39"></script>
 <script>
 // رابط نشر Apps Script (ينتهي بـ /exec). غيّره هنا فقط إذا أنشأت نشراً جديداً
-const API_URL='https://script.google.com/macros/s/AKfycbx4buVcXlYh_76g2iSsuBKUpSJvHzFo1Gj_-qCgXOd14WttXVsF003gH-CJNazq9T_8/exec';
-const API_URL_TEST='https://script.google.com/macros/s/AKfycbyCIZ-j_-iSSnLopy_KYbFQm272J5UJ2HpQItStBT48bJJhGgW0gJs8g-IK0FPRp9GK_w/exec'; // رابط النشر التجريبي: يُستخدم تلقائياً فقط عند فتح الملف من جهازك (file://)، أما النسخة المرفوعة للموظفين فتتصل بـ API_URL دائماً
+const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
+const API_URL_TEST='https://lamma-api.ahmedserifcar.workers.dev/'; // رابط النشر التجريبي: يُستخدم تلقائياً فقط عند فتح الملف من جهازك (file://)، أما النسخة المرفوعة للموظفين فتتصل بـ API_URL دائماً
 const TEST=location.protocol==='file:',API=TEST?API_URL_TEST:API_URL;
 if(TEST){const b=document.createElement('div');b.className='testbar';queueMicrotask(()=>b.replaceChildren(ic(API?'🧪 نسخة تجريبية — لا تؤثر على البيانات الحقيقية':'🧪 وضع التجربة المحلي — ضع رابط النشر التجريبي في API_URL_TEST وإلا لن يتصل الموقع بأي بيانات')));document.body.prepend(b)}
 const $=s=>document.querySelector(s);
@@ -903,7 +903,7 @@ function rSum(){
   const c=el('div'),O=S.orders,cur_=O.filter(o=>openL(o).length),tot=cur_.reduce((a,o)=>a+ordTotal({lines:openL(o)}),0);
   c.append(el('div',{class:'stats'},el('div',{class:'stat'},el('b',{},cur_.length+' / '+S.staff.length),'طلبوا'),el('div',{class:'stat'},el('b',{},money(tot)||'—'),'الإجمالي (تقديري)')));
   if(S.admin)c.append(el('button',{class:'btn',style:'margin-bottom:12px',onclick:()=>closed()?saveCfg({closed:false,openDay:key}):saveCfg({closed:true})},closed()?'🔓 إعادة فتح الطلبات':'🔒 إغلاق الطلبات'));
-  if(S.admin&&!TEST)c.append(el('div',{class:'row',style:'margin-bottom:12px'},
+  if(S.admin)c.append(el('div',{class:'row',style:'margin-bottom:12px'},
     O.length?el('button',{class:'btn',style:'flex:1',onclick:()=>notify('arrived')},'📣 وصل الطلب'):null,
     el('button',{class:'btn',style:'flex:1',onclick:remindPay},'💰 تذكير بالدفع')));
   if(S.admin&&O.some(o=>openL(o).length)){
