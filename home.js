@@ -24,11 +24,12 @@ function rHome(){
   needHome();
   if(me&&!S.admin)c.append(el('div',{class:'greet'},el('h2',{},'مرحباً '+me.name)));
   if(h.ann)c.append(el('div',{class:'banner note',style:'margin-top:12px'},el('b',{},'📢 إعلان'),el('div',{},h.ann.t)));
+  c.append(...askCards());
   const w=S.admin&&h.wait;
   if(w&&(w.pay||w.acc||w.pin))c.append(hcard(el('h2',{},'⏳ بانتظارك'),...[['pay','💳 بلاغات السداد',w.pay],['accounts','👤 حسابات جديدة',w.acc],['pinreqs','🔑 طلبات الرمز',w.pin]].filter(x=>x[2]).map(([k,n,v])=>hbtn(n+' ('+v+')',()=>goTo(k)))));
   if(S.admin){
     const t=el('input',{type:'text',maxlength:200,placeholder:'نص الإعلان (اتركه فارغاً لحذفه)',value:h.ann?.t||''}),u=el('input',{type:'date',value:h.ann?.until||key}),n=el('input',{type:'checkbox'});
-    c.append(el('details',{class:'card',style:'margin-top:14px'},el('summary',{},'📢 إدارة الإعلان'),t,el('label',{},'ينتهي في'),u,el('label',{},n,' أرسل إشعاراً أيضاً'),
+    c.append(el('details',{class:'card',style:'margin-top:14px'},el('summary',{},'📢 إدارة الإعلان'),t,el('label',{},'ينتهي في'),u,el('label',{class:'vck'},n,'أرسل إشعاراً أيضاً'),
       hbtn('حفظ الإعلان',()=>hsend({op:'ann',text:t.value,until:u.value,push:n.checked},'تم الحفظ ✓'),'btn pri')));
   }
   if(mine&&h.arrived&&stOf(mine)<4)c.append(el('div',{class:'card',id:'harr',style:'margin-top:14px;border-color:var(--coral)'},el('h2',{},'🍽️ وصل الغداء!'),pickupLine(),hbtn('استلمت',()=>hsend({op:'recv'},'بالهناء والشفاء ✓'),'btn pri')));

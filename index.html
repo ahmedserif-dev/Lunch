@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=44"></script>
+<script src="i18n.js?v=46"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=44">
+<link rel="stylesheet" href="lamma-brand.css?v=46">
 </head>
 <body>
 <main>
@@ -177,8 +177,9 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=44"></script>
-<script src="pages.js?v=44"></script>
+<script src="home.js?v=46"></script>
+<script src="pages.js?v=46"></script>
+<script src="messages.js?v=46"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -261,7 +262,7 @@ const saveAuth=()=>{try{localStorage.setItem('auth',JSON.stringify(S.auth))}catc
 // معرّفات الإشعارات الخاصة بصاحب الجهاز، تأتي من الخادم
 const getPids=()=>{try{return JSON.parse(localStorage.getItem('pids')||'{}')}catch{return{}}};
 const keepPids=m=>{if(m&&Object.keys(m).length)try{localStorage.setItem('pids',JSON.stringify({...getPids(),...m}))}catch{}};
-function wipe(){draftOwner='';S.fav=null;S.canAdmin=false;try{localStorage.removeItem('am');localStorage.removeItem('pids');localStorage.removeItem('snap');localStorage.removeItem('auth')}catch{}Object.assign(S,{auth:null,rest:[],staff:[],orders:[],votes:[],notifs:[],logO:undefined,dues:null,duesFor:'',loaded:0,_j:''})}
+function wipe(){draftOwner='';S.fav=null;S.canAdmin=false;try{localStorage.removeItem('am');localStorage.removeItem('pids');localStorage.removeItem('snap');localStorage.removeItem('auth')}catch{}Object.assign(S,{auth:null,rest:[],staff:[],orders:[],votes:[],notifs:[],mg:null,md:null,mge:null,mo:{},logO:undefined,dues:null,duesFor:'',loaded:0,_j:''})}
 function lockOut(){if(S.admin)return;S.prev=false;wipe();render()}
 // المسؤول المفوَّض يبقى هو صاحب الجهاز حتى لو اختار موظفاً آخر من وضع الإدارة
 function restoreMe(){if(!S.auth)return;S.me=S.auth.id;S.pin=S.auth.pin;S.pick=false;try{localStorage.setItem('me',S.me)}catch{}}
@@ -450,7 +451,7 @@ function pendingBox(){
 }
 
 // الضغط المتكرر: الطلب المطابق الذي ما زال قيد التنفيذ لا يُرسل مرة ثانية
-const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|reqPin|cancelReq|redeemPin|dayPlan|voteCtl|saveSchedule|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
+const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|reqPin|cancelReq|redeemPin|dayPlan|voteCtl|saveSchedule|saveGroup|delGroup|msgSend|msgCancel|msgResend|msgAck|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
 const call=(a,p={})=>{
   if(!ONCE.test(a))return send(a,p);
   const k=a+JSON.stringify(p);
@@ -566,7 +567,7 @@ function draftSync(){
 // ---------- فتح المكان المطلوب من الإشعار ----------
 // يطابق NOTIF_GO في Code.gs
 const NOTIF_GO={'🍴 مقترح مطعم جديد':'sugs','✅ قُبل مقترحك':'mysug','❌ لم يُقبل مقترحك':'mysug','💳 بلاغ سداد':'pay','👤 حساب جديد':'accounts','🔑 طلب رمز دخول':'pinreqs','⚖️ تعادل في التصويت':'votes','⚠️ لم يتم تأكيد الدفع':'dues','💰 تذكير بالدفع':'dues','🗳️ صوّت على مطعم اليوم':'vote','⏰ لا تنسَ طلبك':'order','🍽️ وصل الطلب':'status','✏️ تغيير اسم موظف':'staff','⚠️ الطلبات قليلة':'today','🍴 مطعم اليوم':'order','🔁 تغيّر مطعم اليوم':'order','⏰ لم تصوّت بعد':'vote','🗳️ صوّت الجميع':'votes'};
-const GO={sugs:{adm:'mrest',id:'sugs'},mysug:{id:'mysug',tab:'dir'},pay:{adm:'pay',id:'claims'},accounts:{adm:'people',id:'pending'},pinreqs:{adm:'people',id:'pinreqs'},staff:{adm:'people',id:'staff'},votes:{adm:'today',id:'mode'},today:{adm:'today',id:'app'},dues:{id:'dues',tab:'money'},vote:{id:'vote'},order:{id:'order-form'},status:{id:'harr',tab:'home'}};
+const GO={sugs:{adm:'mrest',id:'sugs'},mysug:{id:'mysug',tab:'dir'},pay:{adm:'pay',id:'claims'},accounts:{adm:'people',id:'pending'},pinreqs:{adm:'people',id:'pinreqs'},staff:{adm:'people',id:'staff'},votes:{adm:'today',id:'mode'},today:{adm:'today',id:'app'},dues:{id:'dues',tab:'money'},vote:{id:'vote'},order:{id:'order-form'},status:{id:'harr',tab:'home'},bell:{}};
 let going=false;
 function goTo(k){if(!Object.hasOwn(GO,k))return;S.go=k;runGo()}
 async function runGo(){
@@ -578,6 +579,7 @@ async function runGo(){
     if(locked()){if(S.goAsked!==k){S.goAsked=k;toast('سجّل دخولك للمتابعة')}return}
     if(!S.loaded)return;
     S.goAsked='';
+    if(k==='bell'){S.go=null;reload(true).catch(()=>{});openBell();return}
     if(t.adm){
       if(!mgr()){S.go=null;return}
       S.behalf=false;S.tab=t.adm;if(t.sec)S.op['t'+t.sec]=true;S.cl=null;S.acc=null;S.rq=null;S.va=null;
@@ -604,7 +606,7 @@ function sideSet(m){
 }
 function goTab(k){
   if(document.body.classList.contains('side-open'))sideSet('closed');
-  if(k!=='order'&&S.behalf)setBehalf(false);S.tab=k;if(k==='past'){S.logO=undefined;S.lmsg=null}if(k==='today')S.lmsg=null;S.vp=S.vs=null;S.op.vp=false;if(k==='stats')S.stat=null;if(k==='money')S.mm=null;S.pw=null;S.nmd=undefined;render();
+  if(k!=='order'&&S.behalf)setBehalf(false);S.tab=k;if(k==='past'){S.logO=undefined;S.lmsg=null}if(k==='today')S.lmsg=null;S.vp=S.vs=null;if(k==='msgs'){S.mg=null;S.mo={};S.mge=null}S.op.vp=false;if(k==='stats')S.stat=null;if(k==='money')S.mm=null;S.pw=null;S.nmd=undefined;render();
 }
 (function(){
   $('.hero h1').prepend(el('button',{id:'menu',class:'btn',type:'button',title:'القائمة','aria-label':'القائمة','aria-expanded':'false',onclick:()=>sideSet('open')},'☰'));
@@ -1012,15 +1014,16 @@ async function openBell(){
     try{await call('clearNotifs',{...who,all:1});S.notifs=[];updateBell();empty()}catch(e){clearAll.disabled=false;toast((e&&e.message)||'خطأ')}
   }},'🗑️ مسح الكل');
   const item=n=>{
-    const k=NOTIF_GO[n.title],go=()=>{ov.remove();goTo(k)};
-    const title=el('span',{style:'flex:1;min-width:0;font-weight:'+(n.read?400:700)},(n.read?'':'🔵 ')+n.title),arrow=el('span',{class:'mut','aria-hidden':'true'},'▾');
+    const k=n.msg?'':NOTIF_GO[n.title],go=()=>{ov.remove();goTo(k)};
+    const title=el('span',{style:'flex:1;min-width:0;font-weight:'+(n.read?400:700)},n.read?'':'🔵 ',n.msg?rawText(n.title):n.title),arrow=el('span',{class:'mut','aria-hidden':'true'},'▾');
     const more=el('div',{style:'padding:0 12px 12px;display:none'},
-      el('div',{style:k?'cursor:pointer':'',onclick:()=>{if(k)go()}},el('p',{style:'margin:0 0 6px'},n.body),el('div',{class:'mut'},new Date(n.ts).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'}))),
-      k?el('button',{class:'btn pri',style:'width:100%;margin-top:8px',onclick:go},'فتح'):null);
+      el('div',{style:k?'cursor:pointer':'',onclick:()=>{if(k)go()}},n.msg?rawText(n.body,'p',{class:'mbody'}):el('p',{style:'margin:0 0 6px'},n.body),el('div',{class:'mut'},new Date(n.ts).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'}))),
+      k?el('button',{class:'btn pri',style:'width:100%;margin-top:8px',onclick:go},'فتح'):null,
+      n.ack?el('button',{class:'btn pri',style:'width:100%;margin-top:8px',disabled:!!n.acked,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await ackMsg(n,who);b.replaceChildren(ic('✅ أكّدت الاطلاع'));if(S.tab==='home')refresh()}catch(x){b.disabled=false;toast((x&&x.message)||'خطأ')}}},n.acked?'✅ أكّدت الاطلاع':'✅ تم'):null);
     const head=el('button',{type:'button','aria-expanded':'false',style:'display:flex;gap:8px;align-items:center;width:100%;padding:12px;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer',onclick:()=>{
       const open=more.style.display==='none';
       more.style.display=open?'':'none';arrow.textContent=open?'▴':'▾';head.setAttribute('aria-expanded',String(open));
-      if(open&&!n.read){n.read=true;title.replaceChildren(ic(n.title));title.style.fontWeight='400';card.style.borderColor='#8884';updateBell();call('readNotif',{...who,id:n.id}).catch(()=>{})}
+      if(open&&!n.read){n.read=true;title.replaceChildren(n.msg?rawText(n.title):ic(n.title));title.style.fontWeight='400';card.style.borderColor='#8884';updateBell();call('readNotif',{...who,id:n.id}).catch(()=>{})}
     }},title,arrow);
     const card=el('div',{style:'border:1px solid '+(n.read?'#8884':'var(--ac)')+';border-radius:14px;touch-action:pan-y;user-select:none'},head,more);
     const row=el('div',{style:'margin-top:8px'},card);

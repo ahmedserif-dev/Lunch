@@ -7,10 +7,11 @@ const NAV_ICONS={
   pay:PI('M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 14H4v-6h16v6Zm0-10H4V6h16v2Z'),
   mrest:PI('M20 4H4v2h16V4Zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1Zm-9 4H6v-4h6v4Z'),
   people:PI('M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13Zm8 0-1 .1a4.200 4.200 0 0 1 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500Z'),
+  msgs:PI('M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-2 12H6v-2h12v2Zm0-3H6V9h12v2Zm0-3H6V6h12v2Z'),
   more:PI('M3 18h18v-2H3v2Zm0-5h18v-2H3v2Zm0-7v2h18V6H3Z')};
 // [المفتاح، الاسم، الأيقونة، لمن: '' للجميع، acct لصاحب حساب، adm للمسؤول]
 const NAV=[['home','الرئيسية','home',''],['order','تقديم الطلب','order',''],['today','طلب اليوم','sum',''],['past','الطلبات السابقة','log',''],['money','حسابي المالي','money','acct'],['dir','المطاعم','dir',''],['stats','الإحصاءات','stats',''],['me','إعداداتي','me',''],
-  ['pay','المدفوعات','pay','adm'],['mrest','إدارة المطاعم','mrest','adm'],['people','الأشخاص','people','adm'],['system','إعدادات النظام','admin','adm']];
+  ['pay','المدفوعات','pay','adm'],['mrest','إدارة المطاعم','mrest','adm'],['people','الأشخاص','people','adm'],['msgs','الرسائل','msgs','adm'],['system','إعدادات النظام','admin','adm']];
 const BAR=[['home','الرئيسية'],['order','اطلب'],['today','طلب اليوم'],['money','المستحقات']];
 const canTab=k=>{const n=NAV.find(x=>x[0]===k);return !!n&&(n[3]==='adm'?mgr():n[3]==='acct'?!!S.auth:true)};
 const navIcon=k=>{const n=NAV.find(x=>x[0]===k),x=document.createElement('span');x.setAttribute('aria-hidden','true');x.innerHTML=NAV_ICONS[n?n[2]:k]||TAB_ICONS[n?n[2]:k];return x};
@@ -29,7 +30,7 @@ function paintNav(){
   if(m.some(x=>navCount(x[0])))more.append(el('em',{class:'nb dot'}));
   b.replaceChildren(...bar.map(x=>navBtn(x[0],x[0]==='today'&&document.documentElement.lang==='en'?'Today':x[1],'bb')),more);
 }
-const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,people:rPeople,system:rSystem})[S.tab];
+const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,people:rPeople,msgs:rMsgs,system:rSystem})[S.tab];
 function paintPage(a){
   const n=NAV.find(x=>x[0]===S.tab);
   a.replaceChildren(...(S.tab==='home'?[]:[el('h1',{class:'ptitle'},n[1])]),pageOf()());
