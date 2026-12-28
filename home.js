@@ -10,7 +10,7 @@ async function hsend(p,msg){
 const PIE=['#2E7D5B','#F4823C','#E9B949','#3B82C4','#B5473B','#8E6BBF','#2BA6A4','#D4669A','#7A8B3C','#8C6A4F'];
 function voteDonut(){
   const t=voteTally(),n=S.votes.length,mine=S.votes.find(v=>v.staffId===S.me);
-  const L=S.rest.map((r,i)=>({r,c:PIE[i%PIE.length],k:t[r.id]||0})).filter(x=>x.k).sort((a,b)=>b.k-a.k);
+  const L=voteRests().map((r,i)=>({r,c:PIE[i%PIE.length],k:t[r.id]||0})).filter(x=>x.k).sort((a,b)=>b.k-a.k);
   const sum=L.reduce((a,x)=>a+x.k,0);let at=0;
   const g=L.map(x=>x.c+' '+at/sum*100+'% '+(at+=x.k)/sum*100+'%').join(',');
   return el('div',{class:'card vpie',style:'margin-top:14px',onclick:goOrder},el('h2',{},'🗳️ التصويت مفتوح'),
@@ -49,7 +49,8 @@ function rHome(){
     qc.classList.add('qcard');c.append(qc);
   }
   const vc=(title,sub)=>el('button',{class:'card',style:'display:block;width:100%;margin-top:14px;text-align:start;font:inherit;color:inherit;cursor:pointer',onclick:goOrder},el('h2',{},title),...sub);
-  if(S.early)c.append(vc('🗳️ التصويت لم يبدأ',[el('div',{},'يبدأ الساعة '+S.early)]));
+  if(S.none)c.append(vc('🚫 لا يوجد غداء اليوم',[el('div',{},'لن تُستقبل طلبات اليوم')]));
+  else if(S.early)c.append(vc('🗳️ التصويت لم يبدأ',[el('div',{},'يبدأ الساعة '+S.early)]));
   else if(voting())c.append(voteDonut());
   else if(tied())c.append(vc('⚖️ تعادل في التصويت',[el('div',{},'بانتظار اعتماد المسؤول')]));
   else c.append(vc(closed()?'🔒 الطلبات مغلقة':'✅ الطلبات مفتوحة',[el('div',{},el('span',{},'عدد الذين طلبوا:'),' ',el('bdi',{dir:'ltr'},S.orders.filter(o=>openL(o).length).length+' / '+S.staff.length)),el('div',{class:'mut'},!closed()&&S.cfg.closeAt&&S.cfg.openDay!==key?'تُغلق الساعة '+S.cfg.closeAt:'اضغط لفتح «تقديم الطلب»')]));

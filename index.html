@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=42"></script>
+<script src="i18n.js?v=44"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=42">
+<link rel="stylesheet" href="lamma-brand.css?v=44">
 </head>
 <body>
 <main>
@@ -177,8 +177,8 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=42"></script>
-<script src="pages.js?v=42"></script>
+<script src="home.js?v=44"></script>
+<script src="pages.js?v=44"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -220,11 +220,12 @@ const closed=()=>manual()||!!S.auto;
 const r2=n=>Math.round(n*100)/100;
 const fixed=()=>S.cfg.date===key?(S.cfg.rest||''):'';
 const voteTally=()=>{const t={};for(const v of S.votes)t[v.rid]=(t[v.rid]||0)+1;return t};
-const topRests=()=>{const t=voteTally(),n=Math.max(0,...S.rest.map(r=>t[r.id]||0));return n?S.rest.filter(r=>t[r.id]===n):[]};
+// المطاعم المشاركة في تصويت اليوم، والمغلقة اليوم
+const voteRests=()=>S.vote.ids?S.rest.filter(r=>S.vote.ids.includes(r.id)):S.rest;
+const shut=id=>(S.vote.ex||[]).includes(id);
+const topRests=()=>{const t=voteTally(),l=voteRests(),n=Math.max(0,...l.map(r=>t[r.id]||0));return n?l.filter(r=>t[r.id]===n):[]};
 const voteWinner=()=>{const a=topRests();return a.length===1?a[0].id:''}; // التعادل لا يُعتمد تلقائياً
 const tied=()=>S.cfg.voteDay===key&&!fixed()&&S.vote.over&&topRests().length>1;
-// بعد التعادل يبقى للموظفين وقت للطلب
-function approve(rid){const n=new Date(),min=addMin(String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),orderAfter);saveCfg({rest:rid,...(S.cfg.closeAt&&S.cfg.closeAt<min?{closeAt:min}:{})})}
 const voting=()=>S.cfg.voteDay===key&&!fixed()&&!S.vote.over;
 const only=()=>fixed()||(S.cfg.voteDay===key&&S.vote.over?voteWinner():'');
 const offOf=()=>{try{const o=JSON.parse(S.cfg.off||'null');return o&&o.d===key&&Array.isArray(o.i)?o.i:[]}catch{return[]}};
@@ -449,7 +450,7 @@ function pendingBox(){
 }
 
 // الضغط المتكرر: الطلب المطابق الذي ما زال قيد التنفيذ لا يُرسل مرة ثانية
-const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|reqPin|cancelReq|redeemPin|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
+const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|reqPin|cancelReq|redeemPin|dayPlan|voteCtl|saveSchedule|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
 const call=(a,p={})=>{
   if(!ONCE.test(a))return send(a,p);
   const k=a+JSON.stringify(p);
@@ -522,7 +523,7 @@ function badgeText(t){
   }
 }
 new MutationObserver(ms=>ms.forEach(m=>m.type==='childList'?m.addedNodes.forEach(badge):badge(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true});
-function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.owner=d.owner||'';S.fav=d.fav||null;if(d.me)S.meInfo=d.me;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
+function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.none=!!d.none;if(d.sch){S.sch=d.sch;S.plan=d.plan||{}}S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.owner=d.owner||'';S.fav=d.fav||null;if(d.me)S.meInfo=d.me;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
 async function W(a,p,msg){try{const d=await call(a,p);if(msg)toast(msg);if(d&&d.rest)apply(d);else await reload(true);return true}catch(e){fail(e);if(e&&/رمز غير صحيح/.test(e.message))forgetPin();return false}}
 const saveCfg=p=>W('saveCfg',{cfg:{date:key,...p}}); // يُرسل ما تغيّر فقط
 
@@ -564,8 +565,8 @@ function draftSync(){
 }
 // ---------- فتح المكان المطلوب من الإشعار ----------
 // يطابق NOTIF_GO في Code.gs
-const NOTIF_GO={'🍴 مقترح مطعم جديد':'sugs','✅ قُبل مقترحك':'mysug','❌ لم يُقبل مقترحك':'mysug','💳 بلاغ سداد':'pay','👤 حساب جديد':'accounts','🔑 طلب رمز دخول':'pinreqs','⚖️ تعادل في التصويت':'votes','⚠️ لم يتم تأكيد الدفع':'dues','💰 تذكير بالدفع':'dues','🗳️ صوّت على مطعم اليوم':'vote','⏰ لا تنسَ طلبك':'order','🍽️ وصل الطلب':'status','✏️ تغيير اسم موظف':'staff','⚠️ الطلبات قليلة':'today'};
-const GO={sugs:{adm:'mrest',id:'sugs'},mysug:{id:'mysug',tab:'dir'},pay:{adm:'pay',id:'claims'},accounts:{adm:'people',id:'pending'},pinreqs:{adm:'people',id:'pinreqs'},staff:{adm:'people',id:'staff'},votes:{adm:'today',id:'mode',sec:'before'},today:{adm:'today',id:'app'},dues:{id:'dues',tab:'money'},vote:{id:'vote'},order:{id:'order-form'},status:{id:'harr',tab:'home'}};
+const NOTIF_GO={'🍴 مقترح مطعم جديد':'sugs','✅ قُبل مقترحك':'mysug','❌ لم يُقبل مقترحك':'mysug','💳 بلاغ سداد':'pay','👤 حساب جديد':'accounts','🔑 طلب رمز دخول':'pinreqs','⚖️ تعادل في التصويت':'votes','⚠️ لم يتم تأكيد الدفع':'dues','💰 تذكير بالدفع':'dues','🗳️ صوّت على مطعم اليوم':'vote','⏰ لا تنسَ طلبك':'order','🍽️ وصل الطلب':'status','✏️ تغيير اسم موظف':'staff','⚠️ الطلبات قليلة':'today','🍴 مطعم اليوم':'order','🔁 تغيّر مطعم اليوم':'order','⏰ لم تصوّت بعد':'vote','🗳️ صوّت الجميع':'votes'};
+const GO={sugs:{adm:'mrest',id:'sugs'},mysug:{id:'mysug',tab:'dir'},pay:{adm:'pay',id:'claims'},accounts:{adm:'people',id:'pending'},pinreqs:{adm:'people',id:'pinreqs'},staff:{adm:'people',id:'staff'},votes:{adm:'today',id:'mode'},today:{adm:'today',id:'app'},dues:{id:'dues',tab:'money'},vote:{id:'vote'},order:{id:'order-form'},status:{id:'harr',tab:'home'}};
 let going=false;
 function goTo(k){if(!Object.hasOwn(GO,k))return;S.go=k;runGo()}
 async function runGo(){
@@ -603,7 +604,7 @@ function sideSet(m){
 }
 function goTab(k){
   if(document.body.classList.contains('side-open'))sideSet('closed');
-  if(k!=='order'&&S.behalf)setBehalf(false);S.tab=k;if(k==='past'){S.logO=undefined;S.lmsg=null}if(k==='today')S.lmsg=null;if(k==='stats')S.stat=null;if(k==='money')S.mm=null;S.pw=null;S.nmd=undefined;render();
+  if(k!=='order'&&S.behalf)setBehalf(false);S.tab=k;if(k==='past'){S.logO=undefined;S.lmsg=null}if(k==='today')S.lmsg=null;S.vp=S.vs=null;S.op.vp=false;if(k==='stats')S.stat=null;if(k==='money')S.mm=null;S.pw=null;S.nmd=undefined;render();
 }
 (function(){
   $('.hero h1').prepend(el('button',{id:'menu',class:'btn',type:'button',title:'القائمة','aria-label':'القائمة','aria-expanded':'false',onclick:()=>sideSet('open')},'☰'));
@@ -660,7 +661,7 @@ function pinCard(){
 }
 function cdInfo(){const m=/^(\d{1,2}):(\d{2})/.exec(S.cfg.closeAt||'');if(!m)return null;const n=new Date();return{mins:Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate(),+m[1],+m[2])-n)/60000)}}
 function cdTxt(){const x=cdInfo();if(!x)return'';if(x.mins<=0)return'حان موعد الإغلاق';const h=Math.floor(x.mins/60),r=x.mins%60;return 'متبقٍ '+(h?h+' ساعة'+(r?' و':''):'')+(r||!h?r+' دقيقة':'')}
-setInterval(()=>{const a=$('#cd');if(a)a.textContent=cdTxt();const b=$('#cdb'),x=cdInfo();if(b&&x)b.className='banner '+(x.mins>0&&x.mins<=30?'bad':'note')},20000);
+setInterval(()=>{const a=$('#cd');if(a)a.textContent=cdTxt();const b=$('#cdb'),x=cdInfo();if(b&&x)b.className='banner '+(x.mins>0&&x.mins<=30?'bad':'note');const v=$('#vcd');if(v)v.textContent=voteLeft()},20000);
 function cdStatus(){
   if(!S.cfg.closeAt)return el('div',{class:'banner',style:'margin-top:8px'},'ℹ️ لم يُحدَّد وقت إغلاق، لذلك لا يظهر أي تنبيه أو عدّاد للموظفين.');
   if(S.cfg.openDay===key)return el('div',{class:'banner bad',style:'margin-top:8px'},'⚠️ الإغلاق التلقائي ملغى لهذا اليوم لأنك أعدت فتح الطلبات يدوياً، فلا يظهر العدّاد.',el('button',{class:'btn',style:'margin-top:8px;width:100%',onclick:()=>saveCfg({openDay:''})},'تفعيل الإغلاق التلقائي لليوم'));
@@ -717,15 +718,15 @@ function rOrder(){
   const who=!S.pick&&staff.find(s=>s.id===S.me);
   if(S.auth&&mgr()&&!S.behalf)c.append(el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:()=>setBehalf(true)},'👥 العمل نيابة عن موظف'));
   c.append(...who?(S.auth&&!S.admin&&!S.prev?[]:[whoBar(who)]):[el('label',{},'اسمك'),el('select',{onchange:e=>{S.pick=false;S.me=e.target.value;S.notifs=[];S.pin=pins[S.me]||'';S.cart=[];S.edit=0;try{localStorage.setItem('me',S.me)}catch{}render();reload().catch(()=>{})}},el('option',{value:''},'— اختر اسمك —'),...staff.map(s=>el('option',{value:s.id,selected:s.id===S.me},s.name)))]);
-  if(closed())c.append(el('div',{class:'banner bad',style:'margin-top:12px'},S.auto&&!manual()&&S.weekend?'🔒 الطلبات مغلقة يومي الجمعة والسبت':S.auto&&!manual()?'🔒 أُغلق استقبال الطلبات تلقائياً الساعة '+S.cfg.closeAt:'🔒 تم إغلاق استقبال الطلبات لليوم',S.admin?el('div',{class:'mut',style:'margin-top:2px'},'بصفتك مسؤولاً يمكنك إضافة الطلبات وتعديلها وإلغاؤها رغم الإغلاق.'):null));
+  if(closed())c.append(el('div',{class:'banner bad',style:'margin-top:12px'},S.auto&&S.none?'🚫 لا يوجد غداء اليوم':S.auto&&!manual()&&S.weekend?'🔒 اليوم عطلة، الطلبات مغلقة':S.auto&&!manual()?'🔒 أُغلق استقبال الطلبات تلقائياً الساعة '+S.cfg.closeAt:'🔒 تم إغلاق استقبال الطلبات لليوم',S.admin?el('div',{class:'mut',style:'margin-top:2px'},'بصفتك مسؤولاً يمكنك إضافة الطلبات وتعديلها وإلغاؤها رغم الإغلاق.'):null));
   else if(S.cfg.closeAt&&S.cfg.openDay!==key){const x=cdInfo(),soon=x&&x.mins>0&&x.mins<=30;c.prepend(el('div',{id:'cdb',class:'banner '+(soon?'bad':'note'),style:'margin-bottom:12px'},el('b',{},tabIcon('clock'),' سيتم إغلاق استقبال الطلبات اليوم الساعة '+S.cfg.closeAt),el('div',{class:'mut',style:'margin-top:2px'},'بعد هذا الوقت لن يمكن إضافة الطلبات أو تعديلها أو إلغاؤها. ',el('b',{id:'cd'},cdTxt()))))}
-  const rests=S.rest.filter(r=>!only()||r.id===only());
+  const rests=S.rest.filter(r=>only()?r.id===only():!shut(r.id));
   if(!rests.length){c.append(el('p',{class:'mut'},'لا توجد مطاعم متاحة اليوم.'));return c}
   if(!S.me)return c;
   if(!S.admin&&!S.pin){c.append(pinCard());return c}
   if(S.early&&!S.admin){c.append(el('div',{class:'banner note',style:'margin-top:12px'},'🗳️ يبدأ التصويت على مطعم اليوم الساعة '+S.early+'، ويُفتح الطلب بعد اعتماد المطعم.'));return c}
   if(voting()){c.append(voteCard());return c}
-  if(tied()&&!S.admin){c.append(el('div',{class:'banner',style:'margin-top:12px'},'⚖️ تعادل في التصويت بين '+topRests().map(r=>r.name).join(' و')+'. يُفتح الطلب بعد اعتماد المسؤول للمطعم.'));return c}
+  if(tied()&&!S.admin){c.append(el('div',{class:'banner',style:'margin-top:12px'},'⚖️ تعادل في التصويت بين '+topRests().map(r=>r.name).join(' و')+'. يُفتح الطلب بعد اعتماد المطعم.'));return c}
   if(S.lastFor!==S.me)loadLast();
   const rec=S.orders.find(o=>o.staffId===S.me),mine=rec&&openL(rec).length?rec:null,hasDone=!!rec&&lns(rec).some(l=>l.done);
   if(mine&&!S.edit){
@@ -1166,44 +1167,11 @@ async function unpay(id){
   S.lbusy=false;render();
 }
 // ---------- التصويت ----------
-function voteCard(){
-  const t=voteTally(),mine=S.votes.find(v=>v.staffId===S.me);
-  return el('div',{class:'card',id:'vote',style:'margin-top:14px'},el('h2',{},'🗳️ صوّت على مطعم اليوم'),
-    el('p',{class:'mut'},'يُعتمد المطعم الأكثر أصواتاً'+(S.cfg.voteEnd?' عند الساعة '+S.cfg.voteEnd:' بعد أن يعتمده المسؤول')+'، ثم يُفتح الطلب. يمكنك تغيير صوتك قبل الاعتماد.'),
-    ...S.rest.map(r=>{const on=mine&&mine.rid===r.id;return el('button',{class:'btn',style:'display:flex;justify-content:space-between;width:100%;margin-top:8px'+(on?';border-color:var(--ac);outline:2px solid var(--ac)':''),onclick:()=>castVote(on?'':r.id)},el('span',{},(on?'✅ ':'')+r.name),el('b',{},(t[r.id]||0)+' صوت'))}),
-    el('div',{class:'mut',style:'margin-top:8px'},'عدد المصوّتين: '+S.votes.length+' / '+S.staff.length),
-    mine?el('div',{class:'mut'},'اضغط على اختيارك مرة أخرى للتراجع عنه.'):null);
-}
 const castVote=async rid=>{
   S.votes=S.votes.filter(v=>v.staffId!==S.me).concat(rid?[{staffId:S.me,rid}]:[]);refresh();
   if(!await W('vote',{staffId:S.me,pin:S.pin,rid},rid?'تم تسجيل صوتك ✓':'تم إلغاء صوتك ✓'))await reload(true).catch(()=>{});
 };
-// ---------- إعدادات اليوم: وضع المطعم + الإغلاق ----------
-// الأوضاع تُترجم إلى نفس الحقول المحفوظة: مطعم محدد (rest)، تصويت (voteDay=اليوم)، كل المطاعم (لا هذا ولا ذاك)
-const curMode=()=>S.pickFixed||only()?'fixed':S.cfg.voteDay===key?'vote':'all';
 const restName=id=>(S.rest.find(r=>r.id===id)||{}).name||'—';
-function setMode(m){
-  S.pickFixed=m==='fixed';
-  if(m==='fixed'){render();return}   // ننتظر اختيار المطعم من القائمة
-  if(m==='all')return saveCfg({rest:'',voteDay:''});
-  if(voting()){render();return}   // التصويت ما زال جارياً: نعود إليه دون تصفير
-  if(!confirm('بدء تصويت جديد سيمسح أصوات اليوم ويلغي المطعم المعتمد. هل تريد المتابعة؟')){render();return}
-  W('resetVote',{},'بدأ تصويت جديد ✓');
-}
-function summaryLine(){
-  const m=curMode();
-  const a=m==='fixed'?(only()?'مطعم محدد: '+restName(only()):'مطعم محدد (لم يُختر بعد)'):m==='vote'?(S.vote.over?'انتهى التصويت':'تصويت جارٍ'+(S.cfg.voteEnd?' حتى '+S.cfg.voteEnd:'')):'كل المطاعم متاحة';
-  const b=!S.cfg.closeAt?'بلا إغلاق تلقائي':S.cfg.openDay===key?'الإغلاق التلقائي ملغى لليوم':'يُغلق الطلب '+S.cfg.closeAt;
-  return el('div',{class:'banner note'},el('b',{},'اليوم: '),a+' ← '+b);
-}
-// مهلة الطلب بعد انتهاء التصويت بالدقائق
-let orderAfter=20;try{const v=localStorage.getItem('orderAfter');if(v!==null)orderAfter=+v}catch{}
-const setOrderAfter=e=>{
-  const v=parseInt(nd(e.target.value),10);
-  if(!(v>=0&&v<=240)){e.target.value=orderAfter;return toast('المهلة من 0 إلى 240 دقيقة')}
-  orderAfter=v;try{localStorage.setItem('orderAfter',v)}catch{}
-  if(S.cfg.voteEnd)saveCfg({closeAt:addMin(S.cfg.voteEnd,v),closed:false,openDay:''});else toast('تم حفظ المهلة ✓');
-};
 const addMin=(t,n)=>{const[h,m]=t.split(':').map(Number),x=Math.min(h*60+m+n,1439);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
 // ---------- اختيار الوقت (24 ساعة) ----------
 function timePick(val,onSet){
@@ -1222,34 +1190,11 @@ function timePick(val,onSet){
     h,el('b',{},':'),mi,
     val?el('button',{class:'btn sm',style:'width:auto;margin:0',onclick:()=>onSet('')},'مسح'):null);
 }  
-function modeCard(){
-  const m=curMode(),t=voteTally(),w=voteWinner();
-  const btn=(k,n)=>el('button',{class:'chip'+(m===k?' on':''),style:'flex:1',onclick:()=>{if(m!==k)setMode(k)}},n);
-  const c=el('div',{class:'card',id:'mode'},el('h2',{},'🏪 مطعم اليوم'),el('div',{class:'row'},btn('fixed','مطعم محدد'),btn('vote','🗳️ تصويت'),btn('all','كل المطاعم')));
-  if(m==='fixed'){
-    c.append(el('label',{},'اختر المطعم'),el('select',{onchange:e=>{if(e.target.value){S.pickFixed=false;saveCfg({rest:e.target.value,voteDay:''})}}},
-      el('option',{value:''},'— اختر مطعماً —'),...S.rest.map(r=>el('option',{value:r.id,selected:r.id===only()},r.name))),
-      only()&&!fixed()?el('div',{class:'mut',style:'margin-top:6px'},'🗳️ اختير تلقائياً حسب نتيجة التصويت.'):'',
-      el('div',{class:'mut',style:'margin-top:6px'},'يرى الموظفون هذا المطعم فقط.'));
-  }else if(m==='vote'){
-    c.append(el('p',{class:'mut',style:'margin-top:10px'},'يصوّت الموظفون ولا يُفتح الطلب حتى يُعتمد المطعم الفائز: تلقائياً عند انتهاء الوقت إن حدّدته، أو بزر الاعتماد.'),
-      el('label',{style:'margin-top:0'},'ينتهي التصويت الساعة (اختياري)'),timePick(S.cfg.voteEnd,v=>saveCfg(v?{voteEnd:v,closeAt:addMin(v,orderAfter),closed:false,openDay:''}:{voteEnd:''})),
-      el('label',{},'مهلة الطلب بعد انتهاء التصويت (بالدقائق)'),el('input',{type:'number',min:0,max:240,step:1,value:orderAfter,onchange:setOrderAfter}),
-      el('div',{class:'mut',style:'margin-top:6px'},'يُغلق استقبال الطلبات تلقائياً بعد هذه المهلة من وقت انتهاء التصويت.'),
-      el('div',{style:'margin-top:10px'},...S.rest.map(r=>el('div',{class:'line'},el('span',{},r.name),el('b',{},(t[r.id]||0)+' صوت'))),
-        el('div',{class:'mut'},'المصوّتون: '+S.votes.length+' / '+S.staff.length),
-        S.vote.over?el('div',{class:'mut'},'انتهى وقت التصويت، '+(w?'والفائز: '+restName(w):topRests().length?'والنتيجة تعادل':'ولا أصوات')):null,
-        w?el('button',{class:'btn pri',onclick:()=>saveCfg({rest:w})},'✅ اعتماد الفائز: '+restName(w)):topRests().length?el('div',{},el('div',{class:'banner bad'},'⚖️ تعادل، اختر المطعم المعتمد:'),...topRests().map(r=>el('button',{class:'btn pri',style:'width:100%;margin-top:8px',onclick:()=>approve(r.id)},'✅ اعتماد '+r.name))):el('div',{class:'mut'},'لا أصوات بعد')));
-  }else{
-    c.append(el('div',{class:'mut',style:'margin-top:10px'},'يختار كل موظف من أي مطعم يشاء.'));
-  }
-  return c;
-}
 function closeCard(){
   return el('div',{class:'card'},el('h2',{},'⏰ إغلاق الطلبات'),
-    el('label',{style:'margin-top:0'},'الإغلاق التلقائي كل يوم الساعة (اختياري)'),timePick(S.cfg.closeAt,v=>saveCfg(v?{closeAt:v,closed:false,openDay:''}:{closeAt:''})),
+    el('label',{style:'margin-top:0'},S.sch?.on?'إغلاق الطلبات اليوم الساعة':'الإغلاق التلقائي كل يوم الساعة (اختياري)'),timePick(S.cfg.closeAt,v=>saveCfg(v?{closeAt:v,closed:false,openDay:''}:{closeAt:''})),
     el('div',{class:'mut',style:'margin-top:6px'},'اتركه فارغاً لتعطيله. يظهر للموظفين تنبيه بهذا الوقت أعلى صفحة الطلب مع الوقت المتبقي. يُحتسب بتوقيت دمشق.'),
-    cdStatus(),el('div',{class:'mut',style:'margin-top:8px'},'الإغلاق اليدوي في قسم «أثناء الطلب»، ورسوم التوصيل في قسم «بعد الوصول».'));
+    cdStatus(),S.sch?.on?el('div',{class:'mut',style:'margin-top:8px'},'هذا الوقت لليوم فقط. الوقت الثابت في «إعدادات النظام».'):null,el('div',{class:'mut',style:'margin-top:8px'},'الإغلاق اليدوي في قسم «أثناء الطلب»، ورسوم التوصيل في قسم «بعد الوصول».'));
 }
 
 // ---------- نتيجة آخر تصويت ----------

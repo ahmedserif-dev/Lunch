@@ -288,7 +288,8 @@ body:not(.login) #sfoot,#side #logout{display:none!important}
   body:not(.login) .dock{bottom:calc(70px + env(safe-area-inset-bottom))}
   body:not(.login) #toast{bottom:calc(78px + env(safe-area-inset-bottom))}
   /* لا يضيّق الشاشة مع لوحة المفاتيح */
-  body:has(:is(textarea,input:not([type=checkbox],[type=date],[type=month],[type=file])):focus) #bbar{display:none}
+  body:has(:is(textarea,input:not([type=checkbox],[type=date],[type=month],[type=file])):focus) #bbar{visibility:hidden;transition:none}
+  #bbar{transition:visibility 0s .4s} /* يعود متأخراً، حتى لا يلتقط ضغطة زر تحته */
   body.side-mini .nsep{padding:0;height:0;overflow:hidden}
   body.side-mini #side .tab{justify-content:center;padding:8px 2px}
   body.side-mini .tab .nb{position:absolute;top:2px;inset-inline-end:2px}
@@ -317,3 +318,19 @@ body:not(.login) #sfoot,#side #logout{display:none!important}
 .sec>summary{cursor:pointer;font-weight:700;padding:4px 0}
 .sec[open]>summary{margin-bottom:14px}
 .sec>.card{box-shadow:none;background:var(--bg)}
+/* التصويت */
+.vtime{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.vtime span:not([aria-hidden]){flex:1}
+.vrow{padding:10px 0;border-top:1px solid var(--bd)}.vrow.on{margin:0 -10px;padding:10px;border:1.5px solid var(--ac);border-radius:14px;background:var(--ac2)}
+.vrow .btn.sm{width:auto;margin:0;min-width:84px}
+.vname{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:40px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}.vname b{overflow-wrap:anywhere}
+.vname:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:8px}
+.vitems{margin-top:8px;padding-inline:10px;border-inline-start:3px solid var(--bd)}
+.vnow{font-size:var(--f-lg,20px);font-weight:700}
+.vbtns{margin-top:10px}.vbtns .btn{width:auto;margin:0}
+.vplan{display:flex;align-items:center;gap:10px;margin-top:12px}.vplan>span{flex:1}.vplan .btn{width:auto;margin:0}
+.vedit{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}.vedit summary,#sched summary{cursor:pointer;font-weight:600}
+.vmodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.vck{display:flex;align-items:center;gap:8px}.vck input{width:auto;margin:0}
+#sched details{margin-top:14px}.pgrid.v3{grid-template-columns:repeat(3,minmax(0,1fr))}.pgrid.v2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#sched input[type=time]{padding-inline:6px;min-width:0}
+@media(max-width:640px){.pgrid.v3{grid-template-columns:1fr;gap:8px;margin-top:14px}.pgrid.v3>div{display:flex;align-items:center;gap:12px}.pgrid.v3 label{flex:1;margin:0}.pgrid.v3 input{width:150px;flex:none}}
