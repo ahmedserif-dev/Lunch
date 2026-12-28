@@ -21,7 +21,7 @@ function voteDonut(){
 }
 function rHome(){
   const c=el('div'),h=S.home||{},me=S.staff.find(s=>s.id===S.me),mine=!S.admin&&S.orders.find(x=>x.staffId===S.me);
-  if(S.homeFor!==S.me||Date.now()-(S.homeAt||0)>30000){S.homeFor=S.me;S.homeAt=Date.now();hsend({})}
+  needHome();
   if(me&&!S.admin)c.append(el('div',{class:'greet'},el('h2',{},'مرحباً '+me.name)));
   if(h.ann)c.append(el('div',{class:'banner note',style:'margin-top:12px'},el('b',{},'📢 إعلان'),el('div',{},h.ann.t)));
   const w=S.admin&&h.wait;
@@ -52,14 +52,14 @@ function rHome(){
   if(S.early)c.append(vc('🗳️ التصويت لم يبدأ',[el('div',{},'يبدأ الساعة '+S.early)]));
   else if(voting())c.append(voteDonut());
   else if(tied())c.append(vc('⚖️ تعادل في التصويت',[el('div',{},'بانتظار اعتماد المسؤول')]));
-  else c.append(vc(closed()?'🔒 الطلبات مغلقة':'✅ الطلبات مفتوحة',[el('div',{},el('span',{},'عدد الذين طلبوا:'),' ',el('bdi',{dir:'ltr'},S.orders.filter(o=>openL(o).length).length+' / '+S.staff.length)),el('div',{class:'mut'},!closed()&&S.cfg.closeAt&&S.cfg.openDay!==key?'تُغلق الساعة '+S.cfg.closeAt:'اضغط لفتح «طلبي»')]));
-  if(me&&!S.admin){if(S.duesFor!==S.me)loadDues();const d=duesCard();if(d)c.append(d)}
-  if(me&&!S.admin){const nc=notifCard();if(nc)c.append(nc)}
+  else c.append(vc(closed()?'🔒 الطلبات مغلقة':'✅ الطلبات مفتوحة',[el('div',{},el('span',{},'عدد الذين طلبوا:'),' ',el('bdi',{dir:'ltr'},S.orders.filter(o=>openL(o).length).length+' / '+S.staff.length)),el('div',{class:'mut'},!closed()&&S.cfg.closeAt&&S.cfg.openDay!==key?'تُغلق الساعة '+S.cfg.closeAt:'اضغط لفتح «تقديم الطلب»')]));
+  if(me&&!S.admin){if(S.duesFor!==S.me)loadDues();const d=duesCard();if(d){d.append(hbtn('عرض حسابي المالي',()=>goTab('money')));c.append(d)}}
+  if(me&&!S.admin){if(notifCard()&&!askLater&&OS)c.append(hbtn('🔔 فعّل الإشعارات من «إعداداتي»',()=>goTab('me')))}
   if(mine){
     const L=openL(mine),t=ordTotal({lines:L}),lk=lns(mine).some(l=>l.done)||mine.paid!=null||!!mine.claim;
     if(L.length)c.append(hcard(el('h2',{},'✅ طلبك الحالي'),el('div',{},L.map(lineTxt).join('، ')),t?el('div',{class:'mut'},'الإجمالي (تقديري): '+money(t)):null,
       closed()?null:hbtn('عدّل طلبك',goOrder)));
-    c.append(statusCard(mine));
+    c.append(hbtn('📦 حالة طلبك: '+STATUS[stOf(mine)],()=>goTab('today')));
   }
   if(me&&h.rate)c.append(hcard(el('h2',{},'⭐ كيف كان غداؤك الأخير؟'),el('div',{class:'mut'},'اختياري · '+h.rate.rn),
     el('div',{class:'row'},...['😋 لذيذ','😐 عادي','🙁 لم يعجبني'].map((n,i)=>el('button',{class:'btn'+(h.rate.my===i?' pri':''),style:'flex:1',onclick:()=>hsend({op:'rate',i})},n)))));
