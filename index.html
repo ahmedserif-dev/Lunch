@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=40"></script>
+<script src="i18n.js?v=41"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=40">
+<link rel="stylesheet" href="lamma-brand.css?v=41">
 </head>
 <body>
 <main>
@@ -177,7 +177,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=40"></script>
+<script src="home.js?v=41"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -322,7 +322,7 @@ function dropAdmin(){
 }
 // دخول ناجح: يُحفظ على الجهاز
 async function enter(id,pin){
-  S.mustChange=null;S.me=id;S.auth={id,pin};setPin(pin);saveAuth();try{localStorage.setItem('me',id)}catch{}
+  S.mustChange=null;S.reqMsg='';S.me=id;S.auth={id,pin};setPin(pin);saveAuth();try{localStorage.setItem('me',id)}catch{}
   await reload(true);render();
 }
 function newPinView(){
@@ -339,33 +339,41 @@ function newPinView(){
 }
 const getReq=()=>{try{return JSON.parse(localStorage.getItem('pinreq')||'null')}catch{return null}};
 const setReq=r=>{S.req=r;try{r?localStorage.setItem('pinreq',JSON.stringify(r)):localStorage.removeItem('pinreq')}catch{}};
+// نتيجة الطلب السابق تبقى ظاهرة في شاشة الدخول حتى محاولة جديدة
+const REQ_END={rejected:'❌ رفض المسؤول طلب الرمز. يمكنك إرسال طلب جديد الآن.',expired:'⏳ انتهت مدة طلب الرمز (24 ساعة). يمكنك إرسال طلب جديد الآن.',none:'لم يعد طلب الرمز السابق موجوداً. يمكنك إرسال طلب جديد.'};
 async function checkReq(manual){
   const r=S.req;if(!r)return;
   try{const st=await call('reqStatus',{id:r.id,req:r.req});
-    if(st==='none'){setReq(null);toast('رُفض الطلب أو انتهت مدته');render()}
-    else if(st==='approved'&&!r.ok){setReq({...r,ok:true});render()}
-    else if(manual&&st==='pending')toast('ما زال بانتظار موافقة المسؤول')
+    if(S.req!==r)return;
+    if(REQ_END[st]){if(r.user)S.uname=r.user;setReq(null);S.reqMsg=REQ_END[st];if(locked())render()}
+    else if(st==='approved'&&!r.ok){setReq({...r,ok:true});S.hideReq=false;if(locked())render()}
+    else if(manual&&st==='pending')toast('⏳ طلبك ما زال قيد المراجعة')
   }catch(e){if(manual)fail(e)}
 }
-setInterval(()=>{if(locked()&&!document.hidden&&S.req&&!S.req.ok)checkReq()},20000);
+setInterval(()=>{if(locked()&&!document.hidden&&S.req)checkReq()},20000);
 function reqView(){
-  const r=S.req,c=el('div',{class:'card'}),cancel=el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:()=>{S.hideReq=true;render()}},'رجوع');
-  if(!r.ok){c.append(el('h2',{},'⏳ بانتظار موافقة المسؤول'),el('p',{},'رقم طلبك: ',el('b',{},r.num)),el('p',{class:'mut'},'أخبر المسؤول بهذا الرقم إن سألك. اترك الصفحة مفتوحة أو ارجع إليها من هذا الجهاز.'),el('button',{class:'btn pri',onclick:()=>checkReq(true)},'هل وافق المسؤول؟ تحقق الآن'),cancel);return c}
+  const r=S.req,c=el('div',{class:'card'}),cancel=el('div',{},
+    el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:async e=>{
+      const b=e.currentTarget;b.disabled=true;
+      try{await call('cancelReq',{id:r.id,req:r.req});S.uname=r.user||'';setReq(null);S.reqMsg='';render();$('#uname-in')?.focus()}catch(x){b.disabled=false;toast((x&&x.message)||'خطأ')}
+    }},'✕ إلغاء الطلب وتغيير اسم المستخدم'),
+    el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:()=>{S.hideReq=true;render()}},'رجوع'));
+  const who=r.user?el('p',{},el('span',{},'اسم المستخدم'),': ',el('b',{dir:'ltr','data-raw':''},r.user)):null;
+  if(!r.ok){c.append(el('h2',{},'⏳ طلبك قيد المراجعة'),...[who].filter(Boolean),el('p',{},el('span',{},'رقم طلبك'),': ',el('b',{},r.num)),el('p',{class:'mut'},'أخبر المسؤول بهذا الرقم إن سألك. اترك الصفحة مفتوحة أو ارجع إليها من هذا الجهاز.'),el('button',{class:'btn pri',onclick:()=>checkReq(true)},'هل وافق المسؤول؟ تحقق الآن'),cancel);return c}
   const mk=ph=>el('input',{type:'password',inputmode:'numeric',maxlength:6,placeholder:ph,autocomplete:'new-password'}),a=mk('رمزك الجديد (4 إلى 6 أرقام)'),b=mk('أعد كتابته');
-  c.append(el('h2',{},'✅ تمت الموافقة، اختر رمزك'),a,b,el('button',{class:'btn pri',onclick:async()=>{
+  c.append(el('h2',{},'✅ تمت الموافقة، اختر رمزك'),...[who].filter(Boolean),a,b,el('button',{class:'btn pri',onclick:async()=>{
     const v=nd(a.value.trim());
     if(!/^\d{4,6}$/.test(v))return toast('الرمز من 4 إلى 6 أرقام');
     if(v!==nd(b.value.trim()))return toast('الرمزان غير متطابقين');
-    try{await call('redeemPin',{id:r.id,req:r.req,newPin:v});setReq(null);await enter(r.id,v)}catch(e){fail(e)}
+    try{await call('redeemPin',{id:r.id,req:r.req,newPin:v});setReq(null);await enter(r.id,v)}catch(e){fail(e);checkReq()}
   }},'حفظ ودخول'),cancel);
   return c;
 }
 function loginView(){
   if(S.mustChange)return newPinView();
-  if(S.req===undefined){S.req=getReq();if(S.req)checkReq()}
   if(S.req&&!S.hideReq)return reqView();
   if(S.signup)return signupView();
-  const user=el('input',{type:'text',dir:'ltr',autocomplete:'username',autocapitalize:'none',spellcheck:'false',maxlength:40,placeholder:'name.family',value:S.uname||'',oninput:e=>{S.uname=e.target.value}});
+  const user=el('input',{id:'uname-in',type:'text',dir:'ltr',autocomplete:'username',autocapitalize:'none',spellcheck:'false',maxlength:40,placeholder:'name.family',value:S.uname||'',oninput:e=>{S.uname=e.target.value}});
   const pw=el('input',{type:'password',inputmode:'numeric',maxlength:6,placeholder:'كلمة السر',autocomplete:'current-password'});
   const go=async()=>{
     const u=user.value.trim().toLowerCase(),pin=nd(pw.value.trim());
@@ -373,15 +381,21 @@ function loginView(){
     try{const r=await call('login',{user:u,loginPin:pin});if(S.req&&S.req.id===r.id)setReq(null);if(r.temp){S.mustChange={id:r.id,pin};render()}else await enter(r.id,pin)}catch(e){toast((e&&e.message)||'خطأ')}
   };
   pw.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  const msg=el('div',{class:'banner note',role:'status',style:'margin-bottom:10px'},S.reqMsg||'');msg.hidden=!S.reqMsg;
+  const say=t=>{S.reqMsg=t;msg.className='banner bad';msg.replaceChildren(ic(t));msg.hidden=!t};
   const ask=el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:async()=>{
-    const u=user.value.trim().toLowerCase();if(!u)return toast('اكتب اسم المستخدم أولاً');
+    const u=user.value.trim().toLowerCase();if(!u){user.focus();return toast('اكتب اسم المستخدم أولاً')}
     ask.disabled=true;
-    try{const r=await call('reqPin',{user:u});setReq({id:r.id,req:r.req,num:r.num});S.hideReq=false;render()}catch(e){ask.disabled=false;toast((e&&e.message)||'خطأ')}
+    try{
+      const old=S.req,r=await call('reqPin',{user:u});
+      if(old)call('cancelReq',{id:old.id,req:old.req}).catch(()=>{}); // طلب سابق لاسم آخر من هذا الجهاز
+      S.reqMsg='';setReq({id:r.id,req:r.req,num:r.num,user:u});S.hideReq=false;render();
+    }catch(e){ask.disabled=false;say((e&&e.message)||'خطأ');user.focus()}
   }},'🔑 نسيت كلمة السر: اطلب من المسؤول');
   const show=el('label',{style:'display:flex;gap:8px;align-items:center'},el('input',{type:'checkbox',style:'width:auto;margin:0',onchange:e=>{pw.type=e.target.checked?'text':'password'}}),'إظهار كلمة السر');
-  return el('div',{class:'card'},el('h2',{},'🔐 دخول الموظفين'),el('label',{},'اسم المستخدم'),user,el('div',{class:'mut',style:'margin-top:4px'},'اكتب الجزء الذي يسبق @ من بريدك الإلكتروني الخاص بالعمل، مثال: إذا كان بريدك الإلكتروني ahmad.ali@company.com فاسم المستخدم ahmad.ali'),el('label',{},'كلمة السر'),pw,show,el('button',{class:'btn pri',onclick:go},'تسجيل الدخول'),
+  return el('div',{class:'card'},el('h2',{},'🔐 دخول الموظفين'),msg,el('label',{},'اسم المستخدم'),user,el('div',{class:'mut',style:'margin-top:4px'},'اكتب الجزء الذي يسبق @ من بريدك الإلكتروني الخاص بالعمل، مثال: إذا كان بريدك الإلكتروني ahmad.ali@company.com فاسم المستخدم ahmad.ali'),el('label',{},'كلمة السر'),pw,show,el('button',{class:'btn pri',onclick:go},'تسجيل الدخول'),
     el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:()=>{S.signup=true;render()}},'➕ إنشاء حساب'),
-    S.req?el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:()=>{S.hideReq=false;render()}},'⏳ متابعة طلب كلمة السر'):ask);
+    S.req?el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:()=>{S.hideReq=false;render()}},'⏳ متابعة طلب كلمة السر'):null,ask);
 }
 function signupView(){
   const mk=(type,ph,x={})=>el('input',{type,placeholder:ph,...x});
@@ -434,7 +448,7 @@ function pendingBox(){
 }
 
 // الضغط المتكرر: الطلب المطابق الذي ما زال قيد التنفيذ لا يُرسل مرة ثانية
-const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
+const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|reqPin|cancelReq|redeemPin|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
 const call=(a,p={})=>{
   if(!ONCE.test(a))return send(a,p);
   const k=a+JSON.stringify(p);
@@ -1992,7 +2006,10 @@ const newDay=()=>{if(new Date().toDateString()!==D.toDateString())location.reloa
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});
 setInterval(newDay,60000);
 
+// طلب رمز محفوظ على الجهاز: تُراجع حالته عند كل فتح، ويُمسح إن لم يعد موجوداً
+S.req=getReq();
 render();
+checkReq();
 (async()=>{
   const chk=savedCode?call('check',{code:savedCode}).then(ok=>{if(ok){S.code=savedCode;if(!S.auth)S.admin=true}}).catch(()=>{}):Promise.resolve();
   await chk;
