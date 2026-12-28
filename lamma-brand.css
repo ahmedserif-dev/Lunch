@@ -240,3 +240,15 @@ body.login #menu,body.login #side,body.login #shade{display:none!important}
 html[dir=rtl] .ft>div+div{display:none}
 #side .ft{margin:auto 0 0;padding:10px 0 0;text-align:center;font-size:12px!important}
 @media(max-width:899px){body.side-mini #side .ft{display:none}}
+
+/* بطاقة التصويت الدائرية */
+.vpie{cursor:pointer}
+.vpie h2{margin:0 0 10px}
+.vwrap{display:flex;align-items:center;justify-content:center;gap:18px}
+.donut{width:116px;height:116px;flex:none;border-radius:50%;display:grid;place-items:center}
+.donut>div{width:74px;height:74px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700}
+.donut small{font-weight:400;color:var(--mut);font-size:12px}
+.vleg{flex:1;min-width:0;max-width:320px}
+.vleg>div{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px}
+.vleg i{width:10px;height:10px;border-radius:3px;flex:none}
+.vleg span{flex:1;min-width:0;overflow-wrap:anywhere}
