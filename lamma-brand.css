@@ -343,3 +343,20 @@ label.vck{color:var(--tx);cursor:pointer;min-height:36px}.vck input{flex:none;wi
 .mgroup,.mmsg{padding:12px 0;border-top:1px solid var(--bd)}.mgroup summary,.mmsg summary{cursor:pointer}
 .mmsg summary b{overflow-wrap:anywhere;margin-inline-end:8px}.mre{width:auto;margin-top:10px}
 .mask{margin-top:14px;border-color:var(--coral)}
+
+/* ترتيب إطارات الصفحة */
+.frs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
+.frs>*,.fr>:first-child{margin-top:0!important}.frs>*,.fr>:last-child{margin-bottom:0!important}
+.fr{min-width:0}.frs>.btn{width:100%}
+@media(min-width:700px){.frs{grid-template-columns:repeat(2,minmax(0,1fr))}.frs>*{grid-column:1/-1}.frs>.fr.half{grid-column:auto;display:flex;flex-direction:column}.fr.half>:only-child:not(details){flex:1}
+  .fr.half div:has(>.tile){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.frf>summary{cursor:pointer;font-weight:700}.frf[open]>summary{margin-bottom:12px}
+.frf>.card{border:0;padding:0;box-shadow:none;background:none;border-radius:0}.frf>.card+.card{margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}
+.frb{width:100%;margin-top:14px;color:var(--mut)}
+.frow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:10px 8px;border-top:1px solid var(--bd)}.frow.on{background:var(--ac2);border-radius:12px}
+.frow>b{overflow-wrap:anywhere}.frn{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ac2);font-size:13px;font-weight:700}.frow.on .frn{background:var(--card)}
+.fra{display:flex;gap:6px}.fra .btn{width:48px;min-height:44px;margin:0;padding:0}.fra .btn:disabled{opacity:.35}
+.frz{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap}.frz .chip{min-height:40px;min-width:64px}
+.frp{margin:20px 2px 10px}.frv{padding:12px;border:2px dashed var(--bd);border-radius:20px}
+.frx{display:flex;flex:1;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;padding:16px;border:1.5px dashed var(--bd);border-radius:18px}
+@media(min-width:700px){.frow{grid-template-columns:28px minmax(0,1fr) auto auto}.frz{grid-column:3;grid-row:1}.fra{grid-column:4}}

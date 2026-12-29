@@ -32,8 +32,9 @@ function paintNav(){
 }
 const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,people:rPeople,msgs:rMsgs,system:rSystem})[S.tab];
 function paintPage(a){
+  if(S.fl&&(S.fl.page!==S.tab||!boss()))S.fl=null;
   const n=NAV.find(x=>x[0]===S.tab);
-  a.replaceChildren(...(S.tab==='home'?[]:[el('h1',{class:'ptitle'},n[1])]),pageOf()());
+  a.replaceChildren(...(S.tab==='home'?[]:[el('h1',{class:'ptitle'},n[1])]),S.fl?frEditor():frPage(pageOf()()));
 }
 
 // ---------- حالة الدفع: لون واحد لكل حالة في كل الصفحات ----------
@@ -137,22 +138,22 @@ function rToday(){
   needHome();
   const c=el('div'),O=S.orders,cur_=O.filter(o=>openL(o).length),tot=cur_.reduce((a,o)=>a+ordTotal({lines:openL(o)}),0),run=S.home?.runner;
   const stats=()=>el('div',{class:'stats'},el('div',{class:'stat'},el('b',{},cur_.length+' / '+S.staff.length),'طلبوا'),el('div',{class:'stat'},el('b',{},money(tot)||'—'),'الإجمالي (تقديري)'));
-  const who=run?el('div',{class:'banner note'},'🙋 مستلم طلبية اليوم: '+run.name):null,lv=lastVoteCard();
+  const who=run?el('div',{class:'banner note'},'🙋 مستلم طلبية اليوم: '+run.name):null,lv=fr('lv',lastVoteCard());
   if(!S.admin){
     const mine=O.find(o=>o.staffId===S.me);
-    c.append(stats(),...[mine?statusCard(mine):null,who,O.length&&!cur_.length?el('div',{class:'banner note'},'✅ تم استلام طلبية اليوم'):null,closed()?el('div',{class:'banner'},'الطلبات مغلقة'):null,offHit(O)].filter(Boolean),
-      ...restSummary(O),...[cur_.length||O.length?null:el('p',{class:'mut'},'لا توجد طلبات حتى الآن.'),missCard(cur_),lv].filter(Boolean));
+    c.append(fr('stats',stats()),...[mine?fr('mine',statusCard(mine)):null,who,O.length&&!cur_.length?el('div',{class:'banner note'},'✅ تم استلام طلبية اليوم'):null,closed()?el('div',{class:'banner'},'الطلبات مغلقة'):null,offHit(O)].filter(Boolean),
+      ...restSummary(O).map(x=>fr('sum',x)),...[cur_.length||O.length?null:fr('sum',el('p',{class:'mut'},'لا توجد طلبات حتى الآن.')),fr('miss',missCard(cur_)),lv].filter(Boolean));
     return c;
   }
   const step=dayStep();
-  c.append(stepBar(step),voteCenter(),
+  c.append(stepBar(step),fr('mode',voteCenter()),...[
     section('before','⏰ قبل الطلب: الإغلاق والأصناف وسجل التصويت',false,()=>[closeCard(),stockAdmin(),lv,auditCard()]),
     section('during','🧺 أثناء الطلب: الحالات والملخص',step==='during',()=>[
       el('button',{class:'btn',style:'margin-bottom:12px',onclick:()=>closed()?saveCfg({closed:false,openDay:key}):saveCfg({closed:true})},closed()?'🔓 إعادة فتح الطلبات':'🔒 إغلاق الطلبات'),
       statusBoard(),...restSummary(O),cur_.length?null:el('p',{class:'mut'},'لا توجد طلبات حتى الآن.'),missCard(cur_),cur_.length?delCard(cur_):null]),
     section('after','🍽️ بعد الوصول: التوصيل والأسعار والإنهاء',step==='after'||step==='finish',()=>[
       O.length?el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:sendArrived},'📣 وصل الطلب'):null,pickupCard(),feeCard(O),O.length?priceCard(O):null,amountsCard(O,cur_),finishBtn(O)]),
-    section('pay','💳 السداد',step==='pay',()=>[payToday(O)]),...[who,offHit(O)].filter(Boolean),dashCard());
+    section('pay','💳 السداد',step==='pay',()=>[payToday(O)])].map(x=>fr('steps',x)),...[who,offHit(O)].filter(Boolean),fr('dash',dashCard()));
   return c;
 }
 

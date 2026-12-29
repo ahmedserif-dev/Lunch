@@ -26,20 +26,20 @@ function rHome(){
   if(h.ann)c.append(el('div',{class:'banner note',style:'margin-top:12px'},el('b',{},'📢 إعلان'),el('div',{},h.ann.t)));
   c.append(...askCards());
   const w=S.admin&&h.wait;
-  if(w&&(w.pay||w.acc||w.pin))c.append(hcard(el('h2',{},'⏳ بانتظارك'),...[['pay','💳 بلاغات السداد',w.pay],['accounts','👤 حسابات جديدة',w.acc],['pinreqs','🔑 طلبات الرمز',w.pin]].filter(x=>x[2]).map(([k,n,v])=>hbtn(n+' ('+v+')',()=>goTo(k)))));
+  if(w&&(w.pay||w.acc||w.pin))c.append(fr('wait',hcard(el('h2',{},'⏳ بانتظارك'),...[['pay','💳 بلاغات السداد',w.pay],['accounts','👤 حسابات جديدة',w.acc],['pinreqs','🔑 طلبات الرمز',w.pin]].filter(x=>x[2]).map(([k,n,v])=>hbtn(n+' ('+v+')',()=>goTo(k))))));
   if(S.admin){
     const t=el('input',{type:'text',maxlength:200,placeholder:'نص الإعلان (اتركه فارغاً لحذفه)',value:h.ann?.t||''}),u=el('input',{type:'date',value:h.ann?.until||key}),n=el('input',{type:'checkbox'});
-    c.append(el('details',{class:'card',style:'margin-top:14px'},el('summary',{},'📢 إدارة الإعلان'),t,el('label',{},'ينتهي في'),u,el('label',{class:'vck'},n,'أرسل إشعاراً أيضاً'),
-      hbtn('حفظ الإعلان',()=>hsend({op:'ann',text:t.value,until:u.value,push:n.checked},'تم الحفظ ✓'),'btn pri')));
+    c.append(fr('ann',el('details',{class:'card',style:'margin-top:14px'},el('summary',{},'📢 إدارة الإعلان'),t,el('label',{},'ينتهي في'),u,el('label',{class:'vck'},n,'أرسل إشعاراً أيضاً'),
+      hbtn('حفظ الإعلان',()=>hsend({op:'ann',text:t.value,until:u.value,push:n.checked},'تم الحفظ ✓'),'btn pri'))));
   }
   if(mine&&h.arrived&&stOf(mine)<4)c.append(el('div',{class:'card',id:'harr',style:'margin-top:14px;border-color:var(--coral)'},el('h2',{},'🍽️ وصل الغداء!'),pickupLine(),hbtn('استلمت',()=>hsend({op:'recv'},'بالهناء والشفاء ✓'),'btn pri')));
   if(S.orders.length){
     const r=h.runner,can=me&&!S.prev;
-    c.append(hcard(el('h2',{},'🙋 من يستلم طلبية اليوم؟'),
+    c.append(fr('runner',hcard(el('h2',{},'🙋 من يستلم طلبية اليوم؟'),
       el('p',{class:'mut'},r?r.name+' يستلم طلبية اليوم، شكراً!':'خطوة صغيرة منك تُفرح الفريق كله.'),
       !r&&can?hbtn('أتطوع لاستلام الطلبية',()=>hsend({op:'take'}),'btn pri'):null,
       r&&(r.id===S.me||S.admin)?hbtn(r.id===S.me?'تراجع':'إلغاء المتطوع',()=>hsend({op:'drop'})):null,
-      S.admin?el('select',{onchange:e=>e.target.value&&hsend({op:'take',who:e.target.value})},el('option',{value:''},'تغيير المتطوع…'),...S.staff.map(s=>el('option',{value:s.id},s.name))):null));
+      S.admin?el('select',{onchange:e=>e.target.value&&hsend({op:'take',who:e.target.value})},el('option',{value:''},'تغيير المتطوع…'),...S.staff.map(s=>el('option',{value:s.id},s.name))):null)));
   }
   if(me&&h.q){
     const x=h.q,tot=x.n.reduce((a,b)=>a+b,0);
@@ -47,24 +47,24 @@ function rHome(){
     const qc=hcard(el('h2',{},'😄 سؤال اليوم'),el('p',{dir:'auto','data-raw':''},x.t),...x.opts.map((o,i)=>{
       const b=hbtn(o+(x.my!=null&&tot?' — '+Math.round(x.n[i]*100/tot)+'%':'')+(x.my===i?' ✓':''),()=>hsend({op:'qa',i}));
       b.dir='auto';b.setAttribute('data-raw','');return b}));
-    qc.classList.add('qcard');c.append(qc);
+    qc.classList.add('qcard');c.append(fr('q',qc));
   }
-  const vc=(title,sub)=>el('button',{class:'card',style:'display:block;width:100%;margin-top:14px;text-align:start;font:inherit;color:inherit;cursor:pointer',onclick:goOrder},el('h2',{},title),...sub);
+  const vc=(title,sub)=>fr('day',el('button',{class:'card',style:'display:block;width:100%;margin-top:14px;text-align:start;font:inherit;color:inherit;cursor:pointer',onclick:goOrder},el('h2',{},title),...sub));
   if(S.none)c.append(vc('🚫 لا يوجد غداء اليوم',[el('div',{},'لن تُستقبل طلبات اليوم')]));
   else if(S.early)c.append(vc('🗳️ التصويت لم يبدأ',[el('div',{},'يبدأ الساعة '+S.early)]));
-  else if(voting())c.append(voteDonut());
+  else if(voting())c.append(fr('day',voteDonut()));
   else if(tied())c.append(vc('⚖️ تعادل في التصويت',[el('div',{},'بانتظار اعتماد المسؤول')]));
   else c.append(vc(closed()?'🔒 الطلبات مغلقة':'✅ الطلبات مفتوحة',[el('div',{},el('span',{},'عدد الذين طلبوا:'),' ',el('bdi',{dir:'ltr'},S.orders.filter(o=>openL(o).length).length+' / '+S.staff.length)),el('div',{class:'mut'},!closed()&&S.cfg.closeAt&&S.cfg.openDay!==key?'تُغلق الساعة '+S.cfg.closeAt:'اضغط لفتح «تقديم الطلب»')]));
-  if(me&&!S.admin){if(S.duesFor!==S.me)loadDues();const d=duesCard();if(d){d.append(hbtn('عرض حسابي المالي',()=>goTab('money')));c.append(d)}}
-  if(me&&!S.admin){if(notifCard()&&!askLater&&OS)c.append(hbtn('🔔 فعّل الإشعارات من «إعداداتي»',()=>goTab('me')))}
+  if(me&&!S.admin){if(S.duesFor!==S.me)loadDues();const d=duesCard();if(d){d.append(hbtn('عرض حسابي المالي',()=>goTab('money')));c.append(fr('dues',d))}}
+  if(me&&!S.admin){if(notifCard()&&!askLater&&OS)c.append(fr('push',hbtn('🔔 فعّل الإشعارات من «إعداداتي»',()=>goTab('me'))))}
   if(mine){
     const L=openL(mine),t=ordTotal({lines:L}),lk=lns(mine).some(l=>l.done)||mine.paid!=null||!!mine.claim;
-    if(L.length)c.append(hcard(el('h2',{},'✅ طلبك الحالي'),el('div',{},L.map(lineTxt).join('، ')),t?el('div',{class:'mut'},'الإجمالي (تقديري): '+money(t)):null,
-      closed()?null:hbtn('عدّل طلبك',goOrder)));
-    c.append(hbtn('📦 حالة طلبك: '+STATUS[stOf(mine)],()=>goTab('today')));
+    if(L.length)c.append(fr('mine',hcard(el('h2',{},'✅ طلبك الحالي'),el('div',{},L.map(lineTxt).join('، ')),t?el('div',{class:'mut'},'الإجمالي (تقديري): '+money(t)):null,
+      closed()?null:hbtn('عدّل طلبك',goOrder))));
+    c.append(fr('mine',hbtn('📦 حالة طلبك: '+STATUS[stOf(mine)],()=>goTab('today'))));
   }
-  if(me&&h.rate)c.append(hcard(el('h2',{},'⭐ كيف كان غداؤك الأخير؟'),el('div',{class:'mut'},'اختياري · '+h.rate.rn),
-    el('div',{class:'row'},...['😋 لذيذ','😐 عادي','🙁 لم يعجبني'].map((n,i)=>el('button',{class:'btn'+(h.rate.my===i?' pri':''),style:'flex:1',onclick:()=>hsend({op:'rate',i})},n)))));
+  if(me&&h.rate)c.append(fr('rate',hcard(el('h2',{},'⭐ كيف كان غداؤك الأخير؟'),el('div',{class:'mut'},'اختياري · '+h.rate.rn),
+    el('div',{class:'row'},...['😋 لذيذ','😐 عادي','🙁 لم يعجبني'].map((n,i)=>el('button',{class:'btn'+(h.rate.my===i?' pri':''),style:'flex:1',onclick:()=>hsend({op:'rate',i})},n))))));
   return c;
 }
 

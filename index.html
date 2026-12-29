@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=46"></script>
+<script src="i18n.js?v=48"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=46">
+<link rel="stylesheet" href="lamma-brand.css?v=48">
 </head>
 <body>
 <main>
@@ -177,9 +177,10 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=46"></script>
-<script src="pages.js?v=46"></script>
-<script src="messages.js?v=46"></script>
+<script src="home.js?v=48"></script>
+<script src="pages.js?v=48"></script>
+<script src="messages.js?v=48"></script>
+<script src="layout.js?v=48"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -451,7 +452,7 @@ function pendingBox(){
 }
 
 // الضغط المتكرر: الطلب المطابق الذي ما زال قيد التنفيذ لا يُرسل مرة ثانية
-const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|reqPin|cancelReq|redeemPin|dayPlan|voteCtl|saveSchedule|saveGroup|delGroup|msgSend|msgCancel|msgResend|msgAck|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
+const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|reqPin|cancelReq|redeemPin|dayPlan|voteCtl|saveSchedule|saveLayout|saveGroup|delGroup|msgSend|msgCancel|msgResend|msgAck|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
 const call=(a,p={})=>{
   if(!ONCE.test(a))return send(a,p);
   const k=a+JSON.stringify(p);
@@ -524,7 +525,7 @@ function badgeText(t){
   }
 }
 new MutationObserver(ms=>ms.forEach(m=>m.type==='childList'?m.addedNodes.forEach(badge):badge(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true});
-function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.none=!!d.none;if(d.sch){S.sch=d.sch;S.plan=d.plan||{}}S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.owner=d.owner||'';S.fav=d.fav||null;if(d.me)S.meInfo=d.me;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
+function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;S.layout=d.layout||{};window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.none=!!d.none;if(d.sch){S.sch=d.sch;S.plan=d.plan||{}}S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.owner=d.owner||'';S.fav=d.fav||null;if(d.me)S.meInfo=d.me;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
 async function W(a,p,msg){try{const d=await call(a,p);if(msg)toast(msg);if(d&&d.rest)apply(d);else await reload(true);return true}catch(e){fail(e);if(e&&/رمز غير صحيح/.test(e.message))forgetPin();return false}}
 const saveCfg=p=>W('saveCfg',{cfg:{date:key,...p}}); // يُرسل ما تغيّر فقط
 
@@ -595,7 +596,7 @@ async function runGo(){
 // البطاقة قد تظهر بعد وصول بياناتها من الخادم
 function scrollToId(id,tries=20){
   const x=document.getElementById(id);
-  if(x){x.scrollIntoView({behavior:'smooth',block:'start'});x.style.outline='3px solid var(--coral)';setTimeout(()=>x.style.outline='',2500)}
+  if(x){const d=x.closest('details.frf:not([open])');if(d)d.open=true;x.scrollIntoView({behavior:'smooth',block:'start'});x.style.outline='3px solid var(--coral)';setTimeout(()=>x.style.outline='',2500)}
   else if(tries)setTimeout(()=>scrollToId(id,tries-1),300);
 }
 // الشريط الجانبي: closed مخفي، open فوق المحتوى، mini أيقونات (يُحفظ على الجهاز)
@@ -605,6 +606,7 @@ function sideSet(m){
   try{localStorage.setItem('sideMini',m==='mini'?'1':'')}catch{}
 }
 function goTab(k){
+  if(!frLeave())return;S.fl=null;
   if(document.body.classList.contains('side-open'))sideSet('closed');
   if(k!=='order'&&S.behalf)setBehalf(false);S.tab=k;if(k==='past'){S.logO=undefined;S.lmsg=null}if(k==='today')S.lmsg=null;S.vp=S.vs=null;if(k==='msgs'){S.mg=null;S.mo={};S.mge=null}S.op.vp=false;if(k==='stats')S.stat=null;if(k==='money')S.mm=null;S.pw=null;S.nmd=undefined;render();
 }
