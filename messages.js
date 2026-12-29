@@ -109,7 +109,7 @@ function msgLog(){
 function rMsgs(){
   if(!S.mg){loadMsgs();return el('p',{class:'mut'},'جارٍ التحميل…')}
   if(S.mg.err)return el('div',{},el('div',{class:'banner bad'},/no such table/.test(S.mg.err)?'شغّل ملف schema-messages.sql في قاعدة البيانات أولاً.':S.mg.err),el('button',{class:'btn',onclick:()=>{S.mg=null;render()}},'🔄 تحديث'));
-  return el('div',{},msgForm(),groupCard(),msgLog());
+  return el('div',{},fr('new',msgForm()),fr('groups',groupCard()),fr('log',msgLog()));
 }
 // ---------- الموظف ----------
 async function ackMsg(n,who){await call('msgAck',{...who,id:n.id});n.read=n.acked=true;updateBell()}

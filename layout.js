@@ -1,5 +1,6 @@
 // ترتيب إطارات الصفحات: يحدده المسؤول الرئيسي ويصل إلى الجميع (يعتمد على دوال index.html)
 // إطار جديد = سطر هنا، و fr('المفتاح', العنصر) في الصفحة. ما لا يحمل مفتاحاً يبقى ثابتاً أعلى الصفحة
+// المفتاح «_» يبقى أسفل الصفحة. صفحة لها e وحده أو a وحده: ترتيب واحد لكل من يراها
 // [المفتاح، الاسم، الأحجام المتاحة]: f كامل، h نصف، c مطوي. الترتيب هنا هو الأصلي
 const FRAMES={
   home:{
@@ -7,12 +8,24 @@ const FRAMES={
     a:[['wait','بانتظارك','fhc'],['ann','إدارة الإعلان','fh'],['runner','مستلم الطلبية','fhc'],['q','سؤال اليوم','fhc'],['day','التصويت وحالة الطلب','fhc'],['rate','تقييم آخر غداء','fhc']]},
   today:{
     e:[['stats','أرقام اليوم','fhc'],['mine','حالة طلبك','fhc'],['sum','ملخص المطاعم','fhc'],['miss','لم يطلبوا بعد','fh'],['lv','نتيجة آخر تصويت','fh']],
-    a:[['mode','مطعم اليوم','fhc'],['steps','خطوات اليوم','f'],['dash','لوحة الأرقام','fhc']]}
+    a:[['mode','مطعم اليوم','fhc'],['steps','خطوات اليوم','f'],['dash','لوحة الأرقام','fhc']]},
+  money:{e:[['stats','المستحق والرصيد','fhc'],['dues','المستحقات والدفع','fhc'],['days','أيام غير مسدّدة','fhc'],['txns','حركاتي المالية','fhc'],['stmt','كشف حساب شهري','fhc']]},
+  dir:{e:[['list','المطاعم والبحث','f'],['sug','اقتراح مطعم','fhc']]},
+  stats:{e:[['nums','أرقام الشهر','fhc'],['rests','المطاعم','fhc'],['top','أكثر الأصناف طلباً','fhc'],['mine','أصنافك الأكثر طلباً','fhc']]},
+  me:{e:[['acct','حسابي','fhc'],['pw','تغيير كلمة السر','fhc'],['notif','الإشعارات','fhc'],['app','التطبيق','fhc']]},
+  pay:{a:[['claims','بلاغات السداد','fhc'],['bal','أرصدة الموظفين','fhc'],['txn','الحركات المالية','fhc'],['wallet','حساب الدفع','fhc']]},
+  mrest:{a:[['list','المطاعم والأصناف','fhc'],['new','إضافة مطعم','fh'],['sug','مقترحات المطاعم','fhc']]},
+  people:{a:[['req','طلبات الرمز','fhc'],['staff','الموظفون','fhc'],['visits','من دخل ومتى','fhc']]},
+  msgs:{a:[['new','رسالة جديدة','fhc'],['groups','المجموعات','fhc'],['log','الرسائل السابقة','fhc']]},
+  system:{a:[['cur','العملة','fhc'],['sched','جدول التصويت','fhc'],['alerts','التنبيهات التلقائية','fhc'],['qs','أسئلة اليوم','fh'],['owner','الحساب الرئيسي','fhc'],['code','كلمة سر الإدارة','fhc'],['alog','سجل العمليات الإدارية','fhc']]}
 };
 const FR_PIN={home:{e:'الترحيب والإعلان والرسائل وتنبيه وصول الغداء',a:'الترحيب والإعلان والرسائل'},today:{e:'التنبيهات',a:'شريط خطوات اليوم والتنبيهات'}};
 const FR_SIZE={f:'كامل',h:'نصف',c:'مطوي'},FR_VIEW={e:'صفحة الموظف',a:'صفحة المسؤول'};
 const fr=(k,x)=>{if(x)x.dataset.f=k;return x};
-const frView=()=>S.admin?'a':'e';
+const frView=page=>{const F=FRAMES[page];return F.e&&F.a?(S.admin?'a':'e'):F.e?'e':'a'};
+const frTwo=page=>!!(FRAMES[page].e&&FRAMES[page].a);
+// المسؤول الرئيسي في كل الصفحات، حتى التي يعمل فيها كموظف
+const frBoss=()=>!!S.code||(!!S.canAdmin&&!!S.main);
 // الترتيب المحفوظ، مع تجاهل ما حُذف ووضع الإطار الجديد بعد جاره الأصلي
 function frOrder(page,view,saved){
   const all=FRAMES[page][view],out=[];
@@ -23,8 +36,9 @@ function frOrder(page,view,saved){
 const frSaved=(page,view)=>S.layout?.[page]?.[view];
 // يعيد توزيع إطارات صفحة مرسومة. edit: يظهر مكان الإطارات الغائبة الآن
 function frArrange(c,page,view,order,edit){
-  const by={},pins=[];
-  for(const x of [...c.children]){const k=x.dataset.f;k?(by[k]??=[]).push(x):pins.push(x)}
+  if(c.tagName==='P')return el('div',{},c); // ما زالت الصفحة تُحمَّل
+  const by={},pins=[],end=[];
+  for(const x of [...c.children]){const k=x.dataset.f;k==='_'?end.push(x):k?(by[k]??=[]).push(x):pins.push(x)}
   const names=Object.fromEntries(FRAMES[page][view]),show=order.filter(([k])=>by[k]||edit),out=[];
   for(let i=0;i<show.length;i++){
     const[k,z]=show[i],w=el('div',{class:'fr'}),L=by[k];
@@ -36,7 +50,7 @@ function frArrange(c,page,view,order,edit){
     else w.append(...L);
     out.push(w);
   }
-  c.classList.add('frs');c.replaceChildren(...pins,...out);
+  c.classList.add('frs');c.replaceChildren(...pins,...out,...end);
   return c;
 }
 function frFold(id,name,L){
@@ -48,9 +62,10 @@ function frFold(id,name,L){
 function frPage(c){
   const page=S.tab,F=FRAMES[page];
   if(!F||S.behalf)return c;
-  const v=frView(),x=frSaved(page,v);
+  if(c.tagName==='P')return c;
+  const v=frView(page),x=frSaved(page,v);
   if(x)frArrange(c,page,v,frOrder(page,v,x));
-  if(boss())c.append(el('button',{class:'btn frb',onclick:()=>frOpen(page,v)},'🧩 ترتيب الصفحة'));
+  if(frBoss())c.append(el('button',{class:'btn frb',onclick:()=>frOpen(page,v)},'🧩 ترتيب الصفحة'));
   return c;
 }
 
@@ -64,7 +79,8 @@ const frLeave=()=>!frDirty()||confirm('لديك تغييرات غير محفوظ
 // صفحة الموظف تُرسم مؤقتاً دون وضع الإدارة، ودون طلب بيانات من الخادم
 function frDraw(page,view){
   const adm=S.admin,at=S.homeAt,who=S.homeFor;
-  S.admin=view==='a';S.homeAt=Date.now();S.homeFor=S.me;
+  if(frTwo(page))S.admin=view==='a';
+  S.homeAt=Date.now();S.homeFor=S.me;
   try{return pageOf()()}finally{S.admin=adm;S.homeAt=at;S.homeFor=who}
 }
 function frEditor(){
@@ -75,16 +91,27 @@ function frEditor(){
   const arrow=(i,d,k)=>el('button',{class:'btn sm',id:'fr-'+(d<0?'up':'dn')+'-'+k,'aria-label':(d<0?'رفع':'إنزال')+' '+names[k],disabled:d<0?i===0:i===n-1,onclick:()=>move(i,d)},d<0?'▲':'▼');
   const row=([k,z],i)=>el('div',{class:'frow'+(f.last===k?' on':'')},el('span',{class:'frn'},String(i+1)),el('b',{},names[k]),el('div',{class:'fra'},arrow(i,-1,k),arrow(i,1,k)),
     el('div',{class:'frz'},...[...defs.find(d=>d[0]===k)[2]].map(s=>chip(z===s,FR_SIZE[s],()=>{f.list[i][1]=s;f.last=k;render()},FR_SIZE[s]+' '+names[k]))));
-  const save=async(items,msg)=>{f.busy=true;render();const ok=await W('saveLayout',{page:f.page,view:f.view,items},msg);f.busy=false;if(ok&&S.fl===f)S.fl=null;render();if(ok)window.scrollTo(0,0)};
+  const save=async(items,msg)=>{f.busy=true;render();const ok=await W('saveLayout',{page:f.page,view:f.view,items,...(S.code?{code:S.code}:{asAdmin:true})},msg);f.busy=false;if(ok&&S.fl===f)S.fl=null;render();if(ok)window.scrollTo(0,0)};
   const dirty=frDirty();
   const box=el('div',{class:'card',id:'fr-edit'},el('h2',{},'🧩 ترتيب الصفحة'),
-    el('div',{class:'row'},...Object.entries(FR_VIEW).map(([v,t])=>{const x=chip(f.view===v,t,()=>{if(f.view!==v&&frLeave())frOpen(f.page,v)});x.style.flex='1';return x})),
+    frTwo(f.page)?el('div',{class:'row'},...Object.entries(FR_VIEW).map(([v,t])=>{const x=chip(f.view===v,t,()=>{if(f.view!==v&&frLeave())frOpen(f.page,v)});x.style.flex='1';return x})):el('div',{class:'mut'},f.view==='e'?'يظهر هذا الترتيب لكل من يفتح الصفحة.':'يظهر هذا الترتيب للمسؤولين.'),
     el('p',{class:'mut'},'حرّك الإطار بالسهمين واختر حجمه. «نصف» يضع إطارين متجاورين على الشاشة العريضة، وعلى الهاتف يبقى كل إطار بعرض كامل.'),
     ...f.list.map(row),
-    el('p',{class:'mut'},el('span',{},'يبقى في الأعلى دائماً:'),' ',el('span',{},FR_PIN[f.page][f.view])),
+    FR_PIN[f.page]?el('p',{class:'mut'},el('span',{},'يبقى في الأعلى دائماً:'),' ',el('span',{},FR_PIN[f.page][f.view])):null,
     el('button',{class:'btn pri',disabled:f.busy||!dirty,onclick:()=>save(f.list.map(([k,z])=>[k,z,names[k]]),'حُفظ الترتيب للجميع ✓')},f.busy?'جارٍ الحفظ…':'حفظ للجميع'),
     el('div',{class:'row',style:'margin-top:8px'},el('button',{class:'btn',style:'flex:1',disabled:f.busy,onclick:()=>{if(frLeave()){S.fl=null;render();window.scrollTo(0,0)}}},'إلغاء'),
       frSaved(f.page,f.view)?el('button',{class:'btn',style:'flex:1',disabled:f.busy,onclick:()=>{if(confirm('إعادة هذه الصفحة إلى ترتيبها الأصلي للجميع؟'))save(null,'عاد الترتيب الأصلي ✓')}},'الترتيب الأصلي'):null));
   const view=frArrange(frDraw(f.page,f.view),f.page,f.view,f.list,true);view.inert=true;
   return el('div',{},box,el('h2',{class:'frp'},el('span',{},'معاينة'),': ',el('span',{},title)),el('div',{class:'frv'},view));
+}
+
+// ---------- طي البطاقات ذات العنوان ----------
+// يُحفظ ما طُوي على الجهاز نفسه
+let folds={};try{folds=JSON.parse(localStorage.getItem('folds')||'{}')||{}}catch{}
+function foldCard(k,n){
+  const h=n?.tagName==='DIV'&&n.classList.contains('card')&&n.querySelector(':scope>h2');
+  if(!h)return n;
+  const id=k+(n.classList.contains('contact')?'c:':':')+h.textContent.split(' — ')[0].trim();
+  h.remove();
+  return el('details',{class:n.className+' fd',open:!folds[id],ontoggle:e=>{if(e.target.open===!folds[id])return;e.target.open?delete folds[id]:folds[id]=1;try{localStorage.setItem('folds',JSON.stringify(folds))}catch{}}},el('summary',{},h),...n.childNodes);
 }

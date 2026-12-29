@@ -13,11 +13,10 @@ function voteDonut(){
   const L=voteRests().map((r,i)=>({r,c:PIE[i%PIE.length],k:t[r.id]||0})).filter(x=>x.k).sort((a,b)=>b.k-a.k);
   const sum=L.reduce((a,x)=>a+x.k,0);let at=0;
   const g=L.map(x=>x.c+' '+at/sum*100+'% '+(at+=x.k)/sum*100+'%').join(',');
-  return el('div',{class:'card vpie',style:'margin-top:14px',onclick:goOrder},el('h2',{},'🗳️ التصويت مفتوح'),
+  return el('div',{class:'card vpie',style:'margin-top:14px',onclick:goOrder},el('h2',{},el('span',{},'🗳️ التصويت مفتوح'),el('span',{class:'vtap',onclick:e=>{e.preventDefault();e.stopPropagation();goOrder()}},'اضغط للتصويت')),
     el('div',{class:'vwrap'},
       el('div',{class:'donut',style:'background:'+(sum?'conic-gradient('+g+')':'var(--bd)')},el('div',{},el('bdi',{dir:'ltr'},n+' / '+S.staff.length),el('small',{},'صوّتوا'))),
-      el('div',{class:'vleg'},...(L.length?L.map(x=>el('div',{},el('i',{style:'background:'+x.c}),el('span',{},(mine&&mine.rid===x.r.id?'✓ ':'')+x.r.name),el('b',{},Math.round(x.k*100/n)+'%'))):[el('p',{class:'mut'},'لا أصوات بعد')]))),
-    el('div',{class:'mut',style:'margin-top:8px'},'اضغط للتصويت'));
+      el('div',{class:'vleg'},...(L.length?L.map(x=>el('div',{},el('i',{style:'background:'+x.c}),el('span',{},(mine&&mine.rid===x.r.id?'✓ ':'')+x.r.name),el('b',{},Math.round(x.k*100/n)+'%'))):[el('p',{class:'mut'},'لا أصوات بعد')]))));
 }
 function rHome(){
   const c=el('div'),h=S.home||{},me=S.staff.find(s=>s.id===S.me),mine=!S.admin&&S.orders.find(x=>x.staffId===S.me);

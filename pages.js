@@ -32,7 +32,7 @@ function paintNav(){
 }
 const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,people:rPeople,msgs:rMsgs,system:rSystem})[S.tab];
 function paintPage(a){
-  if(S.fl&&(S.fl.page!==S.tab||!boss()))S.fl=null;
+  if(S.fl&&(S.fl.page!==S.tab||!frBoss()))S.fl=null;
   const n=NAV.find(x=>x[0]===S.tab);
   a.replaceChildren(...(S.tab==='home'?[]:[el('h1',{class:'ptitle'},n[1])]),S.fl?frEditor():frPage(pageOf()()));
 }
@@ -68,7 +68,7 @@ function stepBar(cur){
 async function sendArrived(){await notify('arrived');await hsend({})}
 function section(k,title,def,kids){
   const id='t'+k,open=S.op[id]??def;
-  return el('details',{class:'card sec',id:'sec-'+k,open,ontoggle:e=>{const o=e.target.open;if((S.op[id]??def)===o)return;S.op[id]=o;render()}},el('summary',{},title),...(open?kids().filter(Boolean):[]));
+  return el('details',{class:'card sec',id:'sec-'+k,open,ontoggle:e=>{const o=e.target.open;if((S.op[id]??def)===o)return;S.op[id]=o;render()}},el('summary',{},title),...(open?kids().filter(Boolean).map(x=>foldCard(k,x)):[]));
 }
 // ملخص كل مطعم، والنص الجاهز للإرسال إليه
 function restSummary(O){
@@ -142,7 +142,7 @@ function rToday(){
   if(!S.admin){
     const mine=O.find(o=>o.staffId===S.me);
     c.append(fr('stats',stats()),...[mine?fr('mine',statusCard(mine)):null,who,O.length&&!cur_.length?el('div',{class:'banner note'},'✅ تم استلام طلبية اليوم'):null,closed()?el('div',{class:'banner'},'الطلبات مغلقة'):null,offHit(O)].filter(Boolean),
-      ...restSummary(O).map(x=>fr('sum',x)),...[cur_.length||O.length?null:fr('sum',el('p',{class:'mut'},'لا توجد طلبات حتى الآن.')),fr('miss',missCard(cur_)),lv].filter(Boolean));
+      ...restSummary(O).map(x=>fr('sum',foldCard('emp',x))),...[cur_.length||O.length?null:fr('sum',el('p',{class:'mut'},'لا توجد طلبات حتى الآن.')),fr('miss',missCard(cur_)),lv].filter(Boolean));
     return c;
   }
   const step=dayStep();
@@ -354,10 +354,10 @@ function rMoney(){
   const x=S.dues,m=S.mm,due=o=>dueOf(o,x.F,x.C),bal=x&&!x.err?x.B||0:0;
   if(x&&!x.err){
     const L=x.O.filter(o=>o.date!==key||!openL(o).length),sum=r2(L.reduce((a,o)=>a+due(o)-(+o.paid||0),0));
-    c.append(el('div',{class:'stats'},el('div',{class:'stat'},el('b',{},money(sum)||'0'),'المستحق عليك'),el('div',{class:'stat'},el('b',{},money(Math.abs(bal))||'0'),bal>0?'رصيد لك':bal<0?'دين عليك':'الرصيد')));
-    const d=duesCard();if(d)c.append(d);
-    if(L.length)c.append(el('div',{class:'card'},el('h2',{},'أيام غير مسدّدة'),...[...L].sort((a,b)=>a.date<b.date?1:-1).map(o=>el('div',{class:'line prow'},el('div',{class:'ph'},el('span',{style:'flex:1'},dayName(o.date),el('div',{class:'mut'},lns(o).map(lineTxt).join('، '))),payChip(payState(o,due(o))),el('b',{class:'pa'},money(r2(due(o)-(+o.paid||0)))))))));
-    else c.append(el('div',{class:'banner note'},'✅ لا توجد طلبات غير مسدّدة'));
+    c.append(fr('stats',el('div',{class:'stats'},el('div',{class:'stat'},el('b',{},money(sum)||'0'),'المستحق عليك'),el('div',{class:'stat'},el('b',{},money(Math.abs(bal))||'0'),bal>0?'رصيد لك':bal<0?'دين عليك':'الرصيد'))));
+    const d=duesCard();if(d)c.append(fr('dues',d));
+    if(L.length)c.append(fr('days',el('div',{class:'card'},el('h2',{},'أيام غير مسدّدة'),...[...L].sort((a,b)=>a.date<b.date?1:-1).map(o=>el('div',{class:'line prow'},el('div',{class:'ph'},el('span',{style:'flex:1'},dayName(o.date),el('div',{class:'mut'},lns(o).map(lineTxt).join('، '))),payChip(payState(o,due(o))),el('b',{class:'pa'},money(r2(due(o)-(+o.paid||0))))))))));
+    else c.append(fr('days',el('div',{class:'banner note'},'✅ لا توجد طلبات غير مسدّدة')));
   }else c.append(x?duesCard():el('p',{class:'mut'},'جارٍ التحميل…'));
   const t=el('div',{class:'card'},el('h2',{},'📒 حركاتي المالية'));
   if(m.err)t.append(el('div',{class:'banner bad'},m.err));
@@ -367,8 +367,8 @@ function rMoney(){
   if(!m.ok&&!m.err)t.append(el('p',{class:'mut'},'جارٍ التحميل…'));
   if(m.next)t.append(el('button',{class:'btn',onclick:()=>loadMoney(true)},'تحميل الأقدم'));
   S.sm??=key.slice(0,7);
-  c.append(t,el('div',{class:'card'},el('h2',{},'⬇️ كشف حساب شهري'),el('p',{class:'mut'},'ملف Excel فيه طلباتك وحركاتك ورصيدك أول الشهر وآخره.'),el('input',{type:'month','aria-label':'الشهر',value:S.sm,max:key.slice(0,7),onchange:e=>{if(e.target.value)S.sm=e.target.value}}),
-    el('button',{class:'btn pri',onclick:async e=>{const b=e.currentTarget;b.disabled=true;await statement(S.sm);b.disabled=false}},'تحميل الكشف')));
+  c.append(fr('txns',t),fr('stmt',el('div',{class:'card'},el('h2',{},'⬇️ كشف حساب شهري'),el('p',{class:'mut'},'ملف Excel فيه طلباتك وحركاتك ورصيدك أول الشهر وآخره.'),el('input',{type:'month','aria-label':'الشهر',value:S.sm,max:key.slice(0,7),onchange:e=>{if(e.target.value)S.sm=e.target.value}}),
+    el('button',{class:'btn pri',onclick:async e=>{const b=e.currentTarget;b.disabled=true;await statement(S.sm);b.disabled=false}},'تحميل الكشف'))));
   return c;
 }
 async function statement(month){
@@ -397,11 +397,11 @@ function rStats(){
   if(!d){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
   if(!d.orders){c.append(el('p',{class:'mut'},'لا توجد طلبات في هذا الشهر.'));return c}
   const st=(v,l)=>el('div',{class:'stat'},el('b',{},v),l),max=(l,f)=>Math.max(...l.map(f),1);
-  c.append(el('div',{class:'stats',style:'margin-top:12px'},st(d.days,'أيام فيها طلبات'),st(d.orders,'عدد الطلبات'),st(money(d.spend)||'—','قيمة الطلبات'),st(money(d.fees)||'—','رسوم التوصيل')));
+  c.append(fr('nums',el('div',{class:'stats',style:'margin-top:12px'},st(d.days,'أيام فيها طلبات'),st(d.orders,'عدد الطلبات'),st(money(d.spend)||'—','قيمة الطلبات'),st(money(d.fees)||'—','رسوم التوصيل'))));
   const rm=max(d.rests,x=>x.v||x.q),tm=max(d.top,x=>x.q),mm=max(d.mine,x=>x.q);
-  c.append(el('div',{class:'card'},el('h2',{},'🏪 المطاعم'),...d.rests.map(x=>barRow(x.name,(x.v?money(r2(x.v))+' · ':'')+x.days+' يوم · '+x.q+' صنف',(x.v||x.q)/rm*100))),
-    el('div',{class:'card'},el('h2',{},'🔥 أكثر الأصناف طلباً'),...d.top.map(x=>barRow(x.name+' — '+x.rn,'× '+x.q+(x.v?' · '+money(r2(x.v)):''),x.q/tm*100))));
-  if(d.mine.length)c.append(el('div',{class:'card'},el('h2',{},'⭐ أصنافك الأكثر طلباً'),...d.mine.map(x=>barRow(x.name+' — '+x.rn,'× '+x.q,x.q/mm*100))));
+  c.append(fr('rests',el('div',{class:'card'},el('h2',{},'🏪 المطاعم'),...d.rests.map(x=>barRow(x.name,(x.v?money(r2(x.v))+' · ':'')+x.days+' يوم · '+x.q+' صنف',(x.v||x.q)/rm*100)))),
+    fr('top',el('div',{class:'card'},el('h2',{},'🔥 أكثر الأصناف طلباً'),...d.top.map(x=>barRow(x.name+' — '+x.rn,'× '+x.q+(x.v?' · '+money(r2(x.v)):''),x.q/tm*100)))));
+  if(d.mine.length)c.append(fr('mine',el('div',{class:'card'},el('h2',{},'⭐ أصنافك الأكثر طلباً'),...d.mine.map(x=>barRow(x.name+' — '+x.rn,'× '+x.q,x.q/mm*100)))));
   return c;
 }
 
@@ -410,7 +410,7 @@ function rMe(){
   const c=el('div'),me=S.auth&&S.staff.find(s=>s.id===S.auth.id);
   if(me){
     const nm=el('input',{type:'text',maxlength:60,value:S.nmd??me.name,'aria-label':'الاسم بالعربية',oninput:e=>{S.nmd=e.target.value}});
-    c.append(el('div',{class:'card'},el('h2',{},'👤 حسابي'),el('label',{style:'margin-top:0'},'اسم المستخدم'),el('div',{class:'ro',dir:'ltr','data-raw':''},S.meInfo?.user||'—'),el('div',{class:'mut'},'لتغيير اسم المستخدم راجع المسؤول.'),
+    c.append(fr('acct',el('div',{class:'card'},el('h2',{},'👤 حسابي'),el('label',{style:'margin-top:0'},'اسم المستخدم'),el('div',{class:'ro',dir:'ltr','data-raw':''},S.meInfo?.user||'—'),el('div',{class:'mut'},'لتغيير اسم المستخدم راجع المسؤول.'),
       el('label',{},'الاسم بالعربية'),nm,el('button',{class:'btn',style:'margin-top:8px',onclick:async e=>{
         const b=e.currentTarget,v=nm.value.trim().replace(/\s+/g,' ');
         if(v===me.name)return toast('لم يتغيّر الاسم');
@@ -418,34 +418,34 @@ function rMe(){
         if(!confirm('تغيير اسمك إلى «'+v+'»؟ سيظهر الاسم الجديد في كل طلباتك، ويصل إشعار للمسؤول.'))return;
         b.disabled=true;
         try{await call('setName',{name:v});S.nmd=undefined;toast('تم تغيير الاسم ✓');await reload(true);render()}catch(x){b.disabled=false;fail(x)}
-      }},'حفظ الاسم بالعربية'),el('label',{},'الاسم بالإنجليزية'),enRow(me.id)));
+      }},'حفظ الاسم بالعربية'),el('label',{},'الاسم بالإنجليزية'),enRow(me.id))));
     S.pw??=['','','']; // في الذاكرة فقط، حتى لا يمسحها تحديث الصفحة أثناء الكتابة
     const f=(ph,i)=>el('input',{type:'password',inputmode:'numeric',maxlength:6,placeholder:ph,'aria-label':ph,value:S.pw[i],style:'margin-top:8px',oninput:e=>{S.pw[i]=e.target.value}}),o=f('كلمة السر الحالية',0),a=f('كلمة السر الجديدة (6 أرقام)',1),b=f('أعد كتابة كلمة السر الجديدة',2);
     o.autocomplete='current-password';a.autocomplete=b.autocomplete='new-password';
-    c.append(el('div',{class:'card'},el('h2',{},'🔑 تغيير كلمة السر'),o,a,b,el('button',{class:'btn pri',onclick:async e=>{
+    c.append(fr('pw',el('div',{class:'card'},el('h2',{},'🔑 تغيير كلمة السر'),o,a,b,el('button',{class:'btn pri',onclick:async e=>{
       const btn=e.currentTarget,old=nd(o.value.trim()),v=nd(a.value.trim());
       if(!old)return toast('اكتب كلمة السر الحالية');
       if(!/^\d{6}$/.test(v))return toast('كلمة السر الجديدة 6 أرقام');
       if(v!==nd(b.value.trim()))return toast('كلمتا السر غير متطابقتين');
       btn.disabled=true;
       try{await call('changePin',{id:S.auth.id,oldPin:old,newPin:v});S.pw=null;await enter(S.auth.id,v);toast('تم تغيير كلمة السر ✓')}catch(x){btn.disabled=false;toast((x&&x.message)||'خطأ')}
-    }},'تغيير كلمة السر'),el('div',{class:'mut',style:'margin-top:8px'},'ستحتاج إلى الدخول من جديد على أجهزتك الأخرى.')));
+    }},'تغيير كلمة السر'),el('div',{class:'mut',style:'margin-top:8px'},'ستحتاج إلى الدخول من جديد على أجهزتك الأخرى.'))));
     const nc=notifCard(),on=OS&&OS.User.PushSubscription.optedIn;
-    c.append(nc||el('div',{class:'card'},el('h2',{},'🔔 الإشعارات'),el('p',{class:'mut'},TEST?'الإشعارات لا تعمل في النسخة المحلية.':on?'✅ الإشعارات مفعّلة على هذا الجهاز.':askLater?'الإشعارات غير مفعّلة.':'⏳ جارٍ تجهيز الإشعارات…'),askLater&&!on?el('button',{class:'btn',onclick:()=>{askLater=false;render()}},'تفعيل الإشعارات'):null));
+    c.append(fr('notif',nc||el('div',{class:'card'},el('h2',{},'🔔 الإشعارات'),el('p',{class:'mut'},TEST?'الإشعارات لا تعمل في النسخة المحلية.':on?'✅ الإشعارات مفعّلة على هذا الجهاز.':askLater?'الإشعارات غير مفعّلة.':'⏳ جارٍ تجهيز الإشعارات…'),askLater&&!on?el('button',{class:'btn',onclick:()=>{askLater=false;render()}},'تفعيل الإشعارات'):null)));
   }
   const en=document.documentElement.lang==='en',inst=$('#inst');
-  c.append(el('div',{class:'card'},el('h2',{},'⚙️ التطبيق'),
+  c.append(fr('app',el('div',{class:'card'},el('h2',{},'⚙️ التطبيق'),
     el('div',{class:'line'},el('span',{},'اللغة'),el('button',{class:'btn sm','data-raw':'',style:'width:auto;margin:0',onclick:()=>$('#lang').click()},en?'العربية':'English')),
-    inst&&!inst.hidden?el('div',{class:'line'},el('span',{},'التطبيق على الجهاز'),inst.disabled?el('span',{class:'mut'},'✅ التطبيق مثبّت'):el('button',{class:'btn sm',style:'width:auto;margin:0',onclick:()=>inst.click()},'📲 تنزيل التطبيق')):null));
-  if(S.code)c.append(el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:leaveAdmin},S.auth?'إنهاء دخول الطوارئ':'🚪 تسجيل الخروج'));
-  if(S.auth)c.append(el('button',{class:'btn danger',style:'width:100%',onclick:logout},'🚪 تسجيل الخروج'));
+    inst&&!inst.hidden?el('div',{class:'line'},el('span',{},'التطبيق على الجهاز'),inst.disabled?el('span',{class:'mut'},'✅ التطبيق مثبّت'):el('button',{class:'btn sm',style:'width:auto;margin:0',onclick:()=>inst.click()},'📲 تنزيل التطبيق')):null)));
+  if(S.code)c.append(fr('_',el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:leaveAdmin},S.auth?'إنهاء دخول الطوارئ':'🚪 تسجيل الخروج')));
+  if(S.auth)c.append(fr('_',el('button',{class:'btn danger',style:'width:100%',onclick:logout},'🚪 تسجيل الخروج')));
   return c;
 }
 
 // ---------- الإدارة ----------
-const rPay=()=>el('div',{},claimsCard(),balCard(),txnCard(),walletCard());
-const rMRest=()=>el('div',{},el('h2',{},'المطاعم والأصناف'),el('p',{class:'mut'},'اكتب كل صنف في سطر بهذا الشكل: اسم الصنف | السعر'),...[...S.rest].sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(rc),rc(null),sugAdmin());
-const rPeople=()=>el('div',{},reqCard(),el('div',{id:'staff'},rStaff()),boss()?visitsCard():null);
+const rPay=()=>el('div',{},fr('claims',claimsCard()),fr('bal',balCard()),fr('txn',txnCard()),fr('wallet',walletCard()));
+const rMRest=()=>el('div',{},fr('list',el('h2',{},'المطاعم والأصناف')),fr('list',el('p',{class:'mut'},'اكتب كل صنف في سطر بهذا الشكل: اسم الصنف | السعر')),...[...S.rest].sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(r=>fr('list',rc(r))),fr('new',rc(null)),fr('sug',sugAdmin()));
+const rPeople=()=>el('div',{},fr('req',reqCard()),fr('staff',el('div',{id:'staff'},rStaff())),boss()?fr('visits',visitsCard()):null);
 function alertsCard(){
   const D=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],g=S.cfg;
   return el('div',{class:'card'},el('h2',{},'🔔 التنبيهات التلقائية'),
@@ -457,9 +457,9 @@ function alertsCard(){
 }
 function rSystem(){
   const c=el('div');
-  if(S.code&&!S.owner)c.append(ownerCard());
-  c.append(el('div',{class:'card'},el('h2',{},'العملة'),el('label',{style:'margin-top:0'},'رمز العملة (اختياري)'),el('input',{type:'text',maxlength:8,placeholder:'₺',value:S.cfg.cur||'',onchange:e=>saveCfg({cur:e.target.value.trim()})}),el('div',{class:'mut',style:'margin-top:6px'},'يظهر بجانب كل المبالغ في التطبيق.')),
-    scheduleCard(),alertsCard(),section('qs','😄 أسئلة اليوم',false,()=>[rQs()]));
-  if(boss()){if(S.owner)c.append(ownerCard());c.append(codeCard(),auditLogCard())}
+  if(S.code&&!S.owner)c.append(fr('owner',ownerCard()));
+  c.append(fr('cur',el('div',{class:'card'},el('h2',{},'العملة'),el('label',{style:'margin-top:0'},'رمز العملة (اختياري)'),el('input',{type:'text',maxlength:8,placeholder:'₺',value:S.cfg.cur||'',onchange:e=>saveCfg({cur:e.target.value.trim()})}),el('div',{class:'mut',style:'margin-top:6px'},'يظهر بجانب كل المبالغ في التطبيق.'))),
+    fr('sched',scheduleCard())||'',fr('alerts',alertsCard()),fr('qs',section('qs','😄 أسئلة اليوم',false,()=>[rQs()])));
+  if(boss()){if(S.owner)c.append(fr('owner',ownerCard()));c.append(fr('code',codeCard()),fr('alog',auditLogCard()))}
   return c;
 }

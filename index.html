@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=48"></script>
+<script src="i18n.js?v=50"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=48">
+<link rel="stylesheet" href="lamma-brand.css?v=50">
 </head>
 <body>
 <main>
@@ -177,10 +177,10 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=48"></script>
-<script src="pages.js?v=48"></script>
-<script src="messages.js?v=48"></script>
-<script src="layout.js?v=48"></script>
+<script src="home.js?v=50"></script>
+<script src="pages.js?v=50"></script>
+<script src="messages.js?v=50"></script>
+<script src="layout.js?v=50"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -525,7 +525,7 @@ function badgeText(t){
   }
 }
 new MutationObserver(ms=>ms.forEach(m=>m.type==='childList'?m.addedNodes.forEach(badge):badge(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true});
-function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;S.layout=d.layout||{};window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.none=!!d.none;if(d.sch){S.sch=d.sch;S.plan=d.plan||{}}S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.owner=d.owner||'';S.fav=d.fav||null;if(d.me)S.meInfo=d.me;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
+function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;S.layout=d.layout||{};window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.none=!!d.none;if(d.sch){S.sch=d.sch;S.plan=d.plan||{}}S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.main=!!d.main;S.owner=d.owner||'';S.fav=d.fav||null;if(d.me)S.meInfo=d.me;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
 async function W(a,p,msg){try{const d=await call(a,p);if(msg)toast(msg);if(d&&d.rest)apply(d);else await reload(true);return true}catch(e){fail(e);if(e&&/رمز غير صحيح/.test(e.message))forgetPin();return false}}
 const saveCfg=p=>W('saveCfg',{cfg:{date:key,...p}}); // يُرسل ما تغيّر فقط
 
@@ -596,7 +596,7 @@ async function runGo(){
 // البطاقة قد تظهر بعد وصول بياناتها من الخادم
 function scrollToId(id,tries=20){
   const x=document.getElementById(id);
-  if(x){const d=x.closest('details.frf:not([open])');if(d)d.open=true;x.scrollIntoView({behavior:'smooth',block:'start'});x.style.outline='3px solid var(--coral)';setTimeout(()=>x.style.outline='',2500)}
+  if(x){for(let y=x;y;y=y.parentElement)if(y.matches('details.frf,details.fd'))y.open=true;x.scrollIntoView({behavior:'smooth',block:'start'});x.style.outline='3px solid var(--coral)';setTimeout(()=>x.style.outline='',2500)}
   else if(tries)setTimeout(()=>scrollToId(id,tries-1),300);
 }
 // الشريط الجانبي: closed مخفي، open فوق المحتوى، mini أيقونات (يُحفظ على الجهاز)
@@ -1353,7 +1353,7 @@ function rDir(){
   const top=el('div',{},inpQ);
   const sort=el('select',{style:'width:100%;margin-top:8px',onchange:e=>{F.sort=e.target.value;draw()}},...[['','الترتيب الأصلي'],['up','السعر: من الأرخص'],['down','السعر: من الأغلى']].map(([v,n])=>el('option',{value:v},n)));
   sort.value=F.sort;
-  c.append(chips,top,sort,mgr()?el('button',{class:'btn',style:'margin-top:8px',onclick:()=>{goTab('mrest')}},'✏️ تعديل المطاعم'):'',out);
+  c.append(...[chips,top,sort,mgr()?el('button',{class:'btn',style:'margin-top:8px',onclick:()=>{goTab('mrest')}},'✏️ تعديل المطاعم'):null,out].filter(Boolean).map(x=>fr('list',x)));
   draw();
   return withSug(c);
 }
@@ -1381,7 +1381,7 @@ function sForm(){
 function withSug(v){
   if(!S.me||S.admin||!S.pin)return v;
   const box=el('div',{});
-  v.append(el('div',{class:'card',id:'mysug',style:'margin-top:14px'},el('button',{class:'btn',style:'width:100%',onclick:sForm},'اقترح مطعماً'),el('details',{ontoggle:e=>{S.sugOpen=e.target.open;if(e.target.open)sFetch('mySug','mySug',box,d=>box.replaceChildren(...(d.length?d.map(x=>el('div',{class:'line'},el('b',{},x.name),' ',el('span',{class:'pill'},SUG_ST[x.status]),el('div',{class:'mut'},sDate(x.ts)),x.reason?el('div',{},el('span',{},'سبب الرفض'),': ',x.reason):'')):[el('p',{class:'mut'},'لم تقدّم أي مقترح بعد')])))},...(S.sugOpen?{open:''}:{})},el('summary',{},'مقترحاتي'),box)));
+  v.append(fr('sug',el('div',{class:'card',id:'mysug',style:'margin-top:14px'},el('button',{class:'btn',style:'width:100%',onclick:sForm},'اقترح مطعماً'),el('details',{ontoggle:e=>{S.sugOpen=e.target.open;if(e.target.open)sFetch('mySug','mySug',box,d=>box.replaceChildren(...(d.length?d.map(x=>el('div',{class:'line'},el('b',{},x.name),' ',el('span',{class:'pill'},SUG_ST[x.status]),el('div',{class:'mut'},sDate(x.ts)),x.reason?el('div',{},el('span',{},'سبب الرفض'),': ',x.reason):'')):[el('p',{class:'mut'},'لم تقدّم أي مقترح بعد')])))},...(S.sugOpen?{open:''}:{})},el('summary',{},'مقترحاتي'),box))));
   return v;
 }
 async function sAct(a,p,ov){try{await call(a,p);toast('تم الحفظ ✓');if(ov)ov.remove();S.sugs=null;await reload(true);render()}catch(e){fail(e)}}
