@@ -2,7 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=52"></script>
+<script>
+// المظهر: فاتح افتراضياً، أو داكن، أو تلقائي حسب الجهاز. قبل الأنماط حتى لا تومض الصفحة
+window.THEME=(()=>{
+  const m=matchMedia('(prefers-color-scheme:dark)');let t='light';try{t=localStorage.getItem('theme')||t}catch{}
+  const paint=()=>{const d=t==='dark'||(t==='auto'&&m.matches);document.documentElement.toggleAttribute('data-dark',d);try{window.LammaNative?.theme?.(d)}catch{}};
+  m.addEventListener?.('change',paint);paint();
+  return{get:()=>t,set:v=>{t=v;try{localStorage.setItem('theme',v)}catch{}paint()}};
+})();
+</script>
+<script src="i18n.js?v=53"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -14,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=El+Messiri:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#f7f4ee;--card:#fff;--tx:#201d18;--mut:#74706a;--bd:#e7e2d8;--ac:#F4823C;--ac2:#fff1e8;--acx:#fff;--bad:#b91c1c;--ok:#15803d;--sh:0 1px 2px rgba(32,29,24,.05),0 4px 14px rgba(32,29,24,.06);--r:14px;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1f1d;--tx:#f2f0ea;--mut:#a5a299;--bd:#34332f;--ac:#fb923c;--ac2:#2c2118;--acx:#1a1410;--bad:#f87171;--ok:#4ade80;--sh:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-dark]{--bg:#141413;--card:#1f1f1d;--tx:#f2f0ea;--mut:#a5a299;--bd:#34332f;--ac:#fb923c;--ac2:#2c2118;--acx:#1a1410;--bad:#f87171;--ok:#4ade80;--sh:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 "IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -91,7 +100,7 @@ h1 .ic{font-size:1.15em;-webkit-text-fill-color:initial}
 </style>
 <style>
 :root{--bg:#fff8f6;--card:#fff;--tx:#2b1612;--mut:#7a5a55;--bd:#f0d5d0;--ac:#ac2a14;--ac2:#fff0ee;--acx:#fff;--ok:#15803d;--coral:#F4823C}
-@media(prefers-color-scheme:dark){:root{--bg:#210e0a;--card:#2f1a16;--tx:#ffdad4;--mut:#d7b3ae;--bd:#5a403d;--ac:#ffb4a9;--ac2:#3b2420;--acx:#4a0a02;--ok:#4ade80;--coral:#ff9d7a}}
+:root[data-dark]{--bg:#210e0a;--card:#2f1a16;--tx:#ffdad4;--mut:#d7b3ae;--bd:#5a403d;--ac:#ffb4a9;--ac2:#3b2420;--acx:#4a0a02;--ok:#4ade80;--coral:#ff9d7a}
 h1{color:var(--ac)}
 .btn.pri,.tab.on{background:linear-gradient(to left,var(--ac),var(--coral))}
 .item.on{box-shadow:0 0 0 2px var(--ac),0 6px 16px color-mix(in srgb,var(--ac) 22%,transparent)}
@@ -166,7 +175,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=52">
+<link rel="stylesheet" href="lamma-brand.css?v=53">
 </head>
 <body>
 <main>
@@ -177,10 +186,10 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=52"></script>
-<script src="pages.js?v=52"></script>
-<script src="messages.js?v=52"></script>
-<script src="layout.js?v=52"></script>
+<script src="home.js?v=53"></script>
+<script src="pages.js?v=53"></script>
+<script src="messages.js?v=53"></script>
+<script src="layout.js?v=53"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -567,7 +576,7 @@ function draftSync(){
 }
 // ---------- فتح المكان المطلوب من الإشعار ----------
 // يطابق NOTIF_GO في Code.gs
-const NOTIF_GO={'🍴 مقترح مطعم جديد':'sugs','✅ قُبل مقترحك':'mysug','❌ لم يُقبل مقترحك':'mysug','💳 بلاغ سداد':'pay','👤 حساب جديد':'accounts','🔑 طلب رمز دخول':'pinreqs','⚖️ تعادل في التصويت':'votes','⚠️ لم يتم تأكيد الدفع':'dues','💰 تذكير بالدفع':'dues','🗳️ صوّت على مطعم اليوم':'vote','⏰ لا تنسَ طلبك':'order','🍽️ وصل الطلب':'status','✏️ تغيير اسم موظف':'staff','⚠️ الطلبات قليلة':'today','🍴 مطعم اليوم':'order','🔁 تغيّر مطعم اليوم':'order','⏰ لم تصوّت بعد':'vote','🗳️ صوّت الجميع':'votes'};
+const NOTIF_GO={'🍴 مقترح مطعم جديد':'sugs','✅ قُبل مقترحك':'mysug','❌ لم يُقبل مقترحك':'mysug','💳 بلاغ سداد':'pay','👤 حساب جديد':'accounts','🔑 طلب رمز دخول':'pinreqs','⚖️ تعادل في التصويت':'votes','⚠️ لم يتم تأكيد الدفع':'dues','💰 تذكير بالدفع':'dues','🗳️ صوّت على مطعم اليوم':'vote','⏰ لا تنسَ طلبك':'order','⏰ مُدّد وقت الطلب':'order','🍽️ وصل الطلب':'status','✏️ تغيير اسم موظف':'staff','⚠️ الطلبات قليلة':'today','🍴 مطعم اليوم':'order','🔁 تغيّر مطعم اليوم':'order','⏰ لم تصوّت بعد':'vote','🗳️ صوّت الجميع':'votes'};
 const GO={sugs:{adm:'mrest',id:'sugs'},mysug:{id:'mysug',tab:'dir'},pay:{adm:'pay',id:'claims'},accounts:{adm:'people',id:'pending'},pinreqs:{adm:'people',id:'pinreqs'},staff:{adm:'people',id:'staff'},votes:{adm:'today',id:'mode'},today:{adm:'today',id:'app'},dues:{id:'dues',tab:'money'},vote:{id:'vote'},order:{id:'order-form'},status:{id:'harr',tab:'home'},bell:{}};
 let going=false;
 function goTo(k){if(!Object.hasOwn(GO,k))return;S.go=k;runGo()}
@@ -1200,7 +1209,7 @@ function closeCard(){
   return el('div',{class:'card'},el('h2',{},'⏰ إغلاق الطلبات'),
     el('label',{style:'margin-top:0'},S.sch?.on?'إغلاق الطلبات اليوم الساعة':'الإغلاق التلقائي كل يوم الساعة (اختياري)'),timePick(S.cfg.closeAt,v=>saveCfg(v?{closeAt:v,closed:false,openDay:''}:{closeAt:''})),
     el('div',{class:'mut',style:'margin-top:6px'},'اتركه فارغاً لتعطيله. يظهر للموظفين تنبيه بهذا الوقت أعلى صفحة الطلب مع الوقت المتبقي. يُحتسب بتوقيت دمشق.'),
-    cdStatus(),S.sch?.on?el('div',{class:'mut',style:'margin-top:8px'},'هذا الوقت لليوم فقط. الوقت الثابت في «إعدادات النظام».'):null,el('div',{class:'mut',style:'margin-top:8px'},'الإغلاق اليدوي في قسم «أثناء الطلب»، ورسوم التوصيل في قسم «بعد الوصول».'));
+    cdStatus(),(()=>{const x=extendBtn();if(x)x.style.marginTop='8px';return x})(),S.sch?.on?el('div',{class:'mut',style:'margin-top:8px'},'هذا الوقت لليوم فقط. الوقت الثابت في «إعدادات النظام».'):null,el('div',{class:'mut',style:'margin-top:8px'},'الإغلاق اليدوي في قسم «أثناء الطلب»، ورسوم التوصيل في قسم «بعد الوصول».'));
 }
 
 // ---------- نتيجة آخر تصويت ----------

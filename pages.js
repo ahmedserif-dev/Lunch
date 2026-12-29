@@ -187,6 +187,12 @@ async function sendPlan(p,msg){
     toast(msg);S.vp=null;apply(d);render();return true;
   }catch(e){fail(e);return false}
 }
+// تمديد وقت الطلب لليوم فقط، أو إعادة فتحه 10 دقائق بعد الإغلاق. لا يظهر بعد إنهاء الطلبية
+function extendBtn(){
+  if(S.none||S.weekend||S.early||!S.cfg.closeAt||(S.cfg.openDay===key&&!manual()))return null;
+  if(S.orders.length&&!S.orders.some(o=>openL(o).length))return null;
+  return el('button',{class:'btn sm',onclick:async e=>{const b=e.currentTarget;b.disabled=true;await W('extendClose',{from:S.cfg.closeAt},'مُدّد وقت الطلب ✓');b.disabled=false;render()}},closed()?'إعادة فتح الطلب 10 دقائق':'تمديد وقت الطلب 10 دقائق');
+}
 const voteCtl=(op,msg)=>W('voteCtl',{op},msg).then(()=>render());
 // بطاقة مطعم اليوم للمسؤول: الحالة الآن، ثم قرار اليوم أو الغد
 function voteCenter(){
@@ -203,6 +209,7 @@ function voteCenter(){
   else if(S.weekend)c.append(el('div',{class:'vnow'},'اليوم عطلة'),el('div',{class:'mut'},'لا يفتح التصويت تلقائياً في أيام العطلة.'));
   else c.append(el('div',{class:'vnow'},'كل المطاعم متاحة'));
   if(S.cfg.closeAt&&!closed())c.append(el('div',{class:'mut',style:'margin-top:6px'},'يُغلق الطلب الساعة '+S.cfg.closeAt));
+  if(!voting()&&!tied()){const x=extendBtn();if(x)c.append(row(x))}
   const tm=S.plan?.[tomorrow()];
   if(tm)c.append(el('div',{class:'banner note vplan'},el('span',{},el('span',{},'المحفوظ للغد'),': ',el('span',{},MODES[tm.mode]),tm.rest?' · '+restName(tm.rest):''),b('إلغاء',()=>sendPlan({day:tomorrow(),mode:'auto'},'يعمل الغد بالجدول المعتاد ✓'))));
   c.append(el('details',{class:'vedit',open:S.op.vp||false,ontoggle:e=>{if(S.op.vp===e.target.open)return;S.op.vp=e.target.open;render()}},el('summary',{},'✏️ تغيير قرار اليوم أو تجهيز الغد'),S.op.vp?planForm():null));
@@ -436,6 +443,8 @@ function rMe(){
   const en=document.documentElement.lang==='en',inst=$('#inst');
   c.append(fr('app',el('div',{class:'card'},el('h2',{},'⚙️ التطبيق'),
     el('div',{class:'line'},el('span',{},'اللغة'),el('button',{class:'btn sm','data-raw':'',style:'width:auto;margin:0',onclick:()=>$('#lang').click()},en?'العربية':'English')),
+    el('div',{class:'line'},el('span',{},'المظهر'),el('div',{class:'row',style:'gap:6px;justify-content:flex-end'},...[['light','فاتح'],['auto','تلقائي'],['dark','داكن']].map(([k,n])=>el('button',{class:'chip'+(THEME.get()===k?' on':''),'aria-pressed':String(THEME.get()===k),onclick:()=>{THEME.set(k);render()}},n)))),
+    el('div',{class:'mut',style:'margin-bottom:10px'},'التلقائي يتبع إعداد الهاتف. يُحفظ على هذا الجهاز.'),
     inst&&!inst.hidden?el('div',{class:'line'},el('span',{},'التطبيق على الجهاز'),inst.disabled?el('span',{class:'mut'},'✅ التطبيق مثبّت'):el('button',{class:'btn sm',style:'width:auto;margin:0',onclick:()=>inst.click()},'📲 تنزيل التطبيق')):null)));
   if(S.code)c.append(fr('_',el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:leaveAdmin},S.auth?'إنهاء دخول الطوارئ':'🚪 تسجيل الخروج')));
   if(S.auth)c.append(fr('_',el('button',{class:'btn danger',style:'width:100%',onclick:logout},'🚪 تسجيل الخروج')));
