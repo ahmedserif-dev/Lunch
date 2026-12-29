@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=51"></script>
+<script src="i18n.js?v=52"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -166,7 +166,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=51">
+<link rel="stylesheet" href="lamma-brand.css?v=52">
 </head>
 <body>
 <main>
@@ -177,10 +177,10 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=51"></script>
-<script src="pages.js?v=51"></script>
-<script src="messages.js?v=51"></script>
-<script src="layout.js?v=51"></script>
+<script src="home.js?v=52"></script>
+<script src="pages.js?v=52"></script>
+<script src="messages.js?v=52"></script>
+<script src="layout.js?v=52"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -1748,20 +1748,26 @@ function rc(r){
   const b=$('#inst');if(!b)return;
   const standalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   const done=()=>{b.hidden=false;b.replaceChildren(ic('✅ التطبيق مثبّت'));b.disabled=true;b.style.opacity='.75';b.style.cursor='default';b.style.borderColor='var(--ok)';b.style.color='var(--ok)'};
-  if(standalone()){done();return}
-  const ua=navigator.userAgent;
+  const ua=navigator.userAgent,android=/Android/i.test(ua);
+  // تطبيق أندرويد المستقل يعرّف LammaNative. من ثبّت الموقع من المتصفح على أندرويد يبقى له زر تنزيل التطبيق
+  if(window.LammaNative||(standalone()&&!android)){done();return}
   const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const inApp=/FBAN|FBAV|Instagram|Line\/|Snapchat|Telegram|Twitter|MicroMessenger|; wv\)/i.test(ua);
   let dp=null;
   b.hidden=false;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
-  addEventListener('appinstalled',()=>{dp=null;done()});
+  addEventListener('appinstalled',()=>{dp=null;if(!android)done()});
   const help=msg=>{
     const ov=el('div',{style:'position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px',onclick:e=>{if(e.target===ov)ov.remove()}},
       el('div',{class:'card',style:'max-width:380px;margin:0'},el('h2',{},'📲 تنزيل التطبيق'),el('p',{style:'margin:0 0 12px;line-height:1.9;white-space:pre-line'},msg),el('button',{class:'btn',style:'width:100%',onclick:()=>ov.remove()},'تم')));
     document.body.append(ov);
   };
+  const APK='https://github.com/ahmedserif-dev/Lunch/releases/latest/download/lamma.apk';
+  const apkHelp=()=>modal(el('h2',{},'📲 تطبيق لمّة لأندرويد'),
+    el('ol',{style:'margin:0;padding-inline-start:20px;line-height:1.9'},...['نزّل الملف ثم افتحه.','اسمح بالتثبيت من هذا المصدر إذا طلب الهاتف ذلك.','سجّل الدخول، وفعّل الإشعارات من «إعداداتي».','احذف نسخة لمّة القديمة حتى لا تصلك الإشعارات مرتين.'].map(t=>el('li',{},t))),
+    el('a',{class:'btn pri',href:APK,style:'display:block;text-align:center;text-decoration:none'},'تنزيل الملف'));
   b.onclick=async()=>{
+    if(android&&!inApp)return apkHelp();
     if(dp){dp.prompt();try{await dp.userChoice}catch{}dp=null;return}
     if(inApp)return help('أنت تفتح الموقع من داخل تطبيق آخر (واتساب/تيليجرام/فيسبوك...).\nاضغط ⋮ أو أيقونة المشاركة ثم «فتح في المتصفح» (Chrome على أندرويد، Safari على آيفون)، ثم اضغط هذا الزر مرة أخرى.');
     if(ios)return help('على الآيفون:\n1) افتح الموقع في Safari.\n2) اضغط زر المشاركة ⬆️ أسفل الشاشة.\n3) اختر «إضافة إلى الشاشة الرئيسية».');
