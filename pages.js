@@ -159,12 +159,15 @@ function priceCard(O){
   const prow=Object.entries(g).map(([k,x])=>{const i=el('input',{type:'number',min:0,step:'any',value:S.pd[k]??x.p,style:'width:110px',oninput:e=>{S.pd[k]=e.target.value}});ins[k]=i;return el('div',{class:'line'},el('span',{},x.item+' — '+x.rn+' (×'+x.q+')'),i)});
   return el('details',{class:'card',open:S.op.pr||false,ontoggle:e=>{S.op.pr=e.target.open}},el('summary',{},'✏️ تعديل الأسعار الفعلية بعد الشراء'),el('p',{class:'mut'},'غيّر سعر أي صنف تغيّر عند المطعم، وتُعاد حساب مبالغ كل من طلبه. لا يتغير سعر الصنف في المنيو.'),...prow,el('button',{class:'btn pri',onclick:()=>{const np={};for(const[k,i]of Object.entries(ins))np[k]=Math.max(0,parseFloat(nd(i.value))||0);W('prices',{np},'تم تحديث الأسعار ✓').then(ok=>{if(ok){S.pd={};render()}})}},'حفظ الأسعار'));
 }
-function amountsCard(O,cur_){
-  if(!cur_.length)return null;
-  const F={[key]:fee()},oc=openCnt(O),sh=fee()/cur_.length,amt=o=>up(ordTotal({lines:openL(o)})+sh),totR=cur_.reduce((a,o)=>a+amt(o),0);
-  const rows=[...cur_].sort((a,b)=>a.staffName.localeCompare(b.staffName,'ar')).map(o=>(isPaid(o,dueOf(o,F,oc))?'✅ ':'• ')+o.staffName+' — '+(money(amt(o))||'—'));
-  const dt='💰 المبالغ المستحقة — '+key+'\n\n'+rows.join('\n')+'\n\nالإجمالي: '+(money(totR)||'—')+(fee()?'\nشامل توصيل '+money(sh)+' على كل شخص':'\n'+EST)+(RN?'\n'+RN:'');
-  return el('div',{class:'card'},el('h2',{},'المبالغ المستحقة على الموظفين'),el('textarea',{readonly:true,value:dt}),el('button',{class:'btn',style:'margin-top:8px',onclick:()=>share(dt)},'📤 مشاركة / نسخ للمجموعة'));
+const amountsBox=dt=>el('div',{class:'card amt'},el('h2',{},'المبالغ المستحقة على الموظفين'),el('textarea',{readonly:true,rows:dt.split('\n').length+1,style:'height:auto;min-height:0;field-sizing:content',value:dt}),el('button',{class:'btn',style:'margin-top:8px',onclick:()=>share(dt)},'📤 مشاركة / نسخ للمجموعة'));
+// نص واحد لإطار «بعد الوصول» وإطار السداد. بعد الإنهاء تُقرأ رسوم التوصيل من الأصناف نفسها
+function amountsText(O){
+  const F={[key]:fee()},oc=openCnt(O),L=O.map(o=>({o,v:dueOf(o,F,oc)})).filter(x=>x.v>0||openL(x.o).length).sort((a,b)=>a.o.staffName.localeCompare(b.o.staffName,'ar'));
+  if(!L.length)return'';
+  const open=L.some(x=>openL(x.o).length),tot=L.reduce((a,x)=>a+x.v,0),
+    fees=L.map(({o})=>r2(lns(o).filter(l=>l.done).reduce((a,l)=>a+(+l.fee||0),0)+(openL(o).length&&oc[key]?fee()/oc[key]:0))),same=fees.every(f=>Math.abs(f-fees[0])<0.011);
+  return '💰 المبالغ المستحقة — '+key+'\n\n'+L.map(({o,v})=>(v>0&&isPaid(o,v)?'✅ ':'• ')+o.staffName+' — '+(money(v)||'—')).join('\n')+'\n\nالإجمالي: '+(money(tot)||'—')
+    +(fees.some(f=>f>0)?(same?'\nشامل توصيل '+money(fees[0])+' على كل شخص':'\nشامل رسوم التوصيل'):open?'\n'+EST:'')+(RN?'\n'+RN:'');
 }
 // تسجيل سداد طلبات اليوم. بعد الإنهاء فقط، لأن حصة التوصيل والأسعار قد تتغير قبله
 function payToday(O){
@@ -173,6 +176,7 @@ function payToday(O){
   const ready=L.filter(o=>!openL(o).length),left=ready.filter(o=>!isPaid(o,due(o))),box=el('div',{id:'tpay'});
   box.append(el('button',{class:'btn',style:'width:100%;margin-bottom:8px',onclick:remindPay},'💰 تذكير بالدفع'));
   if(S.lmsg)box.append(payMsg(S.lmsg));
+  const at=amountsText(O);if(at)box.append(amountsBox(at));
   if(L.length>ready.length)box.append(el('p',{class:'mut'},'يُسجَّل السداد بعد إنهاء الطلبية، لأن رسوم التوصيل والأسعار قد تتغير قبلها.'));
   if(!ready.length){if(!L.length)box.append(el('p',{class:'mut'},'لا توجد طلبات اليوم.'));return box}
   if(left.length>1)box.append(el('button',{class:'btn pri',style:'margin:0 0 8px',disabled:S.lbusy,onclick:()=>go(left)},'✅ تسجيل سداد الجميع — '+left.length));
@@ -201,7 +205,7 @@ function rToday(){
       el('button',{class:'btn',style:'margin-bottom:12px',onclick:()=>closed()?saveCfg({closed:false,openDay:key}):saveCfg({closed:true})},closed()?'🔓 إعادة فتح الطلبات':'🔒 إغلاق الطلبات'),
       statusBoard(),...restSummary(O),cur_.length?null:el('p',{class:'mut'},'لا توجد طلبات حتى الآن.'),missCard(cur_),cur_.length?delCard(cur_):null]),
     section('after','🍽️ بعد الوصول: التوصيل والأسعار والإنهاء',step==='after'||step==='finish',()=>[
-      O.length?el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:sendArrived},'📣 وصل الطلب'):null,pickupCard(),feeCard(O),O.length?priceCard(O):null,amountsCard(O,cur_),finishBtn(O)]),
+      O.length?el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:sendArrived},'📣 وصل الطلب'):null,pickupCard(),feeCard(O),O.length?priceCard(O):null,cur_.length?amountsBox(amountsText(O)):null,finishBtn(O)]),
     section('pay','💳 السداد',step==='pay',()=>[payToday(O)])].map(x=>fr('steps',x)),...[who,offHit(O)].filter(Boolean),fr('dash',dashCard()));
   return c;
 }
