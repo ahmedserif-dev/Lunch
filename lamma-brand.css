@@ -391,3 +391,14 @@ label.vck{color:var(--tx);cursor:pointer;min-height:36px}.vck input{flex:none;wi
 .vpie h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.vtap{cursor:pointer;color:var(--tx);font-weight:700;white-space:nowrap}.frf>summary .vtap{float:inline-end}
 .vtap::after{content:"";display:inline-block;width:8px;height:8px;margin-inline-start:8px;border:solid var(--coral);border-width:0 0 2.5px 2.5px;transform:rotate(45deg);vertical-align:1px}
 html[dir=ltr] .vtap::after{transform:rotate(-135deg)}
+
+/* مندوبو التوصيل */
+.cuacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cuacts .btn{width:auto;margin:0;flex:1 1 auto;text-align:center;text-decoration:none}
+.cunum{font-size:20px;font-weight:700;letter-spacing:.02em;margin-top:6px;text-align:start;unicode-bidi:isolate}html[dir=rtl] .cunum{text-align:right}
+.cucard,.cuform,.cufind{margin-top:12px}.cucard h2{margin:0}.cucard p,.cutop p{margin:6px 0 0}.cucard[hidden]{display:none}
+.cuhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.cuhead>div{min-width:0;overflow-wrap:anywhere}
+.cutop{border-color:var(--coral);margin:0 0 14px}.cutop h2,.cuask{display:flex;align-items:center;gap:8px}.cuask{width:100%;justify-content:center;margin-bottom:14px}.cunew{width:100%}
+.cutop svg,.cuask svg{width:24px;height:24px;display:block}
+.cuchg{border:0;background:none;color:var(--mut);font:inherit;text-decoration:underline;padding:10px 0;min-height:44px;cursor:pointer}
+.cuchips{display:flex;flex-wrap:wrap;gap:8px}.cuerr{color:#B5362B;font-weight:700;margin:10px 0 0}html[data-dark] .cuerr{color:#FF9D8F}
+#cupick{scroll-margin-top:90px;border-radius:12px}#cupick .btn{width:100%}

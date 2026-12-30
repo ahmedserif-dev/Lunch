@@ -10,10 +10,11 @@ const NAV_ICONS={
   msgs:PI('M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-2 12H6v-2h12v2Zm0-3H6V9h12v2Zm0-3H6V6h12v2Z'),
   plus:PI('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z'),check:PI('M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400L9 16.200Z'),lock:PI('M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2ZM9 6a3 3 0 0 1 6 0v2H9V6Zm3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z'),
   pen:PI('M3 17.250V21h3.750L17.810 9.940l-3.750-3.750L3 17.250ZM20.710 7.040a1 1 0 0 0 0-1.410l-2.340-2.340a1 1 0 0 0-1.410 0l-1.830 1.830 3.750 3.750 1.830-1.830Z'),
+  couriers:PI('M20 8h-3V4H3a2 2 0 0 0-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5l-3-4ZM6 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm13.5-9 1.960 2.500H17V9.500h2.500ZM18 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z'),
   more:PI('M3 18h18v-2H3v2Zm0-5h18v-2H3v2Zm0-7v2h18V6H3Z')};
 // [المفتاح، الاسم، الأيقونة، لمن: '' للجميع، acct لصاحب حساب، adm للمسؤول]
 const NAV=[['home','الرئيسية','home',''],['order','تقديم الطلب','order',''],['today','طلب اليوم','sum',''],['past','الطلبات السابقة','log',''],['money','حسابي المالي','money','acct'],['dir','المطاعم','dir',''],['stats','الإحصاءات','stats',''],['me','إعداداتي','me',''],
-  ['pay','المدفوعات','pay','adm'],['mrest','إدارة المطاعم','mrest','adm'],['people','الأشخاص','people','adm'],['msgs','الرسائل','msgs','adm'],['system','إعدادات النظام','admin','adm']];
+  ['pay','المدفوعات','pay','adm'],['mrest','إدارة المطاعم','mrest','adm'],['couriers','المندوبون','couriers','adm'],['people','الأشخاص','people','adm'],['msgs','الرسائل','msgs','adm'],['system','إعدادات النظام','admin','adm']];
 const BAR=[['home','الرئيسية'],['today','طلب اليوم'],['order','اطلب'],['money','المستحقات']];
 const canTab=k=>{const n=NAV.find(x=>x[0]===k);return !!n&&(n[3]==='adm'?mgr():n[3]==='acct'?!!S.auth:true)};
 const navIcon=k=>{const n=NAV.find(x=>x[0]===k),x=document.createElement('span');x.setAttribute('aria-hidden','true');x.innerHTML=NAV_ICONS[n?n[2]:k]||TAB_ICONS[n?n[2]:k];return x};
@@ -38,7 +39,7 @@ function paintNav(){
   if(m.some(x=>navCount(x[0])))more.append(el('em',{class:'nb dot'}));
   b.replaceChildren(...bar.map(x=>x[0]==='order'?ordBtn():navBtn(x[0],x[0]==='today'&&document.documentElement.lang==='en'?'Today':x[1],'bb')),more);
 }
-const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,people:rPeople,msgs:rMsgs,system:rSystem})[S.tab];
+const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,couriers:rCouriers,people:rPeople,msgs:rMsgs,system:rSystem})[S.tab];
 function paintPage(a){
   if(S.fl&&(S.fl.page!==S.tab||!frBoss()))S.fl=null;
   const n=NAV.find(x=>x[0]===S.tab);
@@ -194,16 +195,16 @@ function rToday(){
   const who=run?el('div',{class:'banner note'},'🙋 مستلم طلبية اليوم: '+run.name):null,lv=fr('lv',lastVoteCard());
   if(!S.admin){
     const mine=O.find(o=>o.staffId===S.me);
-    c.append(fr('stats',stats()),...[mine?fr('mine',statusCard(mine)):null,who,O.length&&!cur_.length?el('div',{class:'banner note'},'✅ تم استلام طلبية اليوم'):null,closed()?el('div',{class:'banner'},'الطلبات مغلقة'):null,offHit(O)].filter(Boolean),
+    c.append(...[cuToday(O)].filter(Boolean),fr('stats',stats()),...[mine?fr('mine',statusCard(mine)):null,who,O.length&&!cur_.length?el('div',{class:'banner note'},'✅ تم استلام طلبية اليوم'):null,closed()?el('div',{class:'banner'},'الطلبات مغلقة'):null,offHit(O)].filter(Boolean),
       ...restSummary(O).map(x=>fr('sum',foldCard('emp',x))),...[cur_.length||O.length?null:fr('sum',el('p',{class:'mut'},'لا توجد طلبات حتى الآن.')),fr('miss',missCard(cur_)),lv].filter(Boolean));
     return c;
   }
   const step=dayStep();
-  c.append(stepBar(step),fr('mode',voteCenter()),...[
+  c.append(stepBar(step),...[cuToday(O)].filter(Boolean),fr('mode',voteCenter()),...[
     section('before','⏰ قبل الطلب: الإغلاق والأصناف وسجل التصويت',false,()=>[closeCard(),stockAdmin(),lv,auditCard()]),
     section('during','🧺 أثناء الطلب: الحالات والملخص',step==='during',()=>[
       el('button',{class:'btn',style:'margin-bottom:12px',onclick:()=>closed()?saveCfg({closed:false,openDay:key}):saveCfg({closed:true})},closed()?'🔓 إعادة فتح الطلبات':'🔒 إغلاق الطلبات'),
-      statusBoard(),...restSummary(O),cur_.length?null:el('p',{class:'mut'},'لا توجد طلبات حتى الآن.'),missCard(cur_),cur_.length?delCard(cur_):null]),
+      statusBoard(),...restSummary(O),cur_.length?cuPick(O):null,cur_.length?null:el('p',{class:'mut'},'لا توجد طلبات حتى الآن.'),missCard(cur_),cur_.length?delCard(cur_):null]),
     section('after','🍽️ بعد الوصول: التوصيل والأسعار والإنهاء',step==='after'||step==='finish',()=>[
       O.length?el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:sendArrived},'📣 وصل الطلب'):null,pickupCard(),feeCard(O),O.length?priceCard(O):null,cur_.length?amountsBox(amountsText(O)):null,finishBtn(O)]),
     section('pay','💳 السداد',step==='pay',()=>[payToday(O)])].map(x=>fr('steps',x)),...[who,offHit(O)].filter(Boolean),fr('dash',dashCard()));
