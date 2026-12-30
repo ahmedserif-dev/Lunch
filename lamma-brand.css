@@ -295,6 +295,7 @@ body:not(.login) #sfoot,#side #logout{display:none!important}
 /* حالة الدفع: الألوان نفسها في كل الصفحات */
 .pchip{display:inline-block;flex:none;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
 .p-ok{background:#DDF1E4;color:#14532D}.p-wait{background:#FBEBC5;color:#6B4300}.p-due{background:#FBE0DC;color:#8F1D14}
+.seen{flex-basis:100%;display:block;font-weight:400;font-size:13px;margin-top:2px}
 [data-dark] .p-ok{background:#143D26;color:#A7E3BD}[data-dark] .p-wait{background:#4A3506;color:#F6D58A}[data-dark] .p-due{background:#521C16;color:#F7B9B1}
 .neg{color:var(--bad)}.pos{color:var(--ok)}
 .ph{display:flex;align-items:center;gap:10px;width:100%}.ph>b:first-child{flex:1;min-width:0;overflow-wrap:anywhere}

@@ -11,7 +11,7 @@ window.THEME=(()=>{
   return{get:()=>t,set:v=>{t=v;try{localStorage.setItem('theme',v)}catch{}paint()}};
 })();
 </script>
-<script src="i18n.js?v=53"></script>
+<script src="i18n.js?v=55"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -175,7 +175,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=53">
+<link rel="stylesheet" href="lamma-brand.css?v=55">
 </head>
 <body>
 <main>
@@ -186,10 +186,10 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=53"></script>
-<script src="pages.js?v=53"></script>
-<script src="messages.js?v=53"></script>
-<script src="layout.js?v=53"></script>
+<script src="home.js?v=55"></script>
+<script src="pages.js?v=55"></script>
+<script src="messages.js?v=55"></script>
+<script src="layout.js?v=55"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -476,7 +476,7 @@ const send=async(a,p)=>{
 const send0=async(a,p)=>{
   let r,j;
   if(!API)throw new Error('لا يوجد رابط تجريبي (API_URL_TEST)');
-  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,p:{key,code:S.admin?S.code:'',tok,authId:S.auth?.id,authPin:S.auth?.pin,authCode:S.code||undefined,asAdmin:(S.admin&&!S.code)||undefined,...(a==='load'&&!S.admin&&S.me&&S.pin?{staffId:S.me,pin:S.pin}:{}),...p}})})}
+  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,p:{key,code:S.admin?S.code:'',tok,authId:S.auth?.id,authPin:S.auth?.pin,authCode:S.code||undefined,asAdmin:(S.admin&&!S.code)||undefined,...(a==='load'?{cl:window.LammaNative?'app':'web',cv:window.LammaNative?.version?.()}:{}),...(a==='load'&&!S.admin&&S.me&&S.pin?{staffId:S.me,pin:S.pin}:{}),...p}})})}
   catch{throw new Error('تعذر الاتصال بالخادم، تحقق من الإنترنت')}
   try{j=await r.json()}catch{throw new Error('ردّ غير متوقع من الخادم، حاول بعد قليل')}
   if(!j.ok){if(j.e==='NOADMIN'){dropAdmin();throw new Error('أُلغيت صلاحية الإدارة لهذا الحساب')}if(j.e==='AUTH'){lockOut();throw new Error('أدخل اسمك ورمزك من جديد')}throw new Error(j.e||'خطأ')}
@@ -1665,6 +1665,17 @@ function reqCard(){
   if(list.length)c.append(el('p',{class:'mut'},'تأكد أن الموظف نفسه هو من طلب (اسأله عن رقم الطلب) قبل الموافقة.'));
   return c;
 }
+// من أين يستخدم الموظف لمّة، وآخر يوم
+const seenDay=d=>d===key?'اليوم':d.slice(8)+'/'+d.slice(5,7);
+function seenLine(s){
+  const x=s?.seen,p=[];
+  if(x?.app)p.push(['تطبيق أندرويد',(x.ver?' '+x.ver:'')+' · ',seenDay(x.app)]);
+  if(x?.web)p.push(['الموقع',' · ',seenDay(x.web)]);
+  const l=el('span',{class:'mut seen'});
+  if(!p.length)l.append('لم يُسجَّل استخدام بعد');
+  p.forEach((q,i)=>{if(i)l.append('، ');q.forEach(t=>l.append(el('span',{},t)))});
+  return l;
+}
 function rStaff(){
   const box=el('div'),L=[];
   const keep=()=>{S.sdraft=L.map(r=>({id:r.id,name:r.i.value,reset:r.reset,hasPin:r.s.hasPin,push:r.s.push}))};
@@ -1700,7 +1711,7 @@ function rStaff(){
       S.sopen??={};
       const body=el('div',{},...row.childNodes);
       const head=el('button',{class:'btn',style:'width:100%;margin:0;text-align:start'});
-      const paint=()=>{const o=!!S.sopen[r.id];body.hidden=!o;head.setAttribute('aria-expanded',o);head.replaceChildren(ic((o?'▾ ':'◂ ')+i.value+(noEn(S.staff.find(x=>x.id===r.id))?' · ⚠️ ينقصه الاسم الإنجليزي':'')+(r.reset?' · سيُصفَّر':'')))};
+      const paint=()=>{const o=!!S.sopen[r.id];body.hidden=!o;head.setAttribute('aria-expanded',o);head.replaceChildren(ic((o?'▾ ':'◂ ')+i.value+(noEn(S.staff.find(x=>x.id===r.id))?' · ⚠️ ينقصه الاسم الإنجليزي':'')+(r.reset?' · سيُصفَّر':'')),...(boss()?[seenLine(S.staff.find(x=>x.id===r.id))]:[]))};
       head.onclick=()=>{S.sopen[r.id]=!S.sopen[r.id];paint()};
       if(!S.acc)loadAccounts();
       if(!locked_)body.append(enRow(r.id),userRow(r.id));
@@ -1713,6 +1724,8 @@ function rStaff(){
   return el('div',{class:'card'},el('h2',{},'الموظفون ('+S.staff.length+')'),
     el('p',{class:'mut'},'عدّل الاسم مباشرة وستبقى طلبات الموظف وسجلّه كما هي. زر 🔑 يصفّر رمزه السري إذا نسيه (سيختار رمزاً جديداً)، و✕ يعطّل الموظف بعد الضغط على حفظ، مع الاحتفاظ بطلباته ومدفوعاته.'),
     el('div',{class:'mut'},'🔔 فعّل الإشعارات ('+S.staff.filter(x=>x.push).length+' من '+S.staff.length+') · 🔕 لم يفعّلها'),
+    !boss()?null:(()=>{const n=f=>String(S.staff.filter(f).length),a=n(s=>s.seen?.app),w=n(s=>s.seen?.web&&!s.seen.app),z=n(s=>!s.seen);
+      return el('div',{class:'mut',style:'margin:4px 0 8px'},...[['تطبيق أندرويد',a],['الموقع فقط',w],['لم يُسجَّل بعد',z]].flatMap(([t,v],i)=>[i?' · ':'',el('span',{},t),': ',el('b',{},v)]))})(),
     pendingBox(),box,
     el('button',{class:'btn',style:'margin-top:10px',onclick:()=>{add(null);L[L.length-1].i.focus()}},'➕ إضافة موظف'),
     el('button',{class:'btn pri',onclick:save},'حفظ الموظفين'),formerBox());
