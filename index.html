@@ -11,7 +11,7 @@ window.THEME=(()=>{
   return{get:()=>t,set:v=>{t=v;try{localStorage.setItem('theme',v)}catch{}paint()}};
 })();
 </script>
-<script src="i18n.js?v=55"></script>
+<script src="i18n.js?v=56"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -175,7 +175,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=55">
+<link rel="stylesheet" href="lamma-brand.css?v=56">
 </head>
 <body>
 <main>
@@ -186,10 +186,10 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=55"></script>
-<script src="pages.js?v=55"></script>
-<script src="messages.js?v=55"></script>
-<script src="layout.js?v=55"></script>
+<script src="home.js?v=56"></script>
+<script src="pages.js?v=56"></script>
+<script src="messages.js?v=56"></script>
+<script src="layout.js?v=56"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -689,6 +689,18 @@ if(!TEST){window.OneSignalDeferred=window.OneSignalDeferred||[];
     OS=o;o.Notifications.addEventListener('click',e=>{try{const k=new URL(e.result?.url||e.notification?.launchURL||'',location.href).searchParams.get('go');if(k)goTo(k)}catch{}});o.User.PushSubscription.addEventListener('change',()=>refresh());refresh()});
   setTimeout(()=>{if(!OS){osLate=true;refresh()}},10000)}
 let linked='';
+// يربط هذا الجهاز بصاحب الحساب مهما كانت الصفحة المفتوحة، وفي وضع المسؤول أيضاً
+function linkPush(){
+  if(!OS||!S.loaded||!pins[S.me]||(S.auth&&S.me!==S.auth.id)||linked===S.me||!OS.User.PushSubscription.optedIn)return;
+  const pid=getPids()[S.me];if(!pid)return;
+  linked=S.me;Promise.resolve(OS.login(pid)).then(markPush).catch(()=>{linked=''});
+}
+async function testPush(b){
+  b.disabled=true;
+  try{linkPush();await call('testPush',{staffId:S.me,pin:pins[S.me]});toast('أُرسل الإشعار ✓ إن لم يظهر خلال دقيقة، فراجع إشعارات لمّة في إعدادات الهاتف')}
+  catch(e){modal(el('h2',{},'⚠️ لم يُرسل الإشعار'),el('p',{},(e&&e.message)||'خطأ'))}
+  b.disabled=false;
+}
 function notifCard(){
   if(TEST)return null;
   const info=(t,bad)=>el('div',{class:'banner '+(bad?'bad':'note'),style:'margin-top:12px'},t);
@@ -699,7 +711,7 @@ function notifCard(){
   if(osErr)return info('⚠️ تعذر تشغيل الإشعارات: '+osErr,true);
   if(!OS)return info(osLate?'⚠️ لم تعمل خدمة الإشعارات. تحقق من الإنترنت ومن مانع الإعلانات ثم أعد فتح التطبيق.':'⏳ جارٍ تجهيز الإشعارات…',osLate);
   if(!OS.Notifications.isPushSupported())return info('⚠️ هذا المتصفح لا يدعم الإشعارات. جرّب Chrome، أو Safari على الآيفون.',true);
-  if(OS.User.PushSubscription.optedIn){const pid=getPids()[S.me];if(pid&&linked!==S.me){linked=S.me;Promise.resolve(OS.login(pid)).then(markPush).catch(()=>{linked=''})}return null}
+  if(OS.User.PushSubscription.optedIn){linkPush();return null}
   if(askLater)return null;
   const on=async()=>{
     try{
@@ -983,6 +995,7 @@ function modal(...kids){
 }
 // رأس الصفحة والشريط: الإشعارات في الإطار العلوي، والحساب واللغة والتنزيل في الشريط
 function updateHero(){
+  linkPush();
   const h=$('.hero'),txt=h.querySelector('div'),inst=$('#inst'),out=locked();
   let act=h.querySelector('.hact');
   if(!act){act=el('div',{class:'hact'},el('div',{class:'top'}));h.append(act)}

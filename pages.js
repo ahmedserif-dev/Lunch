@@ -438,7 +438,7 @@ function rMe(){
       try{await call('changePin',{id:S.auth.id,oldPin:old,newPin:v});S.pw=null;await enter(S.auth.id,v);toast('تم تغيير كلمة السر ✓')}catch(x){btn.disabled=false;toast((x&&x.message)||'خطأ')}
     }},'تغيير كلمة السر'),el('div',{class:'mut',style:'margin-top:8px'},'ستحتاج إلى الدخول من جديد على أجهزتك الأخرى.'))));
     const nc=notifCard(),on=OS&&OS.User.PushSubscription.optedIn;
-    c.append(fr('notif',nc||el('div',{class:'card'},el('h2',{},'🔔 الإشعارات'),el('p',{class:'mut'},TEST?'الإشعارات لا تعمل في النسخة المحلية.':on?'✅ الإشعارات مفعّلة على هذا الجهاز.':askLater?'الإشعارات غير مفعّلة.':'⏳ جارٍ تجهيز الإشعارات…'),askLater&&!on?el('button',{class:'btn',onclick:()=>{askLater=false;render()}},'تفعيل الإشعارات'):null)));
+    c.append(fr('notif',nc||el('div',{class:'card'},el('h2',{},'🔔 الإشعارات'),el('p',{class:'mut'},TEST?'الإشعارات لا تعمل في النسخة المحلية.':on?'✅ الإشعارات مفعّلة على هذا الجهاز.':askLater?'الإشعارات غير مفعّلة.':'⏳ جارٍ تجهيز الإشعارات…'),askLater&&!on?el('button',{class:'btn',onclick:()=>{askLater=false;render()}},'تفعيل الإشعارات'):null,on?el('button',{class:'btn',style:'margin-top:8px',onclick:e=>testPush(e.currentTarget)},'إرسال إشعار تجريبي'):null)));
   }
   const en=document.documentElement.lang==='en',inst=$('#inst');
   c.append(fr('app',el('div',{class:'card'},el('h2',{},'⚙️ التطبيق'),
