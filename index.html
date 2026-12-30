@@ -11,7 +11,7 @@ window.THEME=(()=>{
   return{get:()=>t,set:v=>{t=v;try{localStorage.setItem('theme',v)}catch{}paint()}};
 })();
 </script>
-<script src="i18n.js?v=56"></script>
+<script src="i18n.js?v=57"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -175,7 +175,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=56">
+<link rel="stylesheet" href="lamma-brand.css?v=57">
 </head>
 <body>
 <main>
@@ -186,10 +186,10 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=56"></script>
-<script src="pages.js?v=56"></script>
-<script src="messages.js?v=56"></script>
-<script src="layout.js?v=56"></script>
+<script src="home.js?v=57"></script>
+<script src="pages.js?v=57"></script>
+<script src="messages.js?v=57"></script>
+<script src="layout.js?v=57"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -461,7 +461,7 @@ function pendingBox(){
 }
 
 // الضغط المتكرر: الطلب المطابق الذي ما زال قيد التنفيذ لا يُرسل مرة ثانية
-const inflight={},ONCE=/^(saveOrder|delOrder|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|reqPin|cancelReq|redeemPin|dayPlan|voteCtl|saveSchedule|saveLayout|saveGroup|delGroup|msgSend|msgCancel|msgResend|msgAck|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
+const inflight={},ONCE=/^(saveOrder|delOrder|editLine|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|reqPin|cancelReq|redeemPin|dayPlan|voteCtl|saveSchedule|saveLayout|saveGroup|delGroup|msgSend|msgCancel|msgResend|msgAck|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
 const call=(a,p={})=>{
   if(!ONCE.test(a))return send(a,p);
   const k=a+JSON.stringify(p);
@@ -576,7 +576,7 @@ function draftSync(){
 }
 // ---------- فتح المكان المطلوب من الإشعار ----------
 // يطابق NOTIF_GO في Code.gs
-const NOTIF_GO={'🍴 مقترح مطعم جديد':'sugs','✅ قُبل مقترحك':'mysug','❌ لم يُقبل مقترحك':'mysug','💳 بلاغ سداد':'pay','👤 حساب جديد':'accounts','🔑 طلب رمز دخول':'pinreqs','⚖️ تعادل في التصويت':'votes','⚠️ لم يتم تأكيد الدفع':'dues','💰 تذكير بالدفع':'dues','🗳️ صوّت على مطعم اليوم':'vote','⏰ لا تنسَ طلبك':'order','⏰ مُدّد وقت الطلب':'order','🍽️ وصل الطلب':'status','✏️ تغيير اسم موظف':'staff','⚠️ الطلبات قليلة':'today','🍴 مطعم اليوم':'order','🔁 تغيّر مطعم اليوم':'order','⏰ لم تصوّت بعد':'vote','🗳️ صوّت الجميع':'votes'};
+const NOTIF_GO={'🍴 مقترح مطعم جديد':'sugs','✅ قُبل مقترحك':'mysug','❌ لم يُقبل مقترحك':'mysug','💳 بلاغ سداد':'pay','👤 حساب جديد':'accounts','🔑 طلب رمز دخول':'pinreqs','⚖️ تعادل في التصويت':'votes','⚠️ لم يتم تأكيد الدفع':'dues','💰 تذكير بالدفع':'dues','🗳️ صوّت على مطعم اليوم':'vote','⏰ لا تنسَ طلبك':'order','⏰ مُدّد وقت الطلب':'order','✏️ عُدّل طلبك':'order','🍽️ وصل الطلب':'status','✏️ تغيير اسم موظف':'staff','⚠️ الطلبات قليلة':'today','🍴 مطعم اليوم':'order','🔁 تغيّر مطعم اليوم':'order','⏰ لم تصوّت بعد':'vote','🗳️ صوّت الجميع':'votes'};
 const GO={sugs:{adm:'mrest',id:'sugs'},mysug:{id:'mysug',tab:'dir'},pay:{adm:'pay',id:'claims'},accounts:{adm:'people',id:'pending'},pinreqs:{adm:'people',id:'pinreqs'},staff:{adm:'people',id:'staff'},votes:{adm:'today',id:'mode'},today:{adm:'today',id:'app'},dues:{id:'dues',tab:'money'},vote:{id:'vote'},order:{id:'order-form'},status:{id:'harr',tab:'home'},bell:{}};
 let going=false;
 function goTo(k){if(!Object.hasOwn(GO,k))return;S.go=k;runGo()}
