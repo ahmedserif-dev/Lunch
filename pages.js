@@ -2,6 +2,7 @@
 // (تعتمد على دوال index.html)
 const PI=p=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="'+p+'"/></svg>';
 const NAV_ICONS={
+  shield:PI('M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z'),
   money:PI('M21 18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9Zm-9-2h10V8H12v8Zm4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z'),
   me:PI('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.300-4-8-4Z'),
   pay:PI('M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 14H4v-6h16v6Zm0-10H4V6h16v2Z'),
@@ -15,9 +16,9 @@ const NAV_ICONS={
   more:PI('M3 18h18v-2H3v2Zm0-5h18v-2H3v2Zm0-7v2h18V6H3Z')};
 // [المفتاح، الاسم، الأيقونة، لمن: '' للجميع، acct لصاحب حساب، adm للمسؤول]
 const NAV=[['home','الرئيسية','home',''],['order','تقديم الطلب','order',''],['today','طلب اليوم','sum',''],['past','الطلبات السابقة','log',''],['money','حسابي المالي','money','acct'],['dir','المطاعم','dir',''],['stats','الإحصاءات','stats',''],['me','إعداداتي','me',''],
-  ['pay','المدفوعات','pay','adm'],['mrest','إدارة المطاعم','mrest','adm'],['couriers','المندوبون','couriers','adm'],['people','الأشخاص','people','adm'],['msgs','الرسائل','msgs','adm'],['system','إعدادات النظام','admin','adm']];
+  ['pay','المدفوعات','pay','adm','pay'],['mrest','إدارة المطاعم','mrest','adm','rests'],['couriers','المندوبون','couriers','adm','deliver'],['people','الأشخاص','people','adm','staff'],['msgs','الرسائل','msgs','adm','msgs'],['admins','المسؤولون والمفوضون','shield','adm'],['system','إعدادات النظام','admin','adm']]; // الأخير: الصلاحية المطلوبة، وبدونها للمسؤول الرئيسي فقط
 const BAR=[['home','الرئيسية'],['today','طلب اليوم'],['order','اطلب'],['money','المستحقات']];
-const canTab=k=>{const n=NAV.find(x=>x[0]===k);return !!n&&(n[3]==='adm'?mgr():n[3]==='acct'?!!S.auth:true)};
+const canTab=k=>{const n=NAV.find(x=>x[0]===k);return !!n&&(n[3]==='adm'?mgr()&&(n[4]?canDo(n[4]):frBoss()):n[3]==='acct'?!!S.auth:true)};
 const navIcon=k=>{const n=NAV.find(x=>x[0]===k),x=document.createElement('span');x.setAttribute('aria-hidden','true');x.innerHTML=NAV_ICONS[n?n[2]:k]||TAB_ICONS[n?n[2]:k];return x};
 // أيام غير مسدّدة لم يُبلَّغ بها، لصاحب الحساب نفسه
 const unpaidDays=()=>{const x=S.dues;return x&&!x.err&&S.auth&&x.me===S.auth.id?x.O.filter(o=>(o.date!==key||!openL(o).length)&&!o.claim).length:0};
@@ -40,7 +41,7 @@ function paintNav(){
   if(m.some(x=>navCount(x[0])))more.append(el('em',{class:'nb dot'}));
   b.replaceChildren(...bar.map(x=>x[0]==='order'?ordBtn():navBtn(x[0],x[0]==='today'&&document.documentElement.lang==='en'?'Today':x[1],'bb')),more);
 }
-const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,couriers:rCouriers,people:rPeople,msgs:rMsgs,system:rSystem})[S.tab];
+const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,couriers:rCouriers,people:rPeople,msgs:rMsgs,admins:rAdmins,system:rSystem})[S.tab];
 function paintPage(a){
   if(S.fl&&(S.fl.page!==S.tab||!frBoss()))S.fl=null;
   const n=NAV.find(x=>x[0]===S.tab);
@@ -60,20 +61,21 @@ const STEPS=[['before','التصويت'],['during','الطلب'],['after','ال�
 function dayStep(){
   const O=S.orders,open=O.some(o=>openL(o).length),C=openCnt(O),F={[key]:fee()};
   if(S.early||voting()||tied())return'before';
+  if(O.length&&!open&&S.admin&&!canDo('pay'))return'over'; // لا يرى حالة السداد
   if(O.length&&!open)return O.some(o=>{const v=dueOf(o,F,C);return v>0&&!isPaid(o,v)})?'pay':'done';
   if(open&&S.home?.arrived)return'finish';
   return closed()&&open?'after':'during';
 }
 const openSec=(k,id)=>{S.op['t'+k]=true;render();scrollToId(id)};
 function stepBar(cur){
-  const at=cur==='done'?5:STEPS.findIndex(x=>x[0]===cur);
+  const at=cur==='done'?5:cur==='over'?4:STEPS.findIndex(x=>x[0]===cur);
   const H={before:S.early?['يفتح التصويت تلقائياً الساعة '+S.early]:tied()?['تعادل في التصويت، اختر المطعم المعتمد']:[S.cfg.voteEnd?'التصويت جارٍ، ويُعتمد الفائز تلقائياً الساعة '+S.cfg.voteEnd:'التصويت جارٍ. أنهِ التصويت عندما يكتمل'],
     during:S.none?['لا يوجد غداء اليوم']:S.weekend&&closed()?['اليوم عطلة. لفتح الطلب اختر قرار اليوم']:closed()?['الطلبات مغلقة ولا توجد طلبات','إعادة فتح الطلبات',()=>saveCfg({closed:false,openDay:key})]:['استقبال الطلبات مفتوح','إغلاق الطلبات',()=>saveCfg({closed:true})],
     after:['أغلقت الطلبات. أبلغ الموظفين عند وصول الطعام','📣 وصل الطلب',sendArrived],
     finish:['وصل الطلب. راجع رسوم التوصيل والأسعار ثم أنهِ الطلبية','مراجعة وإنهاء',()=>openSec('after','fin')],
-    pay:['أُنهيت الطلبية. سجّل المبالغ المستلمة','تسجيل السداد',()=>openSec('pay','tpay')],done:['اكتمل اليوم، كل الطلبات مسدّدة']}[cur];
+    pay:['أُنهيت الطلبية. سجّل المبالغ المستلمة','تسجيل السداد',()=>openSec('pay','tpay')],done:['اكتمل اليوم، كل الطلبات مسدّدة'],over:['أُنهيت طلبية اليوم']}[cur],may=canDo({during:'time',after:'deliver',finish:'day',pay:'pay'}[cur]);
   return el('div',{class:'card steps'},el('ol',{},...STEPS.map(([k,n],i)=>el('li',{class:i<at?'past':i===at?'cur':'','aria-current':i===at?'step':null},el('i',{},i<at?'✓':String(i+1)),el('span',{},n)))),
-    el('div',{class:'snext'},el('span',{},H[0]),H[1]?el('button',{class:'btn pri sm',onclick:H[2]},H[1]):null));
+    el('div',{class:'snext'},el('span',{},H[0]),H[1]&&may?el('button',{class:'btn pri sm',onclick:H[2]},H[1]):null));
 }
 async function sendArrived(){await notify('arrived');await hsend({})}
 function section(k,title,def,kids){
@@ -117,7 +119,7 @@ function ieForm(g){
 }
 // ملخص كل مطعم، والنص الجاهز للإرسال إليه
 function restSummary(O){
-  const by={},out=[];let txt='';
+  const ed=S.admin&&canDo('day'),by={},out=[];let txt='';
   for(const o of O)for(const l of openL(o))(by[l.rn]??=[]).push({...l,staffName:o.staffName,staffId:o.staffId});
   for(const[name,os]of Object.entries(by)){
     const g={};for(const o of os){const k=o.item+'|'+(o.note||'');g[k]??={item:o.item,note:o.note,q:0};g[k].q+=o.qty||1}
@@ -125,17 +127,17 @@ function restSummary(O){
     txt+=name+'\n'+Object.values(g).map(x=>'• '+x.q+' × '+x.item+(x.note?' ('+x.note+')':'')).join('\n')+'\n\n';
     out.push(el('div',{class:'card'},el('h2',{},name+(rt?' — '+money(rt):'')),
       el('div',{class:'thead tsum'},el('span',{},'الصنف'),el('span',{},'الكمية'),el('span',{},'من طلب')),
-      S.admin?el('div',{class:'mut iehint'},'اضغط اسم موظف لتعديل صنفه أو حذفه، أو القلم للجميع.'):null,
+      ed?el('div',{class:'mut iehint'},'اضغط اسم موظف لتعديل صنفه أو حذفه، أو القلم للجميع.'):null,
       ...Object.entries(g).flatMap(([k,x])=>{
         const ls=os.filter(o=>o.item+'|'+(o.note||'')===k),nm=x.item+(x.note?' ('+x.note+')':''),q=o=>(o.qty||1)>1?' ×'+o.qty:null;
-        if(!S.admin)return[el('div',{class:'line tsum'},el('span',{},nm),el('b',{},'× '+x.q),el('span',{class:'wc'},...ls.map(o=>el('i',{},o.staffName,q(o)))))];
+        if(!ed)return[el('div',{class:'line tsum'},el('span',{},nm),el('b',{},'× '+x.q),el('span',{class:'wc'},...ls.map(o=>el('i',{},o.staffName,q(o)))))];
         const on=S.ie?.k===ieKey(ls[0]);
         return[el('div',{class:'line tsum ie'},el('span',{class:'ienm'},el('button',{class:'iepen','aria-label':'تعديل للجميع: '+nm,title:'تعديل للجميع','aria-expanded':String(on&&S.ie.w==='*'),onclick:()=>ieOpen(ls[0],'*')},navIcon('pen')),el('span',{},nm)),el('b',{},'× '+x.q),
           el('span',{class:'wc'},...ls.map(o=>el('button',{class:'iechip'+(on&&S.ie.w===o.staffId?' on':''),'aria-expanded':String(on&&S.ie.w===o.staffId),onclick:()=>ieOpen(o,o.staffId)},o.staffName,q(o))))),on?ieForm(ls):null];
       }),
       el('details',{style:'margin-top:8px'},el('summary',{class:'mut'},'من طلب ماذا'),...[...os].sort((a,b)=>a.staffName.localeCompare(b.staffName,'ar')).map(o=>el('div',{class:'line'},el('span',{},o.staffName),el('span',{class:'mut'},o.qty+' × '+o.item+(o.note?' — '+o.note:'')))))));
   }
-  if(S.admin)for(const[name,os]of Object.entries(by)){const card=contactCard(name,os);if(card)out.push(card)}
+  if(ed)for(const[name,os]of Object.entries(by)){const card=contactCard(name,os);if(card)out.push(card)}
   if(txt){const ta=el('textarea',{readonly:true,value:txt.trim()});out.push(el('div',{class:'card'},el('h2',{},'نص جاهز للإرسال للمطعم'),ta,el('button',{class:'btn',style:'margin-top:8px',onclick:()=>share(ta.value)},'📤 مشاركة / نسخ')))}
   return out;
 }
@@ -200,15 +202,15 @@ function rToday(){
       ...restSummary(O).map(x=>fr('sum',foldCard('emp',x))),...[cur_.length||O.length?null:fr('sum',el('p',{class:'mut'},'لا توجد طلبات حتى الآن.')),fr('miss',missCard(cur_)),lv].filter(Boolean));
     return c;
   }
-  const step=dayStep();
-  c.append(stepBar(step),...[trCard(),cuToday(O),crCard()].filter(Boolean),fr('mode',voteCenter()),...[
-    section('before','⏰ قبل الطلب: الإغلاق والأصناف وسجل التصويت',false,()=>[closeCard(),stockAdmin(),lv,auditCard()]),
+  const step=dayStep(),T=canDo('time'),Y=canDo('day'),V=canDo('deliver'),M=canDo('pay');
+  c.append(stepBar(step),...[trCard(),cuToday(O),crCard()].filter(Boolean),...[Y?fr('mode',voteCenter()):null,
+    Y||T?section('before','⏰ قبل الطلب: الإغلاق والأصناف وسجل التصويت',false,()=>[T?closeCard():null,T&&!Y?extendBtn():null,Y?stockAdmin():null,lv,Y?auditCard():null]):null,
     section('during','🧺 أثناء الطلب: الحالات والملخص',step==='during',()=>[
-      el('button',{class:'btn',style:'margin-bottom:12px',onclick:()=>closed()?saveCfg({closed:false,openDay:key}):saveCfg({closed:true})},closed()?'🔓 إعادة فتح الطلبات':'🔒 إغلاق الطلبات'),
-      statusBoard(),...restSummary(O),O.length?cuPick(O):null,cur_.length?null:el('p',{class:'mut'},'لا توجد طلبات حتى الآن.'),missCard(cur_),cur_.length?delCard(cur_):null]),
-    section('after','🍽️ بعد الوصول: التوصيل والأسعار والإنهاء',step==='after'||step==='finish',()=>[
-      O.length?el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:sendArrived},'📣 وصل الطلب'):null,pickupCard(),feeCard(O),O.length?priceCard(O):null,cur_.length?amountsBox(amountsText(O)):null,finishBtn(O)]),
-    section('pay','💳 السداد',step==='pay',()=>[fareCard(O),payToday(O)])].map(x=>fr('steps',x)),...[who,offHit(O)].filter(Boolean),fr('dash',dashCard()));
+      T?el('button',{class:'btn',style:'margin-bottom:12px',onclick:()=>closed()?saveCfg({closed:false,openDay:key}):saveCfg({closed:true})},closed()?'🔓 إعادة فتح الطلبات':'🔒 إغلاق الطلبات'):null,
+      Y?statusBoard():null,...restSummary(O),O.length&&V?cuPick(O):null,cur_.length?null:el('p',{class:'mut'},'لا توجد طلبات حتى الآن.'),missCard(cur_),cur_.length&&Y?delCard(cur_):null]),
+    Y||V?section('after','🍽️ بعد الوصول: التوصيل والأسعار والإنهاء',step==='after'||step==='finish',()=>[
+      O.length&&V?el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:sendArrived},'📣 وصل الطلب'):null,V?pickupCard():null,Y?feeCard(O):null,O.length&&Y?priceCard(O):null,cur_.length&&Y?amountsBox(amountsText(O)):null,Y?finishBtn(O):null]):null,
+    M||(V&&fareCard(O))?section('pay','💳 السداد',step==='pay',()=>[V?fareCard(O):null,M?payToday(O):null]):null].filter(Boolean).map(x=>x.dataset.f?x:fr('steps',x)),...[who,offHit(O)].filter(Boolean),M?fr('dash',dashCard()):'');
   return c;
 }
 
@@ -264,7 +266,7 @@ function voteCenter(){
   else if(S.weekend)c.append(el('div',{class:'vnow'},'اليوم عطلة'),el('div',{class:'mut'},'لا يفتح التصويت تلقائياً في أيام العطلة.'));
   else c.append(el('div',{class:'vnow'},'كل المطاعم متاحة'));
   if(S.cfg.closeAt&&!closed())c.append(el('div',{class:'mut',style:'margin-top:6px'},'يُغلق الطلب الساعة '+S.cfg.closeAt));
-  if(!voting()&&!tied()){const x=extendBtn();if(x)c.append(row(x))}
+  if(canDo('time')&&!voting()&&!tied()){const x=extendBtn();if(x)c.append(row(x))}
   const tm=S.plan?.[tomorrow()];
   if(tm)c.append(el('div',{class:'banner note vplan'},el('span',{},el('span',{},'المحفوظ للغد'),': ',el('span',{},MODES[tm.mode]),tm.rest?' · '+restName(tm.rest):''),b('إلغاء',()=>sendPlan({day:tomorrow(),mode:'auto'},'يعمل الغد بالجدول المعتاد ✓'))));
   c.append(el('details',{class:'vedit',open:S.op.vp||false,ontoggle:e=>{if(S.op.vp===e.target.open)return;S.op.vp=e.target.open;render()}},el('summary',{},'✏️ تغيير قرار اليوم أو تجهيز الغد'),S.op.vp?planForm():null));
@@ -509,6 +511,36 @@ function rMe(){
 // ---------- الإدارة ----------
 const rPay=()=>el('div',{},fr('claims',claimsCard()),fr('bal',balCard()),fr('txn',txnCard()),fr('wallet',walletCard()));
 const rMRest=()=>el('div',{},fr('list',el('h2',{},'المطاعم والأصناف')),fr('list',el('p',{class:'mut'},'اكتب كل صنف في سطر بهذا الشكل: اسم الصنف | السعر')),...[...S.rest].sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(r=>fr('list',rc(r))),fr('new',rc(null)),fr('sug',sugAdmin()));
+// المسؤولون والمفوضون: مالك التطبيق يعيّن المسؤول الرئيسي، والمسؤول الرئيسي يعيّن المفوضين وصلاحياتهم
+function rAdmins(){
+  const by=id=>S.staff.find(s=>s.id===id),own=by(S.owner),mn=by(S.mainId),D=S.staff.filter(s=>s.admin&&s.id!==S.owner&&s.id!==S.mainId).sort((a,b)=>a.name.localeCompare(b.name,'ar')),
+    rest=S.staff.filter(s=>!s.admin).sort((a,b)=>a.name.localeCompare(b.name,'ar')),c=el('div'),opt=s=>el('option',{value:s.id},s.name);
+  const run=async(b,a,p,msg,after)=>{b.disabled=true;try{await call(a,p);after?.();await reload(true);toast(msg);render()}catch(e){b.disabled=false;fail(e)}};
+  const top=el('div',{class:'card'},own?el('div',{class:'adrow'},el('b',{},own.name),el('span',{class:'mut'},mn?'مالك التطبيق':'مالك التطبيق، والمسؤول الرئيسي لهذا المكتب')):null,mn?el('div',{class:'adrow'},el('b',{},mn.name),el('span',{class:'mut'},'المسؤول الرئيسي لهذا المكتب')):null);
+  if(isOwner()&&own){
+    const sel=el('select',{'aria-label':'المسؤول الرئيسي الجديد'},el('option',{value:''},'— اختر —'),...(mn?[el('option',{value:own.id},'تعيين نفسي')]:[]),...S.staff.filter(s=>s.id!==S.owner&&s.id!==S.mainId).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(opt));
+    top.append(el('details',{class:'adchg'},el('summary',{},'تغيير المسؤول الرئيسي'),sel,mn?el('p',{class:'mut'},'يبقى المسؤول السابق مفوَّضاً بكل الصلاحيات، ويمكنك تعديلها بعد ذلك.'):null,
+      el('button',{class:'btn pri',onclick:e=>{if(!sel.value)return toast('اختر الموظف');if(confirm('تغيير المسؤول الرئيسي لهذا المكتب؟'))run(e.currentTarget,'setMain',{id:sel.value},'تم التغيير ✓',()=>{S.adP=null})}},'حفظ')));
+  }
+  c.append(top);
+  let P=S.adP;if(P&&(!by(P.id)||P.id===S.owner||P.id===S.mainId))P=S.adP=null;
+  if(!P&&D.length)P=S.adP={id:D[0].id};
+  const box=el('div',{class:'card'},el('h2',{},'المفوضون'));
+  if(D.length)box.append(el('div',{class:'adtabs'},...D.map(s=>el('button',{class:'chip'+(P?.id===s.id?' on':''),'aria-pressed':String(P?.id===s.id),onclick:()=>{S.adP={id:s.id};render()}},el('b',{},s.name),el('span',{class:'mut'},(s.perms||PERMS).length+' / '+PERMS.length)))));
+  else if(!P)box.append(el('p',{class:'mut'},'لا يوجد مفوضون بعد. يدير المسؤول الرئيسي كل شيء.'));
+  if(P){
+    const s=by(P.id),was=s.admin?s.perms||PERMS.map(x=>x[0]):[],L=P.list??=[...was],dirty=!s.admin||PERMS.some(([k])=>L.includes(k)!==was.includes(k));
+    box.append(el('h3',{class:'adh'},el('span',{},s.admin?'صلاحيات':'تفويض'),' ',el('span',{},s.name)),...PERMS.map(([k,n,d])=>{const on=L.includes(k);
+      return el('button',{class:'swrow',role:'switch','aria-checked':String(on),id:'sw-'+k,onclick:()=>{P.list=on?L.filter(x=>x!==k):[...L,k];render();document.getElementById('sw-'+k)?.focus({preventScroll:true})}},el('span',{},el('b',{},n),el('span',{class:'mut'},d)),el('i',{class:'swt','aria-hidden':'true'}))}));
+    if(!s.hasPin)box.append(el('div',{class:'banner bad'},'ليس لهذا الموظف كلمة سر. عيّنها من «الأشخاص» ليتمكن من الدخول.'));
+    box.append(el('button',{class:'btn pri',disabled:!dirty,onclick:e=>L.length?run(e.currentTarget,'setAdmin',{id:s.id,on:true,perms:L},'حُفظت الصلاحيات ✓',()=>{S.adP={id:s.id}}):toast('اختر صلاحية واحدة على الأقل')},'حفظ الصلاحيات'),
+      s.admin?el('button',{class:'btn danger',onclick:e=>confirm('إلغاء تفويض هذا الموظف؟ يعود موظفاً عادياً.')&&run(e.currentTarget,'setAdmin',{id:s.id,on:false},'أُلغي التفويض ✓',()=>{S.adP=null})},'إلغاء التفويض'):el('button',{class:'btn',onclick:()=>{S.adP=null;render()}},'إلغاء'));
+  }
+  c.append(box);
+  if(rest.length&&(!P||by(P.id).admin))c.append(el('div',{class:'card'},el('h2',{},'إضافة مفوض'),el('select',{'aria-label':'اختر الموظف',onchange:e=>{if(e.target.value){S.adP={id:e.target.value};render()}}},el('option',{value:''},'— اختر الموظف —'),...rest.map(opt))));
+  c.append(el('p',{class:'mut'},'المسؤول الرئيسي يعيّن المفوضين ويدير إعدادات المكتب. ومالك التطبيق وحده يعيّن المسؤول الرئيسي.'));
+  return c;
+}
 const rPeople=()=>el('div',{},fr('req',reqCard()),fr('staff',el('div',{id:'staff'},rStaff())),boss()?fr('visits',visitsCard()):null);
 function alertsCard(){
   const D=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],g=S.cfg;
@@ -524,6 +556,7 @@ function rSystem(){
   if(S.code&&!S.owner)c.append(fr('owner',ownerCard()));
   c.append(fr('cur',el('div',{class:'card'},el('h2',{},'العملة'),el('label',{style:'margin-top:0'},'رمز العملة (اختياري)'),el('input',{type:'text',maxlength:8,placeholder:'₺',value:S.cfg.cur||'',onchange:e=>saveCfg({cur:e.target.value.trim()})}),el('div',{class:'mut',style:'margin-top:6px'},'يظهر بجانب كل المبالغ في التطبيق.'))),
     fr('sched',scheduleCard())||'',fr('alerts',alertsCard()),fr('qs',section('qs','😄 أسئلة اليوم',false,()=>[rQs()])));
-  if(boss()){if(S.owner)c.append(fr('owner',ownerCard()));c.append(fr('code',codeCard()),fr('alog',auditLogCard()))}
+  if(isOwner()){if(S.owner)c.append(fr('owner',ownerCard()));c.append(fr('code',codeCard()))}
+  if(boss())c.append(fr('alog',auditLogCard()));
   return c;
 }

@@ -11,7 +11,7 @@ window.THEME=(()=>{
   return{get:()=>t,set:v=>{t=v;try{localStorage.setItem('theme',v)}catch{}paint()}};
 })();
 </script>
-<script src="i18n.js?v=67"></script>
+<script src="i18n.js?v=69"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -175,7 +175,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=67">
+<link rel="stylesheet" href="lamma-brand.css?v=69">
 </head>
 <body>
 <main>
@@ -186,12 +186,12 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=67"></script>
-<script src="pages.js?v=67"></script>
-<script src="couriers.js?v=67"></script>
-<script src="track.js?v=67"></script>
-<script src="messages.js?v=67"></script>
-<script src="layout.js?v=67"></script>
+<script src="home.js?v=69"></script>
+<script src="pages.js?v=69"></script>
+<script src="couriers.js?v=69"></script>
+<script src="track.js?v=69"></script>
+<script src="messages.js?v=69"></script>
+<script src="layout.js?v=69"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -280,10 +280,14 @@ function lockOut(){if(S.admin)return;S.prev=false;wipe();render()}
 function restoreMe(){if(!S.auth)return;S.me=S.auth.id;S.pin=S.auth.pin;S.pick=false;try{localStorage.setItem('me',S.me)}catch{}}
 // صاحب الحساب مسؤول (أو دخل بكلمة سر الإدارة)
 const mgr=()=>!!S.code||(!!S.auth&&!!S.canAdmin);
+// صلاحيات المفوَّض. S.perms فارغة (null) لمالك التطبيق والمسؤول الرئيسي: كل شيء. الخادم يفحصها أيضاً في كل عملية
+const PERMS=[['time','وقت الطلب','الإغلاق والفتح والتمديد'],['day','طلب اليوم','المطعم والأصناف والأسعار والإنهاء'],['deliver','التوصيل','المندوبون والتتبّع ووصول الطلب'],['pay','المدفوعات','تسجيل السداد والمستحقات'],['rests','المطاعم','المطاعم وقوائمها ومقترحاتها'],['staff','الموظفون','الحسابات الجديدة وكلمات السر'],['msgs','الرسائل','الرسائل والإعلان']];
+const canDo=(...k)=>mgr()&&(!!S.code||!S.perms||k.some(x=>S.perms.includes(x)));
+const ADM_TAB={today:['time','day','deliver','pay'],past:['pay']};
 // أدوات المسؤول تعمل تلقائياً في كل تبويب عدا «تقديم الطلب»، وفيه فقط عند العمل نيابة عن موظف
 function syncMode(){
-  if(!mgr())S.behalf=false;
-  const on=mgr()&&(!S.auth||!['order','dir','money','me'].includes(S.tab)||!!S.behalf);
+  if(!canDo('day'))S.behalf=false;
+  const on=mgr()&&(!S.auth||(!['order','dir','money','me'].includes(S.tab)&&(!ADM_TAB[S.tab]||canDo(...ADM_TAB[S.tab])))||!!S.behalf);
   if(on===!!S.admin)return;
   S.admin=on;S.logO=undefined;
   if(!on)restoreMe();
@@ -294,8 +298,9 @@ function setBehalf(on){
   if(on){S.me='';S.pin=''}else restoreMe();
   render();window.scrollTo(0,0);
 }
-// المسؤول الرئيسي: الحساب الرئيسي، أو الداخل بكلمة سر الإدارة للطوارئ
+// المسؤول الرئيسي للمكتب أو مالك التطبيق، أو الداخل بكلمة سر الإدارة للطوارئ
 const boss=()=>!!S.code||(S.admin&&!!S.boss);
+const isOwner=()=>!!S.code||(S.admin&&!!S.own); // مالك التطبيق وحده
 // إنهاء الدخول بكلمة سر الإدارة
 function leaveAdmin(){
   S.code='';S.emg=false;S.behalf=false;S.boss=false;S.va=S.cl=S.rq=S.al=S.acc=S.sdraft=null;S.logO=undefined;
@@ -305,8 +310,8 @@ function leaveAdmin(){
 }
 // ربط الحساب الرئيسي أو نقله (يتطلب كلمة سر الإدارة)
 function ownerCard(){
-  const own=S.staff.find(s=>s.id===S.owner),c=el('div',{class:'card',id:'owner'},el('h2',{},'👑 الحساب الرئيسي'),
-    own?el('p',{},el('b',{},own.name)):el('p',{class:'mut'},'لم يُربط حساب رئيسي بعد. اختر حسابك لتدخل الإدارة به دون كلمة سر الإدارة.'));
+  const own=S.staff.find(s=>s.id===S.owner),c=el('div',{class:'card',id:'owner'},el('h2',{},'👑 مالك التطبيق'),
+    own?el('p',{},el('b',{},own.name)):el('p',{class:'mut'},'لم يُربط حساب المالك بعد. اختر حسابك لتدخل الإدارة به دون كلمة سر الإدارة.'));
   if(!S.code){c.append(el('p',{class:'mut'},'لنقله إلى حساب آخر ادخل بكلمة سر الإدارة (دخول الطوارئ).'));return c}
   const sel=el('select',{style:'width:100%'},el('option',{value:''},'— اختر الحساب —'),...[...S.staff].sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(s=>el('option',{value:s.id},s.name)));
   const mk=ph=>el('input',{type:'password',inputmode:'numeric',maxlength:6,placeholder:ph,autocomplete:'new-password',style:'margin-top:8px'});
@@ -314,25 +319,25 @@ function ownerCard(){
   const btn=el('button',{class:'btn pri',onclick:async()=>{
     const id=sel.value,v=nd(a.value.trim());
     if(!id)return toast('اختر الحساب');
-    if(!/^\d{6}$/.test(v))return toast('رمز الحساب الرئيسي 6 أرقام');
+    if(!/^\d{6}$/.test(v))return toast('رمز مالك التطبيق 6 أرقام');
     if(v!==nd(b.value.trim()))return toast('الرمزان غير متطابقين');
-    if(!confirm('ربط هذا الحساب كمسؤول رئيسي؟'))return;
+    if(!confirm('ربط هذا الحساب مالكاً للتطبيق؟'))return;
     btn.disabled=true;
     try{
       await call('setOwner',{id,newPin:v});
       // الدخول بالحساب المربوط مباشرة
-      S.me=id;S.auth={id,pin:v};setPin(v);saveAuth();S.code='';S.boss=true;S.canAdmin=true;S.behalf=false;
+      S.me=id;S.auth={id,pin:v};setPin(v);saveAuth();S.code='';S.boss=S.own=true;S.canAdmin=true;S.behalf=false;
       try{localStorage.setItem('me',id);localStorage.removeItem('ac')}catch{}
-      await reload(true);render();toast('تم ربط الحساب الرئيسي ✓');
+      await reload(true);render();toast('تم ربط الحساب ✓');
     }catch(e){btn.disabled=false;fail(e)}
-  }},own?'نقل الحساب الرئيسي':'ربط الحساب');
+  }},own?'نقل ملكية التطبيق':'ربط الحساب');
   c.append(sel,a,b,btn);return c;
 }
 // سُحبت الصلاحية: خروج فوري من وضع الإدارة ومسح ما حُمّل بصفة مسؤول
 function dropAdmin(){
   if(S.code||(!S.admin&&!S.canAdmin))return;
   try{localStorage.removeItem('snap')}catch{}
-  Object.assign(S,{admin:false,behalf:false,canAdmin:false,boss:false,tab:'order',atab:'rest',va:null,cl:null,rq:null,al:null,sdraft:null,draft:{},votes:[],notifs:[],logO:undefined,cart:[],edit:0,_j:''});
+  Object.assign(S,{admin:false,behalf:false,canAdmin:false,boss:false,own:false,perms:null,adP:null,tab:'order',atab:'rest',va:null,cl:null,rq:null,al:null,sdraft:null,draft:{},votes:[],notifs:[],logO:undefined,cart:[],edit:0,_j:''});
   restoreMe();toast('أُلغيت صلاحية الإدارة لهذا الحساب');render();reload(true).catch(()=>{});
 }
 // دخول ناجح: يُحفظ على الجهاز
@@ -499,7 +504,7 @@ function setBadges(list,staff){
   if(sig===badgeSig)return;badgeSig=sig;
   document.querySelectorAll('.adm-ic').forEach(x=>x.remove());
   badgeMap=new Map();
-  for(const a of list||[])for(const n of[a.name,a.en])if(n)badgeMap.set(n.trim(),a.main);
+  for(const a of list||[])for(const n of[a.name,a.en])if(n)badgeMap.set(n.trim(),a.own?2:a.main?1:0);
   // كل الأسماء بالأطول أولاً، حتى لا يُطابَق اسم مسؤول داخل اسم موظف أطول منه
   const all=[...new Set([...badgeMap.keys(),...(staff||[]).flatMap(s=>[s.name,s.en]).filter(Boolean).map(n=>n.trim())])].sort((a,b)=>b.length-a.length);
   badgeRe=badgeMap.size?new RegExp('(?<![\\p{L}\\p{N}])(?:'+all.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}])','gu'):null;
@@ -529,14 +534,14 @@ function badgeText(t){
     const end=m.index+m[0].length;
     if(end===t.nodeValue.length&&t.nextSibling?.classList?.contains('adm-ic'))continue;
     const main=badgeMap.get(m[0]),i=document.createElement('span');
-    i.className='ic adm-ic';i.title=main?'المسؤول الرئيسي':'مسؤول مفوَّض';i.style.marginInlineStart='4px';
+    i.className='ic adm-ic';i.title=main===2?'مالك التطبيق':main?'المسؤول الرئيسي':'مسؤول مفوَّض';i.style.marginInlineStart='4px';
     i.innerHTML=EMO_ICONS[main?'👑':'🛡'];
     const rest=end<t.nodeValue.length?t.splitText(end):t.nextSibling;
     t.parentNode.insertBefore(i,rest);
   }
 }
 new MutationObserver(ms=>ms.forEach(m=>m.type==='childList'?m.addedNodes.forEach(badge):badge(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true});
-function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;S.layout=d.layout||{};window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.none=!!d.none;if(d.sch){S.sch=d.sch;S.plan=d.plan||{}}S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.main=!!d.main;S.owner=d.owner||'';S.fav=d.fav||null;if(d.me)S.meInfo=d.me;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
+function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;S.layout=d.layout||{};window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.none=!!d.none;if(d.sch){S.sch=d.sch;S.plan=d.plan||{}}S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.own=!!d.own;S.perms=Array.isArray(d.perms)?d.perms:null;S.main=!!d.main;S.owner=d.owner||'';S.mainId=d.mainId||'';S.fav=d.fav||null;if(d.me)S.meInfo=d.me;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
 async function W(a,p,msg){try{const d=await call(a,p);if(msg)toast(msg);if(d&&d.rest)apply(d);else await reload(true);return true}catch(e){fail(e);if(e&&/رمز غير صحيح/.test(e.message))forgetPin();return false}}
 const saveCfg=p=>W('saveCfg',{cfg:{date:key,...p}}); // يُرسل ما تغيّر فقط
 
@@ -593,7 +598,7 @@ async function runGo(){
     S.goAsked='';
     if(k==='bell'){S.go=null;reload(true).catch(()=>{});openBell();return}
     if(t.adm){
-      if(!mgr()){S.go=null;return}
+      if(!mgr()||!canTab(t.adm)){S.go=null;return}
       S.behalf=false;S.tab=t.adm;if(t.sec)S.op['t'+t.sec]=true;S.cl=null;S.acc=null;S.rq=null;S.va=null;
     }else{
       if(S.behalf)setBehalf(false);
@@ -664,7 +669,7 @@ function refresh(){const f=document.activeElement;if(f&&(f.tagName==='TEXTAREA'|
 
 async function submit(){
   const st=S.staff.find(s=>s.id===S.me);if(!S.cart.length)return;
-  if(await W('saveOrder',{staffId:S.me,staffName:st?st.name:'',lines:S.cart,pin:S.pin},'تم حفظ طلبك ✓')){S.cart=[];S.edit=0;S.logO=undefined;render()}
+  if(await W('saveOrder',{staffId:S.me,staffName:st?st.name:'',lines:S.cart,pin:S.pin},'تم حفظ طلبك ✓')){S.cart=[];S.edit=0;S.logO=undefined;S.svAt=Date.now();render()}
 }
 function pinCard(){
   const st=S.staff.find(s=>s.id===S.me);
@@ -739,12 +744,16 @@ async function remindPay(){
     await notify('pay',{ids:r.ids||[]});
   }catch(e){toast((e&&e.message)||'خطأ')}
 }
+// حركات صفحة الطلب. الصفحة تُرسم من جديد عند كل ضغطة، فتُكمل الحركة من حيث وصلت ولا تبدأ مرة أخرى
+const mo=(n,at,ms)=>{const t=Date.now()-(at||0);return t<ms?{class:' '+n,style:';animation-delay:-'+t+'ms'}:{class:'',style:''}};
 function rOrder(){
+  if(S.cart.length&&S.dkN===0)S.dkAt=Date.now(); // أول صنف
+  S.dkN=S.cart.length;
   const c=el('div',{id:'order-form'});
   if(!S.staff.length){c.append(el('p',{class:'mut'},'لم تتم إضافة أسماء الموظفين بعد. أضفهم من «الأشخاص».'));return c}
   const staff=[...S.staff].sort((a,b)=>a.name.localeCompare(b.name,'ar'));
   const who=!S.pick&&staff.find(s=>s.id===S.me);
-  if(S.auth&&mgr()&&!S.behalf)c.append(el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:()=>setBehalf(true)},'👥 العمل نيابة عن موظف'));
+  if(S.auth&&canDo('day')&&!S.behalf)c.append(el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:()=>setBehalf(true)},'👥 العمل نيابة عن موظف'));
   c.append(...who?(S.auth&&!S.admin&&!S.prev?[]:[whoBar(who)]):[el('label',{},'اسمك'),el('select',{onchange:e=>{S.pick=false;S.me=e.target.value;S.notifs=[];S.pin=pins[S.me]||'';S.cart=[];S.edit=0;try{localStorage.setItem('me',S.me)}catch{}render();reload().catch(()=>{})}},el('option',{value:''},'— اختر اسمك —'),...staff.map(s=>el('option',{value:s.id,selected:s.id===S.me},s.name)))]);
   if(closed())c.append(el('div',{class:'banner bad',style:'margin-top:12px'},S.auto&&S.none?'🚫 لا يوجد غداء اليوم':S.auto&&!manual()&&S.weekend?'🔒 اليوم عطلة، الطلبات مغلقة':S.auto&&!manual()?'🔒 أُغلق استقبال الطلبات تلقائياً الساعة '+S.cfg.closeAt:'🔒 تم إغلاق استقبال الطلبات لليوم',S.admin?el('div',{class:'mut',style:'margin-top:2px'},'بصفتك مسؤولاً يمكنك إضافة الطلبات وتعديلها وإلغاؤها رغم الإغلاق.'):null));
   else if(S.cfg.closeAt&&S.cfg.openDay!==key){const x=cdInfo(),soon=x&&x.mins>0&&x.mins<=30;c.prepend(el('div',{id:'cdb',class:'banner '+(soon?'bad':'note'),style:'margin-bottom:12px'},el('b',{},tabIcon('clock'),' سيتم إغلاق استقبال الطلبات اليوم الساعة '+S.cfg.closeAt),el('div',{class:'mut',style:'margin-top:2px'},'بعد هذا الوقت لن يمكن إضافة الطلبات أو تعديلها أو إلغاؤها. ',el('b',{id:'cd'},cdTxt()))))}
@@ -759,7 +768,7 @@ function rOrder(){
   const rec=S.orders.find(o=>o.staffId===S.me),mine=rec&&openL(rec).length?rec:null,hasDone=!!rec&&lns(rec).some(l=>l.done);
   if(mine&&!S.edit){
     const t=ordTotal({lines:openL(mine)}),lk=!S.admin&&!hasDone&&(mine.paid!=null||!!mine.claim);
-    c.append(el('div',{class:'card',style:'margin-top:14px'},el('h2',{},'✅ طلبك الحالي'),
+    const sv=mo('saved',S.svAt,400);c.append(el('div',{class:'card'+sv.class,style:'margin-top:14px'+sv.style},el('h2',{},'✅ طلبك الحالي'),
       pickupLine(),
       ...openL(mine).map(l=>el('div',{class:'line'},el('span',{},lineTxt(l)),el('span',{class:'mut'},l.rn))),
       openL(mine).some(l=>isOff(l.rid,l.item))?el('div',{class:'banner bad',style:'margin-top:8px'},'⚠️ أحد أصناف طلبك نفد اليوم، عدّل طلبك'):null,
@@ -797,17 +806,20 @@ function rOrder(){
           const l=ls[ls.length-1];if(!l)return;
           if((l.qty||1)>1)l.qty--;else S.cart.splice(S.cart.indexOf(l),1);
         }
+        S.pr={k:r.id+'|'+it.n+'|'+d,at:Date.now()};
         render();
       };
+      const pr=(it,d)=>S.pr?.k===r.id+'|'+it.n+'|'+d?mo('rel',S.pr.at,160):{class:'',style:''};
       c.append(el('div',{class:'items'},...r.items.map(it=>{
+        const p1=pr(it,-1),p2=pr(it,1);
         const off=isOff(r.id,it.n),q=off?0:qOf(r.id,it.n),f=S.cart.find(l=>l.rid===r.id&&l.item===it.n);
         return el('div',{class:'item'+(q?' on':'')+(off?' off':'')},
           el('div',{class:'nm'},it.n,' ',favBtn(r.id,it.n)),
           off?el('small',{},'نفد اليوم'):(it.p?el('small',{},money(it.p)):null),
           off?null:el('div',{class:'step'},
-            el('button',{class:'sb',disabled:!q,'aria-label':'إنقاص',onclick:()=>bump(it,-1)},tabIcon('remove')),
+            el('button',{class:'sb'+p1.class,style:p1.style,disabled:!q,'aria-label':'إنقاص',onclick:()=>bump(it,-1)},tabIcon('remove')),
             el('b',{class:'sq'},q),
-            el('button',{class:'sb','aria-label':'زيادة',onclick:()=>bump(it,1)},tabIcon('add'))),
+            el('button',{class:'sb'+p2.class,style:p2.style,'aria-label':'زيادة',onclick:()=>bump(it,1)},tabIcon('add'))),
           q&&f?el('input',{class:'nt',type:'text',maxlength:120,placeholder:'ملاحظة (اختياري)',value:f.note||'',oninput:e=>{f.note=e.target.value.trim();draftSync()}}):null);
       })));
     }
@@ -821,7 +833,8 @@ function rOrder(){
   if(S.edit)c.append(el('button',{class:'btn',style:'margin-top:8px',onclick:()=>{S.edit=0;S.cart=[];render()}},'إلغاء التعديل'));
   if(S.cart.length){
     const n=S.cart.reduce((a,l)=>a+(l.qty||1),0),t=S.cart.reduce((a,l)=>a+(l.price||0)*(l.qty||1),0);
-    c.append(el('div',{class:'dock'},el('div',{},el('b',{},tabIcon('basket'),' '+n+' صنف'),t?el('div',{class:'mut'},money(t)+' (تقديري)'):null),el('button',{class:'btn vc',onclick:()=>$('#cart')?.scrollIntoView({behavior:'smooth',block:'start'})},tabIcon('basket'),' عرض الطلب'),el('button',{class:'btn pri',onclick:submit},tabIcon('check'),' ',S.edit?'تحديث الطلب':'تأكيد الطلب')));
+    const dk=mo('dkin',S.dkAt,250);
+    c.append(el('div',{class:'dock'+dk.class,style:dk.style},el('div',{},el('b',{},tabIcon('basket'),' '+n+' صنف'),t?el('div',{class:'mut'},money(t)+' (تقديري)'):null),el('button',{class:'btn vc',onclick:()=>$('#cart')?.scrollIntoView({behavior:'smooth',block:'start'})},tabIcon('basket'),' عرض الطلب'),el('button',{class:'btn pri',onclick:submit},tabIcon('check'),' ',S.edit?'تحديث الطلب':'تأكيد الطلب')));
   }
   return c;
 }
@@ -1378,7 +1391,7 @@ function rDir(){
   const top=el('div',{},inpQ);
   const sort=el('select',{style:'width:100%;margin-top:8px',onchange:e=>{F.sort=e.target.value;draw()}},...[['','الترتيب الأصلي'],['up','السعر: من الأرخص'],['down','السعر: من الأغلى']].map(([v,n])=>el('option',{value:v},n)));
   sort.value=F.sort;
-  c.append(...[chips,top,sort,mgr()?el('button',{class:'btn',style:'margin-top:8px',onclick:()=>{goTab('mrest')}},'✏️ تعديل المطاعم'):null,out].filter(Boolean).map(x=>fr('list',x)));
+  c.append(...[chips,top,sort,canDo('rests')?el('button',{class:'btn',style:'margin-top:8px',onclick:()=>{goTab('mrest')}},'✏️ تعديل المطاعم'):null,out].filter(Boolean).map(x=>fr('list',x)));
   draw();
   return withSug(c);
 }
@@ -1453,7 +1466,7 @@ function rAdmin(){
     if(!locked())c.append(el('div',{class:'card'},el('h2',{},'🛡️ الإدارة'),el('p',{class:'mut'},'هذا القسم للمسؤولين فقط.')));
     if(!locked()&&!S.emg){c.append(el('button',{class:'btn sm',style:'display:block;margin:8px auto',onclick:()=>{S.emg=true;render()}},'دخول الطوارئ'));return c}
     const pw=el('input',{type:'password',placeholder:'الرمز السري للإدارة'});
-    c.append(el('div',{class:'card'},el('h2',{},'🔐 دخول الطوارئ'),el('p',{class:'mut'},'بكلمة سر الإدارة، للربط الأول أو عند نسيان رمز الحساب الرئيسي.'),pw,el('button',{class:'btn pri',onclick:async()=>{
+    c.append(el('div',{class:'card'},el('h2',{},'🔐 دخول الطوارئ'),el('p',{class:'mut'},'بكلمة سر الإدارة، للربط الأول أو عند نسيان مالك التطبيق رمزه.'),pw,el('button',{class:'btn pri',onclick:async()=>{
       try{if(await call('check',{code:pw.value})){S.code=pw.value;S.emg=false;S.tab='today';try{localStorage.setItem('ac',S.code)}catch{}toast('تم الدخول ✓');await reload(true).catch(()=>{});render()}else toast('الرمز غير صحيح')}catch(e){toast((e&&e.message)||'خطأ')}}},'دخول')));
     return c;
   }
@@ -1583,7 +1596,7 @@ async function loadDash(){
   if(S.dash===q&&S.tab==='today'&&JSON.stringify(q.d)+q.err!==before)render();
 }
 // تحديث تلقائي كل دقيقة ما دامت اللوحة ظاهرة
-setInterval(()=>{if(S.admin&&S.tab==='today'&&!document.hidden)loadDash()},60000);
+setInterval(()=>{if(S.admin&&canDo('pay')&&S.tab==='today'&&!document.hidden)loadDash()},60000);
 function dashCard(){
   const q=S.dash;
   if(!q||(!q.busy&&Date.now()-q.at>30000))loadDash();
@@ -1704,22 +1717,17 @@ function rStaff(){
     // الحالة من الخادم دائماً، لا من المسودة المحفوظة
     if(s&&s.id)s={...s,...(({hasPin,push,admin}={})=>({hasPin,push,admin}))(S.staff.find(x=>x.id===s.id))};
     const r={id:s?s.id:'',i,reset:!!(s&&s.reset),s:s||{}};
-    const isAdm=!!(r.id&&s.admin),locked_=isAdm&&!boss(),own=!!r.id&&r.id===S.owner; // حساب مسؤول لا يعدّله إلا الرئيسي
+    const own=!!r.id&&r.id===S.owner,isAdm=!!(r.id&&s.admin),mn=isAdm&&!own&&r.id===S.mainId,locked_=isAdm&&(!boss()||(own&&!isOwner())); // حساب مسؤول لا يعدّله إلا الرئيسي
     if(locked_){i.value=(S.staff.find(x=>x.id===r.id)||s).name;i.disabled=true;r.reset=false}
     const rb=s&&s.hasPin&&!locked_&&!own?el('button',{class:'btn',title:'تصفير الرمز السري',onclick:()=>{r.reset=!r.reset;rb.replaceChildren(ic(r.reset?'سيُصفَّر ✓':'🔑 تصفير'));keep()}},r.reset?'سيُصفَّر ✓':'🔑 تصفير'):null;
     const w=el('div',{class:'line'},r.id?el('span',{title:s.push?'الإشعارات مفعّلة':'لم يفعّل الإشعارات'},s.push?'🔔':'🔕'):null,i,rb,r.id&&!locked_?el('button',{class:'btn',onclick:()=>{
       const inp=el('input',{type:'text',inputmode:'numeric',maxlength:6,placeholder:'4 إلى 6 أرقام'});
       const ov=modal(el('h2',{},'رمز مؤقت لـ '+s.name),el('p',{class:'mut'},'سيُطلب منه تغييره عند أول دخول.'),inp,el('button',{class:'btn pri',onclick:async()=>{try{await call('setPin',{id:r.id,newPin:nd(inp.value.trim())});s.hasPin=true;ov.remove();toast('تم حفظ الرمز ✓');reload().catch(()=>{})}catch(e){fail(e)}}},'حفظ الرمز'));
-    }},s.hasPin?'رمز مؤقت جديد':'⚠️ عيّن رمزاً'):null,locked_||own?null:el('button',{class:'btn danger',title:'حذف',onclick:()=>{row.remove();L.splice(L.indexOf(r),1);if(r.id)(S.gone??=new Set()).add(r.id);keep()}},'✕'));
-    const toggle=r.id&&boss()&&!own?el('button',{class:'btn sm'+(isAdm?' danger':''),onclick:async()=>{
-      const name=(S.staff.find(x=>x.id===r.id)||s).name;
-      if(!confirm(isAdm?'إلغاء صلاحية المسؤول من '+name+'؟':'منح '+name+' صلاحية مسؤول؟'))return;
-      toggle.disabled=true;
-      try{await call('setAdmin',{id:r.id,on:!isAdm});toast(isAdm?'أُلغيت الصلاحية ✓':!s.hasPin?'مُنحت الصلاحية. عيّن له رمزاً ليتمكن من الدخول':'مُنحت الصلاحية ✓');S.al=null;await reload(true);render()}catch(e){toggle.disabled=false;fail(e)}
-    }},isAdm?'إلغاء صلاحية المسؤول':'منح صلاحية مسؤول'):null;
+    }},s.hasPin?'رمز مؤقت جديد':'⚠️ عيّن رمزاً'):null,locked_||own||(mn&&!isOwner())?null:el('button',{class:'btn danger',title:'حذف',onclick:()=>{row.remove();L.splice(L.indexOf(r),1);if(r.id)(S.gone??=new Set()).add(r.id);keep()}},'✕'));
+    const toggle=r.id&&boss()&&!own&&(!mn||isOwner())?el('button',{class:'btn sm',onclick:()=>{S.adP=mn?null:{id:r.id};goTab('admins');window.scrollTo(0,0)}},isAdm?'الصلاحيات':'تفويض هذا الموظف'):null;
     const row=el('div',{style:'padding:4px 0;border-top:1px solid var(--bd)'},w,
       isAdm||toggle?el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:4px'},
-        el('b',{style:'color:var(--ac)'},own?'👑 المسؤول الرئيسي':isAdm?'🛡️ مسؤول مفوَّض':''),toggle||(own?null:el('span',{class:'mut'},'يديره المسؤول الرئيسي'))):null);
+        el('b',{style:'color:var(--ac)'},own?'👑 مالك التطبيق':mn?'👑 المسؤول الرئيسي':isAdm?'🛡️ مسؤول مفوَّض':''),toggle||(own||mn?null:el('span',{class:'mut'},'يديره المسؤول الرئيسي'))):null);
     w.style.borderTop='0';w.style.flexWrap='wrap';i.style.flex='1 1 200px'; // الاسم بعرض كامل على الهاتف
     // طي أزرار الشخص: يظهر الاسم فقط، والضغط عليه يفتح الحقل والأزرار. الموظف الجديد يبقى مفتوحاً
     if(r.id){

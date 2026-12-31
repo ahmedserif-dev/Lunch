@@ -27,7 +27,7 @@ function rHome(){
   {const t=S.home?.trip?.s<2&&trCard(),r=S.home?.crate&&!S.home.crate.v&&crCard();c.append(...[t,r].filter(Boolean))}
   const w=S.admin&&h.wait;
   if(w&&(w.pay||w.acc||w.pin))c.append(fr('wait',hcard(el('h2',{},'⏳ بانتظارك'),...[['pay','💳 بلاغات السداد',w.pay],['accounts','👤 حسابات جديدة',w.acc],['pinreqs','🔑 طلبات الرمز',w.pin]].filter(x=>x[2]).map(([k,n,v])=>hbtn(n+' ('+v+')',()=>goTo(k))))));
-  if(S.admin){
+  if(S.admin&&canDo('msgs')){
     const t=el('input',{type:'text',maxlength:200,placeholder:'نص الإعلان (اتركه فارغاً لحذفه)',value:h.ann?.t||''}),u=el('input',{type:'date',value:h.ann?.until||key}),n=el('input',{type:'checkbox'});
     c.append(fr('ann',el('details',{class:'card',style:'margin-top:14px'},el('summary',{},'📢 إدارة الإعلان'),t,el('label',{},'ينتهي في'),u,el('label',{class:'vck'},n,'أرسل إشعاراً أيضاً'),
       hbtn('حفظ الإعلان',()=>hsend({op:'ann',text:t.value,until:u.value,push:n.checked},'تم الحفظ ✓'),'btn pri'))));
@@ -38,8 +38,8 @@ function rHome(){
     c.append(fr('runner',hcard(el('h2',{},'🙋 من يستلم طلبية اليوم؟'),
       el('p',{class:'mut'},r?r.name+' يستلم طلبية اليوم، شكراً!':'خطوة صغيرة منك تُفرح الفريق كله.'),
       !r&&can?hbtn('أتطوع لاستلام الطلبية',()=>hsend({op:'take'}),'btn pri'):null,
-      r&&(r.id===S.me||S.admin)?hbtn(r.id===S.me?'تراجع':'إلغاء المتطوع',()=>hsend({op:'drop'})):null,
-      S.admin?el('select',{onchange:e=>e.target.value&&hsend({op:'take',who:e.target.value})},el('option',{value:''},'تغيير المتطوع…'),...S.staff.map(s=>el('option',{value:s.id},s.name))):null)));
+      r&&(r.id===S.me||(S.admin&&canDo('day','deliver')))?hbtn(r.id===S.me?'تراجع':'إلغاء المتطوع',()=>hsend({op:'drop'})):null,
+      S.admin&&canDo('day','deliver')?el('select',{onchange:e=>e.target.value&&hsend({op:'take',who:e.target.value})},el('option',{value:''},'تغيير المتطوع…'),...S.staff.map(s=>el('option',{value:s.id},s.name))):null)));
   }
   if(me&&h.q){
     const x=h.q,tot=x.n.reduce((a,b)=>a+b,0);

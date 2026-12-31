@@ -427,3 +427,23 @@ html[dir=ltr] .vtap::after{transform:rotate(-135deg)}
 .btn.sm,.emp .btn.sm,.iechip,.iepen{min-height:44px}.iepen{min-width:44px}
 .card summary:not(.emp>summary):not(.rst>summary){padding-block:9px;min-height:44px}
 .rst>summary{min-height:44px}
+
+/* حركات صفحة الطلب: ظهور شريط التأكيد، وضغطة + و −، وحفظ الطلب. قاعدة prefers-reduced-motion في index.html توقفها */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+.dock.dkin{animation:dkin 250ms var(--ease-out) backwards}@keyframes dkin{from{opacity:0;transform:translateY(100%)}}
+.sb{transition:transform 160ms var(--ease-out)}.sb.rel{animation:rel 160ms var(--ease-out) backwards}@keyframes rel{from{transform:scale(.92)}}
+.card.saved{animation:svin 250ms var(--ease-out) backwards}@keyframes svin{from{opacity:0;transform:translateY(8px)}}
+.card.saved h2 svg{animation:svic 300ms var(--ease-out) 80ms backwards}@keyframes svic{from{opacity:0;transform:scale(.9)}}
+
+/* المسؤولون والمفوضون */
+.adrow{display:flex;flex-direction:column;gap:2px;padding:8px 0}.adrow+.adrow,.adchg{border-top:1px solid var(--bd)}
+.adchg>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--ac);font-weight:600}
+.adtabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.adtabs .chip{display:flex;flex-direction:column;align-items:center;min-height:52px;min-width:104px}.adtabs .chip.on .mut{color:inherit}
+.adh~.btn{width:100%;margin-top:12px}
+.adh{margin:16px 0 4px;font-size:1.05rem}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid var(--bd);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.swrow>span{display:flex;flex-direction:column}
+.swt{flex:none;position:relative;width:48px;height:28px;border-radius:99px;background:#7F8B84;transition:background .15s}
+.swt::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.swrow[aria-checked=true] .swt{background:var(--ac)}.swrow[aria-checked=true] .swt::after{inset-inline-start:23px}
+@media (prefers-reduced-motion:reduce){.swt,.swt::after{transition:none}}

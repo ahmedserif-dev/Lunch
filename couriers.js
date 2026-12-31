@@ -19,8 +19,8 @@ const cuInfo=x=>[el('div',{class:'cunum',dir:'ltr'},x.phone),x.note?el('p',{clas
 function cuToday(O){
   if(!O.some(o=>openL(o).length))return null;
   const x=S.home?.courier;
-  if(x)return el('div',{class:'card cutop'},el('h2',{},cuIcon(),'مندوب اليوم: ',x.name),...cuInfo(x),cuActs(x),trLink(x),S.admin?el('button',{class:'cuchg',onclick:()=>openSec('during','cupick')},'تغيير المندوب'):null);
-  return S.admin&&closed()&&S.home?el('button',{class:'btn cuask',onclick:()=>openSec('during','cupick')},cuIcon(),'اختيار مندوب اليوم'):null;
+  if(x)return el('div',{class:'card cutop'},el('h2',{},cuIcon(),'مندوب اليوم: ',x.name),...cuInfo(x),cuActs(x),trLink(x),S.admin&&canDo('deliver')?el('button',{class:'cuchg',onclick:()=>openSec('during','cupick')},'تغيير المندوب'):null);
+  return S.admin&&canDo('deliver')&&closed()&&S.home?el('button',{class:'btn cuask',onclick:()=>openSec('during','cupick')},cuIcon(),'اختيار مندوب اليوم'):null;
 }
 function cuPick(O){
   if(!S.cu&&!S.cuErr)cuLoad();
