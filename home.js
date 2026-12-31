@@ -24,6 +24,7 @@ function rHome(){
   if(me&&!S.admin)c.append(el('div',{class:'greet'},el('h2',{},'مرحباً '+me.name)));
   if(h.ann)c.append(el('div',{class:'banner note',style:'margin-top:12px'},el('b',{},'📢 إعلان'),el('div',{},h.ann.t)));
   c.append(...askCards());
+  {const t=S.home?.trip?.s<2&&trCard(),r=S.home?.crate&&!S.home.crate.v&&crCard();c.append(...[t,r].filter(Boolean))}
   const w=S.admin&&h.wait;
   if(w&&(w.pay||w.acc||w.pin))c.append(fr('wait',hcard(el('h2',{},'⏳ بانتظارك'),...[['pay','💳 بلاغات السداد',w.pay],['accounts','👤 حسابات جديدة',w.acc],['pinreqs','🔑 طلبات الرمز',w.pin]].filter(x=>x[2]).map(([k,n,v])=>hbtn(n+' ('+v+')',()=>goTo(k))))));
   if(S.admin){

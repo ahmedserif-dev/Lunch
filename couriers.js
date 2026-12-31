@@ -19,18 +19,18 @@ const cuInfo=x=>[el('div',{class:'cunum',dir:'ltr'},x.phone),x.note?el('p',{clas
 function cuToday(O){
   if(!O.some(o=>openL(o).length))return null;
   const x=S.home?.courier;
-  if(x)return el('div',{class:'card cutop'},el('h2',{},cuIcon(),'مندوب اليوم: ',x.name),...cuInfo(x),cuActs(x),S.admin?el('button',{class:'cuchg',onclick:()=>openSec('during','cupick')},'تغيير المندوب'):null);
+  if(x)return el('div',{class:'card cutop'},el('h2',{},cuIcon(),'مندوب اليوم: ',x.name),...cuInfo(x),cuActs(x),trLink(x),S.admin?el('button',{class:'cuchg',onclick:()=>openSec('during','cupick')},'تغيير المندوب'):null);
   return S.admin&&closed()&&S.home?el('button',{class:'btn cuask',onclick:()=>openSec('during','cupick')},cuIcon(),'اختيار مندوب اليوم'):null;
 }
 function cuPick(O){
   if(!S.cu&&!S.cuErr)cuLoad();
-  const c=el('div',{id:'cupick'}),box=el('div',{class:'card'},el('h2',{},'مندوب اليوم'),c),cur=S.home?.courier?.id||'';
+  const c=el('div',{id:'cupick'}),box=el('div',{class:'card'},el('h2',{},'مندوب اليوم'),c),cur=S.home?.courier?.id||S.cu?.find(x=>x.today)?.id||'';
   if(!S.cu){c.append(el('p',{class:'mut'},S.cuErr||'جارٍ التحميل…'));return box}
-  const today=new Set(O.flatMap(o=>openL(o).map(l=>l.rid))),near=x=>x.rests.some(r=>today.has(r))?0:x.rests.length?2:1; // مندوب مطعم اليوم، ثم العام، ثم غيره
+  const today=new Set(O.flatMap(o=>lns(o).map(l=>l.rid))),near=x=>x.rests.some(r=>today.has(r))?0:x.rests.length?2:1; // مندوب مطعم اليوم، ثم العام، ثم غيره
   const L=[...S.cu].sort((a,b)=>near(a)-near(b)||a.name.localeCompare(b.name,'ar'));
   if(L.length)c.append(el('select',{'aria-label':'مندوب اليوم',disabled:!!S.cuSet,onchange:async e=>{const id=e.target.value;S.cuSet=true;e.target.disabled=true;await cuDo('dayCourier',{id},id?'تم اختيار المندوب ✓':'أُلغي الاختيار');S.cuSet=false;render()}},
     el('option',{value:''},'لم يُحدَّد'),...L.map(x=>el('option',{value:x.id,selected:x.id===cur},x.name+(cuRests(x).length?' · '+cuRests(x).join('، '):'')))),
-    el('p',{class:'mut'},'يظهر رقمه أعلى هذه الصفحة للمسؤولين ومستلم الطلبية حتى إنهاء الطلبية.'));
+    el('p',{class:'mut'},'يرى رقمه المسؤولون ومستلم الطلبية فقط. وتُسجَّل له رسوم التوصيل عند الإنهاء.'));
   else c.append(el('p',{class:'mut'},'لا يوجد مندوبون بعد.'));
   c.append(el('button',{class:'btn',onclick:()=>{S.cuEd=L.length?null:'new';goTab('couriers');window.scrollTo(0,0)}},L.length?'إدارة المندوبين':'➕ إضافة مندوب'));
   return box;
@@ -65,12 +65,12 @@ function rCouriers(){
   if(!L.length)c.append(el('p',{class:'mut'},'لا يوجد مندوبون بعد.'));
   const cards=L.map(x=>{
     if(S.cuEd===x.id)return cuForm(x);
-    const r=cuRests(x),n=el('div',{class:'card cucard'},el('div',{class:'cuhead'},el('div',{},el('h2',{},x.name),el('div',{class:'mut'},r.length?r.join('، '):'يعمل مع أي مطعم')),el('button',{class:'iepen','aria-label':'تعديل',title:'تعديل',onclick:()=>edit(x.id)},navIcon('pen'))),...cuInfo(x),cuActs(x));
+    const r=cuRests(x),n=el('div',{class:'card cucard'},el('div',{class:'cuhead'},el('div',{},el('h2',{},x.name),el('div',{class:'mut'},r.length?r.join('، '):'يعمل مع أي مطعم')),el('button',{class:'iepen','aria-label':'تعديل',title:'تعديل',onclick:()=>edit(x.id)},navIcon('pen'))),...cuInfo(x),crSum(x),cuActs(x));
     n.dataset.q=(x.name+' '+r.join(' ')+' '+x.phone).toLowerCase();return n});
   if(L.length>6){
     const none=el('p',{class:'mut',hidden:true},'لا توجد نتائج.'),go=()=>{const q=nd(S.cuQ||'').trim().toLowerCase();let n=0;cards.forEach(x=>{if(x.dataset.q===undefined)return;x.hidden=!!q&&!x.dataset.q.includes(q);if(!x.hidden)n++});none.hidden=n>0||!q};
     c.append(el('input',{type:'search',class:'cufind',placeholder:'ابحث بالاسم أو المطعم أو الرقم',value:S.cuQ||'',oninput:e=>{S.cuQ=e.target.value;go()}}),none);go();
   }
-  c.append(...cards,el('p',{class:'mut'},'هذه الأرقام يراها المسؤولون. ومستلم الطلبية يرى مندوب اليوم فقط.'));
+  c.append(...cards,el('p',{class:'mut'},'هذه الأرقام يراها المسؤولون. ومستلم الطلبية يرى مندوب اليوم فقط.'),wgCard(),ofCard());
   return c;
 }

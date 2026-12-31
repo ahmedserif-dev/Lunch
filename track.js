@@ -1,0 +1,131 @@
+// تتبّع التوصيل والتقييم والأجور (يعتمد على دوال index.html و couriers.js)
+const trEn=()=>document.documentElement.lang==='en',navSvg=k=>{const x=document.createElement('span');x.className='ic';x.setAttribute('aria-hidden','true');x.innerHTML=NAV_ICONS[k];return x};
+
+// ---------- خريطة صغيرة بلا مكتبات: مربعات OpenStreetMap ودبابيس ----------
+const mxy=(p,z)=>{const n=256*2**z,s=Math.sin(p.lat*Math.PI/180);return[(p.lng+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};
+function miniMap(){
+  const layer=el('div',{class:'tml'}),pins=el('div',{class:'tml'}),zb=(t,n,d)=>el('button',{class:'tmz','aria-label':n,title:n,onclick:()=>{m.dz=Math.max(-6,Math.min(6,m.dz+d));m.paint()}},t);
+  const box=el('div',{class:'tmap',dir:'ltr'},layer,pins,el('div',{class:'tmzs'},zb('+','تكبير',1),zb('−','تصغير',-1)),el('a',{class:'tmc',href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener'},'© OpenStreetMap')),tiles=new Map(),marks={};
+  const m={box,dz:0,pts:{},set(p){m.pts=p;m.paint()},paint(){
+    const w=box.clientWidth,h=box.clientHeight,P=Object.values(m.pts).filter(Boolean);if(!w||!P.length)return;
+    let z=16;if(P.length>1)while(z>3){const a=P.map(p=>mxy(p,z)),dx=Math.abs(a[0][0]-a[1][0]),dy=Math.abs(a[0][1]-a[1][1]);if(dx<=w-90&&dy<=h-110)break;z--}
+    const auto=z;z=Math.max(3,Math.min(18,z+m.dz));m.dz=z-auto;
+    const a=P.map(p=>mxy(p,z)),c=m.dz>0?a[0]:[a.reduce((s,x)=>s+x[0],0)/a.length,a.reduce((s,x)=>s+x[1],0)/a.length],ox=Math.round(c[0]-w/2),oy=Math.round(c[1]-h/2-(m.dz>0?0:12)),keep=new Set(),n=2**z;
+    for(let x=Math.floor(ox/256);x*256<ox+w;x++)for(let y=Math.floor(oy/256);y*256<oy+h;y++){
+      if(y<0||y>=n)continue;const k=z+'/'+((x%n)+n)%n+'/'+y;keep.add(k);let t=tiles.get(k);
+      if(!t){t=el('img',{alt:'',draggable:'false',src:'https://tile.openstreetmap.org/'+k+'.png'});t.onerror=()=>{t.style.visibility='hidden'};tiles.set(k,t);layer.append(t)}
+      t.style.transform='translate('+(x*256-ox)+'px,'+(y*256-oy)+'px)'}
+    for(const[k,t]of tiles)if(!keep.has(k)){t.remove();tiles.delete(k)}
+    for(const k of ['courier','office']){const p=m.pts[k];if(!p){marks[k]?.remove();delete marks[k];continue}
+      if(!marks[k])pins.append(marks[k]=el('div',{class:'tmp '+k},navSvg(k==='courier'?'couriers':'office')));
+      const[x,y]=mxy(p,z);marks[k].style.transform='translate('+(x-ox)+'px,'+(y-oy)+'px)'}
+  }};
+  new ResizeObserver(()=>m.paint()).observe(box);return m;
+}
+
+// ---------- حالة التوصيل: لكل من طلب اليوم ----------
+let trM=null;
+const trKm=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+function trLine(t){
+  const age=t.ago+Math.round((Date.now()-(S.trAt||Date.now()))/1000),m=Math.floor(age/60),en=trEn(),out=[];
+  if(t.office){const d=trKm(t,t.office),far=d<1?Math.max(50,Math.round(d*20)*50)+(en?' m':' م'):d.toFixed(1)+(en?' km':' كم');out.push(en?'About '+far+' from work':'نحو '+far+' من مقر العمل')}
+  out.push(m<1?(en?'Updated just now':'آخر تحديث الآن'):en?'Updated '+m+' min ago':'آخر تحديث قبل '+(m===1?'دقيقة':m===2?'دقيقتين':m<11?m+' دقائق':m+' دقيقة'));
+  return out.join(' · ');
+}
+function trPaint(){
+  const t=S.home?.trip;if(!t||t.lat==null)return;
+  trM??=miniMap();trM.set({courier:{lat:t.lat,lng:t.lng},office:t.office});
+  const x=document.getElementById('trline');if(x){x.textContent=trLine(t);x.classList.toggle('old',t.ago+(Date.now()-(S.trAt||0))/1000>150)}
+}
+const TR=[['mrest','عند المطعم','الطلب عند المطعم'],['couriers','في الطريق','الطلب في الطريق'],['office','وصل','وصل الطلب']];
+function trCard(){
+  const t=S.home?.trip;if(!t||(t.s===0&&!closed()))return null;
+  if(S.trOf!==t){S.trOf=t;S.trAt=Date.now()}
+  const c=el('div',{class:'card trip'},el('h2',{},TR[t.s][2]),el('ol',{class:'trs'},...TR.map(([k,n],i)=>el('li',{class:i<t.s?'past':i===t.s?'cur':'','aria-current':i===t.s?'step':null},navSvg(k),el('span',{},n)))));
+  if(t.s===1){
+    if(t.lat!=null){trM??=miniMap();c.append(trM.box,el('div',{class:'mut',id:'trline',role:'status'},trLine(t)));requestAnimationFrame(trPaint)}
+    else c.append(el('p',{class:'mut'},'موقع التوصيل غير متاح الآن.'));
+  }
+  return c;
+}
+// تحديث خفيف: كل 20 ثانية في الطريق، وكل دقيقة قبل ذلك. لا شيء والصفحة مخفية
+let trNext=0,trBusy=false;
+setInterval(async()=>{
+  if(trBusy||document.hidden||locked()||!S.auth&&!S.code||!['home','today'].includes(S.tab)||!closed()||!S.orders.some(o=>openL(o).length))return;
+  const t=S.home?.trip;if(t?.s===1&&t.lat!=null)trPaint();
+  if(t?.s===2||Date.now()<trNext||!S.home)return;
+  trBusy=true;trNext=Date.now()+(t?.s===1?20000:60000);
+  try{
+    const d=await send0('track',{staffId:S.me,pin:S.pin}),o=S.home?.trip;
+    if(!S.home)return;
+    if(!d!==!o){await hsend({});return} // ظهر مندوب أو أُلغي
+    if(!d)return;
+    S.home.trip=d;S.trOf=d;S.trAt=Date.now();
+    if(d.s!==o.s||(d.lat==null)!==(o.lat==null)){if(d.s===2)await hsend({});else{trNext=Date.now()+20000;refresh()}}else trPaint();
+  }catch{}finally{trBusy=false}
+},5000);
+
+// رابط المندوب: للمسؤولين ومستلم الطلبية
+function trLink(x){
+  if(!x.link)return null;
+  const u=new URL('track.html',location.href.split(/[?#]/)[0]).href+'#'+x.link,w=cuWa(x.phone),t='مرحباً '+x.name+'، هذا رابط توصيل طلب اليوم.\nعند استلام الطلب من المطعم افتحه واضغط «أنا في الطريق»:\n'+u;
+  return el('div',{class:'cuacts trl'},w?el('button',{class:'btn',onclick:()=>window.open('https://wa.me/'+w+'?text='+encodeURIComponent(t),'_blank','noopener')},navSvg('send'),'إرسال رابط التتبّع'):null,
+    el('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(u);toast('تم نسخ الرابط ✓')}catch{toast('تعذر النسخ')}}},navSvg('link'),w?'نسخ الرابط':'نسخ رابط التتبّع'));
+}
+
+// ---------- التقييم ----------
+const CR_WHY=[['time','الالتزام بالوقت'],['manner','التعامل'],['state','حالة الطلب']];
+function crCard(){
+  const x=S.home?.crate;if(!x)return null;
+  const put=async(v,why)=>{if(S.crBusy)return;S.crBusy=true;try{await call('rateCour',{v,why});await hsend({},v?'شكراً لتقييمك ✓':'أُلغي التقييم')}catch(e){fail(e)}S.crBusy=false};
+  const b=(v,k,n)=>el('button',{class:'btn crb'+(x.v===v?' pri':''),'aria-pressed':String(x.v===v),onclick:()=>put(x.v===v?0:v,'')},navSvg(k),n);
+  return el('div',{class:'card crate'},el('h2',{},el('span',{},'كيف كان التوصيل؟')),el('div',{class:'mut'},x.name),el('div',{class:'cuacts'},b(1,'up','جيد'),b(-1,'down','غير جيد')),
+    x.v?el('div',{},el('div',{class:'mut crw'},'السبب (اختياري)'),el('div',{class:'cuchips'},...CR_WHY.map(([k,n])=>el('button',{class:'chip'+(x.why===k?' on':''),'aria-pressed':String(x.why===k),onclick:()=>put(x.v,x.why===k?'':k)},n)))):null,
+    el('p',{class:'mut'},'يرى النتائج المسؤولون فقط.'));
+}
+function crSum(x){
+  const why=k=>CR_WHY.filter(([w])=>x.why[k+w]).map(([w,n])=>el('span',{class:'crt'},navSvg(k),el('span',{},n),' ',el('bdi',{},String(x.why[k+w]))));
+  const y=[...why('up'),...why('down')];
+  return el('div',{class:'crs'},el('span',{class:'crn',title:'جيد'},navSvg('up'),String(x.up)),el('span',{class:'crn',title:'غير جيد'},navSvg('down'),String(x.down)),el('span',{class:'crn',title:'عدد التوصيلات'},navSvg('couriers'),String(x.trips)),...(y.length?[el('div',{class:'crts'},...y)]:[]));
+}
+
+// ---------- الأجور ----------
+const wgPay=async(month,days,on)=>{if(S.wgBusy)return false;S.wgBusy=true;try{const d=await call('courPaid',{month,days,on});if(S.wg?.m===month)S.wg.L=d;toast(on?'سُجّل الدفع ✓':'أُلغي التسجيل');await hsend({})}catch(e){fail(e)}S.wgBusy=false;render()};
+function fareCard(O){
+  const f=S.home?.fare;
+  if(f){const ok=f.paid>=f.fee-0.005;
+    return el('div',{class:'card fare'},el('h2',{},'أجرة مندوب اليوم'),el('div',{class:'wgr'},el('div',{},el('b',{},f.name),el('div',{class:'mut'},ok?'دُفعت':'لم تُدفع')),el('b',{},money(f.fee)||'0'),f.fee>0?el('button',{class:'btn sm'+(ok?'':' pri'),onclick:()=>(!ok||confirm('إلغاء تسجيل هذا الدفع؟'))&&wgPay(f.day.slice(0,7),[f.day],!ok)},ok?'إلغاء التسجيل':'تسجيل الدفع'):null))}
+  if(!S.home||O.some(o=>openL(o).length)||!O.some(o=>lns(o).some(l=>+l.fee>0)))return null;
+  return el('div',{class:'card fare'},el('h2',{},'أجرة مندوب اليوم'),el('p',{class:'mut'},'لم يُحدَّد مندوب اليوم، فلم تُسجَّل أجرته.'),el('button',{class:'btn',onclick:()=>openSec('during','cupick')},'اختيار مندوب اليوم'));
+}
+function wgCard(){
+  const now=key.slice(0,7);S.wg??={m:now};const g=S.wg;
+  const get=async()=>{g.busy=true;try{g.L=await call('courLog',{month:g.m});g.err=''}catch(e){g.err=(e&&e.message)||'خطأ'}g.busy=false;refresh()};
+  if(!g.L&&!g.busy&&!g.err)get();
+  const move=n=>{const[y,m]=g.m.split('-').map(Number),d=new Date(Date.UTC(y,m-1+n,1));S.wg={m:d.toISOString().slice(0,7)};render()};
+  const c=el('div',{class:'card wages'},el('h2',{},'أجور المندوبين'),el('div',{class:'wgm'},el('button',{class:'btn sm',onclick:()=>move(-1)},'الشهر السابق'),el('b',{dir:'ltr'},g.m),el('button',{class:'btn sm',disabled:g.m>=now,onclick:()=>move(1)},'الشهر التالي')));
+  if(!g.L){c.append(el('p',{class:'mut'},g.err||'جارٍ التحميل…'));return c}
+  const by={};for(const r of g.L)(by[r.cid]??=[]).push(r);
+  if(!g.L.length)c.append(el('p',{class:'mut'},'لا توجد توصيلات مسجلة في هذا الشهر.'));
+  for(const[id,R]of Object.entries(by).sort((a,b)=>a[1][0].name.localeCompare(b[1][0].name,'ar'))){
+    const tot=R.reduce((a,r)=>a+r.fee,0),left=R.filter(r=>r.fee-r.paid>0.005),rest=left.reduce((a,r)=>a+r.fee-r.paid,0),o='wg'+id;
+    c.append(el('details',{class:'wgd',open:!!S.op[o],ontoggle:e=>{S.op[o]=e.target.open}},el('summary',{},el('b',{},R[0].name),el('div',{class:'wgs'},el('span',{},el('span',{},'التوصيلات'),el('b',{},String(R.length))),el('span',{},el('span',{},'المجموع'),el('b',{},money(tot)||'0')),el('span',{class:rest?'due':''},el('span',{},'المتبقي'),el('b',{},money(rest)||'0')))),
+      left.length>1?el('button',{class:'btn pri',onclick:()=>confirm('تسجيل دفع المتبقي كله؟')&&wgPay(g.m,left.map(r=>r.day),true)},'تسجيل دفع المتبقي كله'):null,
+      ...R.map(r=>{const ok=r.fee-r.paid<=0.005;return el('div',{class:'wgr'},el('span',{},el('bdi',{dir:'ltr'},r.day)),el('b',{},money(r.fee)||'0'),r.fee>0?el('button',{class:'btn sm'+(ok?'':' pri'),onclick:()=>(!ok||confirm('إلغاء تسجيل هذا الدفع؟'))&&wgPay(g.m,[r.day],!ok)},ok?'دُفعت':'تسجيل الدفع'):null)})));
+  }
+  return c;
+}
+
+// ---------- موقع مقر العمل ----------
+let ofM=null;
+function ofCard(){
+  if(S.of===undefined){S.of=null;S.ofL=1;call('courOffice').then(x=>{S.of=x;S.ofL=0;refresh()},()=>{S.of=undefined;S.ofL=2})}
+  const save=async p=>{try{S.of=await call('saveOffice',p);S.ofT='';toast('تم الحفظ ✓');render()}catch(e){fail(e)}};
+  const inp=el('input',{type:'text',id:'of-in',dir:'ltr',placeholder:'33.51380, 36.27650',maxlength:300,value:S.ofT||'',oninput:e=>{S.ofT=e.target.value}});
+  const c=el('div',{class:'card office'},el('h2',{},'موقع مقر العمل'),el('p',{class:'mut'},'يظهر على الخريطة وتُحسب المسافة إليه. يكفي تحديده مرة واحدة.'));
+  if(S.of){ofM??=miniMap();c.append(ofM.box);requestAnimationFrame(()=>ofM.set({office:S.of}))}
+  // تطبيق أندرويد الحالي بلا إذن موقع
+  if(navigator.geolocation&&!window.LammaNative)c.append(el('button',{class:'btn'+(S.of?'':' pri'),onclick:e=>{const b=e.currentTarget;b.disabled=true;navigator.geolocation.getCurrentPosition(g=>{b.disabled=false;save({lat:g.coords.latitude,lng:g.coords.longitude})},()=>{b.disabled=false;toast('تعذر تحديد موقعك. اسمح بالموقع أو الصق الإحداثيات')},{enableHighAccuracy:true,timeout:20000})}},navSvg('pin'),'أنا في المقر الآن، استخدم موقعي'));
+  c.append(el('label',{for:'of-in'},'أو الصق الإحداثيات'),inp,el('p',{class:'mut'},'في خرائط غوغل اضغط مطولاً على المبنى، ثم انسخ الرقمين الظاهرين.'),el('button',{class:'btn',onclick:()=>{const m=/(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)/.exec(nd(S.ofT||''));m?save({lat:+m[1],lng:+m[2]}):toast('اكتب الرقمين هكذا: 33.51380, 36.27650')}},'حفظ الإحداثيات'));
+  return c;
+}

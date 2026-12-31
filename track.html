@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>توصيل طلب لمّة</title>
+<link rel="icon" href="lamma-mark.svg" type="image/svg+xml">
+<style>
+:root{--bg:#F7F4E9;--card:#FFFEFA;--tx:#1D3A2C;--mut:#5E6B62;--bd:#E4E0D0;--ac:#1D4532;--acx:#fff;--coral:#F4823C;--bad:#B5362B;--ac2:#E8F0E6}
+@media(prefers-color-scheme:dark){:root{--bg:#101A15;--card:#1B2A22;--tx:#EAF2EC;--mut:#A9B8AE;--bd:#33473B;--ac:#8FBE9F;--acx:#10201A;--bad:#FF9D8F;--ac2:#24382D}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.7 "IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;margin-bottom:16px}header img{width:44px;height:44px;border-radius:12px;background:#fff}
+section{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px}
+h1{font-size:22px;line-height:1.4;margin:0 0 8px;display:flex;gap:10px;align-items:center}h1 svg{flex:none;width:28px;height:28px;color:var(--coral)}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:15px}
+ul{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}li{display:grid;grid-template-columns:24px 1fr;gap:10px}li svg{width:22px;height:22px;margin-top:3px;color:var(--mut)}
+button{width:100%;min-height:56px;border-radius:14px;border:1px solid var(--bd);background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;margin-top:8px}
+button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-size:19px}button:disabled{opacity:.55}button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.st{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--ac2);font-weight:700;margin:14px 0}.st i{width:12px;height:12px;border-radius:50%;background:#2E9D62;flex:none}.st.off i{background:var(--coral)}
+.err{color:var(--bad);font-weight:700}
+</style></head><body><main><header><img src="lamma-mark.svg" alt="">لمّة</header><section id="v" aria-live="polite"><p>جارٍ التحميل…</p></section></main>
+<script>
+// صفحة المندوب: بلا حساب. السر بعد # لا يصل إلى سجلات الاستضافة
+const API='https://lamma-api.ahmedserifcar.workers.dev',T=location.hash.slice(1),V=document.getElementById('v'),EVERY=20000;
+const I={truck:'M20 8h-3V4H3a2 2 0 0 0-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5l-3-4ZM6 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm13.5-9 1.960 2.500H17V9.500h2.500ZM18 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z',
+  pin:'M12 2a7 7 0 0 0-7 7c0 5.250 7 13 7 13s7-7.750 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z',check:'M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400L9 16.200Z',
+  people:'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13Zm8 0-1 .1a4.200 4.200 0 0 1 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500Z',
+  lock:'M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2ZM9 6a3 3 0 0 1 6 0v2H9V6Zm3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z'};
+const svg=k=>{const s=document.createElement('span');s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="'+I[k]+'"/></svg>';return s.firstChild};
+const show=(...k)=>V.replaceChildren(...k.filter(x=>x!=null));
+const h=(t,a,...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a||{})){if(x.startsWith('on'))e[x]=v;else if(v!==false&&v!=null)e.setAttribute(x,v===true?'':v)}e.append(...k.filter(x=>x!=null));return e};
+let D=null,on=false,deny='',sent=0,watch=null,timer=null,wake=null,net='';
+async function api(op,x={}){
+  let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'trip',p:{t:T,op,...x}})});r=await r.json()}catch{throw Object.assign(new Error('لا يوجد اتصال بالإنترنت'),{net:1})}
+  if(!r.ok)throw new Error(r.e||'خطأ');return r.d;
+}
+async function screenOn(){try{if(on&&!document.hidden&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;draw()})}}catch{wake=null}}
+function quit(){on=false;clearInterval(timer);timer=null;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;wake?.release().catch(()=>{});wake=null}
+function gone(e){if(e.net){net=e.message;draw();return}quit();D=null;V.replaceChildren(h('h1',{},e.message),h('p',{class:'mut'},'اطلب من لمّة رابطاً جديداً.'))}
+const spot=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,maximumAge:15000,timeout:15000}));
+let ticking=false;
+async function tick(){
+  if(ticking||document.hidden||!D)return;ticking=true;
+  try{
+    let g=null;
+    if(on)try{g=await spot();deny=''}catch(e){deny=e.code===1?'no':'weak'}
+    if(deny==='no')quit();
+    if(g&&on){D=await api('loc',{lat:g.coords.latitude,lng:g.coords.longitude,acc:g.coords.accuracy});sent=Date.now()}else D=await api('');
+    net='';if(D.s===2||D.over)quit();draw();
+  }catch(e){gone(e)}finally{ticking=false}
+}
+async function begin(){
+  try{localStorage.removeItem('off_'+T)}catch{}
+  if(!navigator.geolocation){deny='no';return draw()}
+  on=true;deny='';watch??=navigator.geolocation.watchPosition(()=>{},()=>{},{enableHighAccuracy:true});screenOn();timer??=setInterval(tick,EVERY);draw();await tick();
+}
+async function go(b){b.disabled=true;try{D=await api('go');await begin()}catch(e){b.disabled=false;gone(e)}}
+async function stop(){quit();try{localStorage.setItem('off_'+T,'1')}catch{}draw();try{D=await api('stop')}catch(e){gone(e)}draw()}
+function draw(){
+  if(!D)return;
+  const L=(k,t)=>h('li',{},svg(k),h('span',{},t)),err=net?h('p',{class:'err'},net+'. سنعيد المحاولة تلقائياً.'):null;
+  if(D.s===2)return show(h('h1',{},svg('check'),'وصل الطلب، شكراً لك'),h('p',{},'توقف التتبّع وحُذف موقعك. يمكنك إغلاق الصفحة.'));
+  if(D.s===0)return show(h('h1',{},svg('truck'),'مرحباً '+D.name),h('p',{},'طلب اليوم'+(D.rests.length?' من: '+D.rests.join('، '):'')),
+    h('ul',{},L('pin','بعد الضغط يُطلب إذن الموقع، ويبدأ التتبّع لهذه التوصيلة فقط.'),L('people','يرى موقعك من طلب الغداء اليوم والمسؤولون. رقمك يراه المسؤولون ومستلم الطلب فقط.'),L('lock','نحتفظ بآخر موقع فقط، ويُحذف عند وصول الطلب.')),err,
+    h('button',{class:'pri',onclick:e=>go(e.currentTarget)},'استلمت الطلب، أنا في الطريق'));
+  if(D.over)return show(h('h1',{},'توقف التتبّع'),h('p',{},'مرّت 3 ساعات على الانطلاق، فأوقفنا مشاركة موقعك.'));
+  const live=on&&!deny&&sent;
+  show(h('h1',{},svg('truck'),'أنت في الطريق'),h('div',{class:'st'+(live?'':' off')},h('i'),!on?'موقعك غير مُشارَك':deny==='weak'?'نبحث عن إشارة الموقع…':live?'موقعك يصل إلى لمّة':'جارٍ تحديد موقعك…'),err,
+    deny==='no'?h('p',{class:'err'},'لم يُسمح بالوصول إلى الموقع. فعّل الموقع في هاتفك، ثم اضغط رمز القفل بجانب العنوان واسمح به، وأعد المحاولة.'):null,
+    on?h('p',{},'اترك هذه الصفحة مفتوحة حتى تصل. إذا فتحت تطبيقاً آخر أو أجريت مكالمة، ارجع إليها ليستمر التتبّع.'):null,on&&!wake?h('p',{class:'mut'},'لا تقفل الشاشة، فالتتبّع يتوقف عند قفلها.'):null,
+    on?h('button',{onclick:stop},'إيقاف المشاركة'):h('button',{class:'pri',onclick:begin},deny==='no'?'إعادة المحاولة':'متابعة المشاركة'));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){screenOn();tick()}});
+(async()=>{
+  try{D=await api('')}catch(e){if(e.net){V.replaceChildren(h('p',{class:'err'},e.message),h('button',{class:'pri',onclick:()=>location.reload()},'إعادة المحاولة'));return}return gone(e)}
+  draw();setInterval(()=>{if(!on&&D&&D.s===1)tick()},EVERY*2);
+  // فُتحت الصفحة من جديد أثناء التوصيل: نتابع إن كان الإذن ممنوحاً ولم يوقف المشاركة بنفسه
+  let off='';try{off=localStorage.getItem('off_'+T)}catch{}
+  if(D.s===1&&!D.over&&!off)try{if((await navigator.permissions.query({name:'geolocation'})).state==='granted')begin()}catch{}
+})();
+</script></body></html>

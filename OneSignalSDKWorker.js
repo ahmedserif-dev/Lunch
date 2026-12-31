@@ -1,6 +1,6 @@
 // حفظ الواجهة على الجهاز: الشبكة أولاً، والنسخة المحفوظة عند انقطاعها أو بطئها
 // عند تغيير رقم النسخة أدناه تُحذف الكاشات القديمة وتأخذ الأجهزة التحديث فوراً
-const CACHE = 'lunch-v59';
+const CACHE = 'lunch-v60';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
@@ -10,7 +10,7 @@ self.addEventListener('activate', e => e.waitUntil(
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   const font = u.hostname === 'fonts.gstatic.com';
-  const own = u.origin === location.origin && u.pathname.startsWith('/Lunch/');
+  const own = u.origin === location.origin && u.pathname.startsWith('/Lunch/') && !u.pathname.endsWith('/track.html');
   if (r.method !== 'GET' || !(font || own)) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(r, { ignoreSearch: own });

@@ -10,6 +10,7 @@ const NAV_ICONS={
   msgs:PI('M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-2 12H6v-2h12v2Zm0-3H6V9h12v2Zm0-3H6V6h12v2Z'),
   plus:PI('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z'),check:PI('M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400L9 16.200Z'),lock:PI('M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2ZM9 6a3 3 0 0 1 6 0v2H9V6Zm3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z'),
   pen:PI('M3 17.250V21h3.750L17.810 9.940l-3.750-3.750L3 17.250ZM20.710 7.040a1 1 0 0 0 0-1.410l-2.340-2.340a1 1 0 0 0-1.410 0l-1.830 1.830 3.750 3.750 1.830-1.830Z'),
+  up:PI('M1 21h4V9H1v12Zm22-11a2 2 0 0 0-2-2h-6.310l.950-4.570.030-.320a1.500 1.500 0 0 0-.440-1.060L14.170 1 7.590 7.590A2 2 0 0 0 7 9v10a2 2 0 0 0 2 2h9a2 2 0 0 0 1.840-1.220l3.020-7.050A2 2 0 0 0 23 12v-2Z'),down:PI('M23 3h-4v12h4V3ZM1 14a2 2 0 0 0 2 2h6.310l-.950 4.570-.030.320c0 .410.170.790.440 1.060L9.830 23l6.590-6.590A2 2 0 0 0 17 15V5a2 2 0 0 0-2-2H6a2 2 0 0 0-1.840 1.220l-3.020 7.050A2 2 0 0 0 1 12v2Z'),pin:PI('M12 2a7 7 0 0 0-7 7c0 5.250 7 13 7 13s7-7.750 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z'),office:PI('M12 7V3H2v18h20V7H12ZM6 19H4v-2h2v2Zm0-4H4v-2h2v2Zm0-4H4V9h2v2Zm0-4H4V5h2v2Zm4 12H8v-2h2v2Zm0-4H8v-2h2v2Zm0-4H8V9h2v2Zm0-4H8V5h2v2Zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10Zm-2-8h-2v2h2v-2Zm0 4h-2v2h2v-2Z'),send:PI('M2 21 23 12 2 3v7l15 2-15 2v7Z'),link:PI('M3.900 12A3.100 3.100 0 0 1 7 8.900h4V7H7a5 5 0 0 0 0 10h4v-1.900H7A3.100 3.100 0 0 1 3.900 12ZM8 13h8v-2H8v2Zm9-6h-4v1.900h4a3.100 3.100 0 0 1 0 6.200h-4V17h4a5 5 0 0 0 0-10Z'),
   couriers:PI('M20 8h-3V4H3a2 2 0 0 0-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5l-3-4ZM6 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm13.5-9 1.960 2.500H17V9.500h2.500ZM18 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z'),
   more:PI('M3 18h18v-2H3v2Zm0-5h18v-2H3v2Zm0-7v2h18V6H3Z')};
 // [المفتاح، الاسم، الأيقونة، لمن: '' للجميع، acct لصاحب حساب، adm للمسؤول]
@@ -195,19 +196,19 @@ function rToday(){
   const who=run?el('div',{class:'banner note'},'🙋 مستلم طلبية اليوم: '+run.name):null,lv=fr('lv',lastVoteCard());
   if(!S.admin){
     const mine=O.find(o=>o.staffId===S.me);
-    c.append(...[cuToday(O)].filter(Boolean),fr('stats',stats()),...[mine?fr('mine',statusCard(mine)):null,who,O.length&&!cur_.length?el('div',{class:'banner note'},'✅ تم استلام طلبية اليوم'):null,closed()?el('div',{class:'banner'},'الطلبات مغلقة'):null,offHit(O)].filter(Boolean),
+    c.append(...[trCard(),cuToday(O),crCard()].filter(Boolean),fr('stats',stats()),...[mine?fr('mine',statusCard(mine)):null,who,O.length&&!cur_.length?el('div',{class:'banner note'},'✅ تم استلام طلبية اليوم'):null,closed()?el('div',{class:'banner'},'الطلبات مغلقة'):null,offHit(O)].filter(Boolean),
       ...restSummary(O).map(x=>fr('sum',foldCard('emp',x))),...[cur_.length||O.length?null:fr('sum',el('p',{class:'mut'},'لا توجد طلبات حتى الآن.')),fr('miss',missCard(cur_)),lv].filter(Boolean));
     return c;
   }
   const step=dayStep();
-  c.append(stepBar(step),...[cuToday(O)].filter(Boolean),fr('mode',voteCenter()),...[
+  c.append(stepBar(step),...[trCard(),cuToday(O),crCard()].filter(Boolean),fr('mode',voteCenter()),...[
     section('before','⏰ قبل الطلب: الإغلاق والأصناف وسجل التصويت',false,()=>[closeCard(),stockAdmin(),lv,auditCard()]),
     section('during','🧺 أثناء الطلب: الحالات والملخص',step==='during',()=>[
       el('button',{class:'btn',style:'margin-bottom:12px',onclick:()=>closed()?saveCfg({closed:false,openDay:key}):saveCfg({closed:true})},closed()?'🔓 إعادة فتح الطلبات':'🔒 إغلاق الطلبات'),
-      statusBoard(),...restSummary(O),cur_.length?cuPick(O):null,cur_.length?null:el('p',{class:'mut'},'لا توجد طلبات حتى الآن.'),missCard(cur_),cur_.length?delCard(cur_):null]),
+      statusBoard(),...restSummary(O),O.length?cuPick(O):null,cur_.length?null:el('p',{class:'mut'},'لا توجد طلبات حتى الآن.'),missCard(cur_),cur_.length?delCard(cur_):null]),
     section('after','🍽️ بعد الوصول: التوصيل والأسعار والإنهاء',step==='after'||step==='finish',()=>[
       O.length?el('button',{class:'btn',style:'width:100%;margin-bottom:12px',onclick:sendArrived},'📣 وصل الطلب'):null,pickupCard(),feeCard(O),O.length?priceCard(O):null,cur_.length?amountsBox(amountsText(O)):null,finishBtn(O)]),
-    section('pay','💳 السداد',step==='pay',()=>[payToday(O)])].map(x=>fr('steps',x)),...[who,offHit(O)].filter(Boolean),fr('dash',dashCard()));
+    section('pay','💳 السداد',step==='pay',()=>[fareCard(O),payToday(O)])].map(x=>fr('steps',x)),...[who,offHit(O)].filter(Boolean),fr('dash',dashCard()));
   return c;
 }
 
@@ -256,9 +257,9 @@ function voteCenter(){
   if(S.none)c.append(el('div',{class:'vnow'},'🚫 لا يوجد غداء اليوم'));
   else if(voting())c.append(voteHead()||el('div',{class:'banner note'},'التصويت جارٍ دون وقت انتهاء'),...bars(),el('div',{class:'mut'},'المصوّتون: '+S.votes.length+' / '+S.staff.length),
     row(b('إنهاء الآن',()=>confirm('إنهاء التصويت واعتماد النتيجة الآن؟')&&voteCtl('end','انتهى التصويت ✓'),'btn sm pri'),again));
-  else if(tied())c.append(el('div',{class:'banner bad'},'⚖️ تعادل، اختر المطعم المعتمد:'),...topRests().map(r=>b('✅ اعتماد '+r.name,()=>sendPlan({day:key,mode:'rest',rest:r.id,ex:S.vote.ex||[]},'اعتُمد المطعم ✓'),'btn pri')),
-    s.tie?el('div',{class:'mut',style:'margin-top:8px'},'إن لم تختر حتى '+addMin(S.cfg.voteEnd,s.tie)+' يُعتمد الأقدم اختياراً.'):null,row(again));
-  else if(only())c.append(el('div',{class:'vnow'},'✅ '+restName(only())),S.cfg.voteDay===key?el('div',{class:'mut'},'المصوّتون: '+S.votes.length+' / '+S.staff.length):null,S.cfg.voteDay===key&&!S.orders.length?row(b('إعادة فتح التصويت 10 دقائق',()=>voteCtl('extend','أُعيد فتح التصويت ✓'))):null);
+  else if(tied())c.append(...[el('div',{class:'banner bad'},'⚖️ تعادل، اختر المطعم المعتمد:'),...topRests().map(r=>b('✅ اعتماد '+r.name,()=>sendPlan({day:key,mode:'rest',rest:r.id,ex:S.vote.ex||[]},'اعتُمد المطعم ✓'),'btn pri')),
+    s.tie?el('div',{class:'mut',style:'margin-top:8px'},'إن لم تختر حتى '+addMin(S.cfg.voteEnd,s.tie)+' يُعتمد الأقدم اختياراً.'):null,row(again)].filter(Boolean));
+  else if(only())c.append(...[el('div',{class:'vnow'},'✅ '+restName(only())),S.cfg.voteDay===key?el('div',{class:'mut'},'المصوّتون: '+S.votes.length+' / '+S.staff.length):null,S.cfg.voteDay===key&&!S.orders.length?row(b('إعادة فتح التصويت 10 دقائق',()=>voteCtl('extend','أُعيد فتح التصويت ✓'))):null].filter(Boolean));
   else if(S.early)c.append(el('div',{class:'vnow'},'🕒 يفتح التصويت الساعة '+S.early),el('div',{class:'mut'},'ينتهي '+s.end+'، ويُغلق الطلب '+s.close));
   else if(S.weekend)c.append(el('div',{class:'vnow'},'اليوم عطلة'),el('div',{class:'mut'},'لا يفتح التصويت تلقائياً في أيام العطلة.'));
   else c.append(el('div',{class:'vnow'},'كل المطاعم متاحة'));
