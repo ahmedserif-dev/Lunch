@@ -109,7 +109,7 @@ function wgCard(){
   if(!g.L&&!g.busy&&!g.err)get();
   const move=n=>{const[y,m]=g.m.split('-').map(Number),d=new Date(Date.UTC(y,m-1+n,1));S.wg={m:d.toISOString().slice(0,7)};render()};
   const c=el('div',{class:'card wages'},el('h2',{},'حساب المندوبين'),el('div',{class:'wgm'},el('button',{class:'btn sm',onclick:()=>move(-1)},'الشهر السابق'),el('b',{dir:'ltr'},g.m),el('button',{class:'btn sm',disabled:g.m>=now,onclick:()=>move(1)},'الشهر التالي')));
-  if(!g.L){c.append(el('p',{class:'mut'},g.err||'جارٍ التحميل…'));return c}
+  if(!g.L){c.append(g.err?el('p',{class:'mut'},g.err):skel());return c}
   const by={};for(const r of g.L)(by[r.cid]??=[]).push(r);
   if(!g.L.length)c.append(el('p',{class:'mut'},'لا توجد توصيلات مسجلة في هذا الشهر.'));
   for(const[id,R]of Object.entries(by).sort((a,b)=>a[1][0].name.localeCompare(b[1][0].name,'ar'))){

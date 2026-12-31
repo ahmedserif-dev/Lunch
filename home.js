@@ -15,13 +15,13 @@ function voteDonut(){
   const g=L.map(x=>x.c+' '+at/sum*100+'% '+(at+=x.k)/sum*100+'%').join(',');
   return el('div',{class:'card vpie',style:'margin-top:14px',onclick:goOrder},el('h2',{},el('span',{},'🗳️ التصويت مفتوح'),el('span',{class:'vtap',onclick:e=>{e.preventDefault();e.stopPropagation();goOrder()}},'اضغط للتصويت')),
     el('div',{class:'vwrap'},
-      el('div',{class:'donut',style:'background:'+(sum?'conic-gradient('+g+')':'var(--bd)')},el('div',{},el('bdi',{dir:'ltr'},n+' / '+S.staff.length),el('small',{},'صوّتوا'))),
-      el('div',{class:'vleg'},...(L.length?L.map(x=>el('div',{},el('i',{style:'background:'+x.c}),el('span',{},(mine&&mine.rid===x.r.id?'✓ ':'')+x.r.name),el('b',{},Math.round(x.k*100/n)+'%'))):[el('p',{class:'mut'},'لا أصوات بعد')]))));
+      el('div',{class:'donut',style:'background:'+(sum?'conic-gradient('+g+')':'var(--bd)')},el('div',{},el('bdi',{dir:'ltr'},roll('vn',n+' / '+S.staff.length)),el('small',{},'صوّتوا'))),
+      el('div',{class:'vleg'},...(L.length?L.map(x=>el('div',{},el('i',{style:'background:'+x.c}),el('span',{},(mine&&mine.rid===x.r.id?'✓ ':'')+x.r.name),el('b',{},roll('vp'+x.r.id,Math.round(x.k*100/n)+'%')))):[el('p',{class:'mut'},'لا أصوات بعد')]))));
 }
 function rHome(){
   const c=el('div'),h=S.home||{},me=S.staff.find(s=>s.id===S.me),mine=!S.admin&&S.orders.find(x=>x.staffId===S.me);
   needHome();
-  if(me&&!S.admin)c.append(el('div',{class:'greet'},el('h2',{},'مرحباً '+me.name)));
+  {const g=dayGreet(me);if(g)c.append(g);else if(me&&!S.admin)c.append(el('div',{class:'greet'},el('h2',{},'مرحباً '+me.name)))}
   if(h.ann)c.append(el('div',{class:'banner note',style:'margin-top:12px'},el('b',{},'📢 إعلان'),el('div',{},h.ann.t)));
   c.append(...askCards());
   {const t=S.home?.trip?.s<2&&trCard(),r=S.home?.crate&&!S.home.crate.v&&crCard();c.append(...[t,r].filter(Boolean))}
@@ -49,7 +49,7 @@ function rHome(){
       b.dir='auto';b.setAttribute('data-raw','');return b}));
     qc.classList.add('qcard');c.append(fr('q',qc));
   }
-  const vc=(title,sub)=>fr('day',el('button',{class:'card',style:'display:block;width:100%;margin-top:14px;text-align:start;font:inherit;color:inherit;cursor:pointer',onclick:goOrder},el('h2',{},title),...sub));
+  const vc=(title,sub)=>fr('day',el('button',{class:'card'+(!closed()&&!S.none&&!S.early&&!tied()?' beam':''),style:lap(4000)+';display:block;width:100%;margin-top:14px;text-align:start;font:inherit;color:inherit;cursor:pointer',onclick:goOrder},el('h2',{},title),...sub));
   if(S.none)c.append(vc('🚫 لا يوجد غداء اليوم',[el('div',{},'لن تُستقبل طلبات اليوم')]));
   else if(S.early)c.append(vc('🗳️ التصويت لم يبدأ',[el('div',{},'يبدأ الساعة '+S.early)]));
   else if(voting())c.append(fr('day',voteDonut()));
@@ -79,7 +79,7 @@ function parseQs(text){
 function rQs(){
   if(Date.now()-(S.homeAt||0)>30000){S.homeAt=Date.now();hsend({})}
   const list=S.home?.qs;
-  if(!list)return el('p',{class:'mut'},'جارٍ التحميل…');
+  if(!list)return skel();
   const d=S.qd??={i:-1,o:''};
   const o=el('textarea',{rows:10,placeholder:d.i<0?'كيف تحب الشاورما؟\nمع ثوم\nمع مخلل\n\nمشروبك مع الغداء؟\nعيران\nكولا\nماء':'السطر الأول للسؤال، ثم كل جواب في سطر',oninput:e=>d.o=e.target.value});o.value=d.o;
   const send=qs=>hsend({op:'qs',qs},'تم الحفظ ✓');

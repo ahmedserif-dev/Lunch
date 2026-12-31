@@ -86,16 +86,16 @@ function frDraw(page,view){
 function frEditor(){
   const f=S.fl,defs=FRAMES[f.page][f.view],names=Object.fromEntries(defs),title=NAV.find(x=>x[0]===f.page)[1],n=f.list.length;
   const chip=(on,t,fn,label)=>el('button',{class:'chip'+(on?' on':''),'aria-pressed':String(on),'aria-label':label||null,onclick:fn},t);
-  const move=(i,d)=>{const[x]=f.list.splice(i,1);f.list.splice(i+d,0,x);f.last=x[0];render();
+  const move=(i,d)=>{const was=rowTops(),[x]=f.list.splice(i,1);f.list.splice(i+d,0,x);f.last=x[0];render();glide(was);
     const b=k=>document.getElementById('fr-'+k+'-'+x[0]),y=b(d<0?'up':'dn');(y&&!y.disabled?y:b(d<0?'dn':'up'))?.focus({preventScroll:true})};
   const arrow=(i,d,k)=>el('button',{class:'btn sm',id:'fr-'+(d<0?'up':'dn')+'-'+k,'aria-label':(d<0?'رفع':'إنزال')+' '+names[k],disabled:d<0?i===0:i===n-1,onclick:()=>move(i,d)},d<0?'▲':'▼');
-  const row=([k,z],i)=>el('div',{class:'frow'+(f.last===k?' on':'')},el('span',{class:'frn'},String(i+1)),el('b',{},names[k]),el('div',{class:'fra'},arrow(i,-1,k),arrow(i,1,k)),
+  const row=([k,z],i)=>el('div',{class:'frow'+(f.last===k?' on':''),'data-k':k},grip(f),el('b',{},names[k]),el('div',{class:'fra'},arrow(i,-1,k),arrow(i,1,k)),
     el('div',{class:'frz'},...[...defs.find(d=>d[0]===k)[2]].map(s=>chip(z===s,FR_SIZE[s],()=>{f.list[i][1]=s;f.last=k;render()},FR_SIZE[s]+' '+names[k]))));
   const save=async(items,msg)=>{f.busy=true;render();const ok=await W('saveLayout',{page:f.page,view:f.view,items,...(S.code?{code:S.code}:S.far?{}:{asAdmin:true})},msg);f.busy=false;if(ok&&S.fl===f)S.fl=null;render();if(ok)window.scrollTo(0,0)};
   const dirty=frDirty();
   const box=el('div',{class:'card',id:'fr-edit'},el('h2',{},'🧩 ترتيب الصفحة'),
     frTwo(f.page)?el('div',{class:'row'},...Object.entries(FR_VIEW).map(([v,t])=>{const x=chip(f.view===v,t,()=>{if(f.view!==v&&frLeave())frOpen(f.page,v)});x.style.flex='1';return x})):el('div',{class:'mut'},f.view==='e'?'يظهر هذا الترتيب لكل من يفتح الصفحة.':'يظهر هذا الترتيب للمسؤولين.'),
-    el('p',{class:'mut'},'حرّك الإطار بالسهمين واختر حجمه. «نصف» يضع إطارين متجاورين على الشاشة العريضة، وعلى الهاتف يبقى كل إطار بعرض كامل.'),
+    el('p',{class:'mut'},'اسحب الإطار من النقاط أو حرّكه بالسهمين، واختر حجمه. «نصف» يضع إطارين متجاورين على الشاشة العريضة، وعلى الهاتف يبقى كل إطار بعرض كامل.'),
     ...f.list.map(row),
     FR_PIN[f.page]?el('p',{class:'mut'},el('span',{},'يبقى في الأعلى دائماً:'),' ',el('span',{},FR_PIN[f.page][f.view])):null,
     el('button',{class:'btn pri',disabled:f.busy||!dirty,onclick:()=>save(f.list.map(([k,z])=>[k,z,names[k]]),'حُفظ الترتيب للجميع ✓')},f.busy?'جارٍ الحفظ…':'حفظ للجميع'),

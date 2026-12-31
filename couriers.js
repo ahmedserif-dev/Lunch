@@ -25,7 +25,7 @@ function cuToday(O){
 function cuPick(O){
   if(!S.cu&&!S.cuErr)cuLoad();
   const c=el('div',{id:'cupick'}),box=el('div',{class:'card'},el('h2',{},'مندوب اليوم'),c),cur=S.home?.courier?.id||S.cu?.find(x=>x.today)?.id||'';
-  if(!S.cu){c.append(el('p',{class:'mut'},S.cuErr||'جارٍ التحميل…'));return box}
+  if(!S.cu){c.append(S.cuErr?el('p',{class:'mut'},S.cuErr):skel());return box}
   const today=new Set(O.flatMap(o=>lns(o).map(l=>l.rid))),near=x=>x.rests.some(r=>today.has(r))?0:x.rests.length?2:1; // مندوب مطعم اليوم، ثم العام، ثم غيره
   const L=[...S.cu].sort((a,b)=>near(a)-near(b)||a.name.localeCompare(b.name,'ar'));
   if(L.length)c.append(el('select',{'aria-label':'مندوب اليوم',disabled:!!S.cuSet,onchange:async e=>{const id=e.target.value;S.cuSet=true;e.target.disabled=true;await cuDo('dayCourier',{id},id?'تم اختيار المندوب ✓':'أُلغي الاختيار');S.cuSet=false;render()}},
@@ -59,7 +59,7 @@ function cuForm(x){
 function rCouriers(){
   if(!S.cu&&!S.cuErr)cuLoad();
   const c=el('div');
-  if(!S.cu){c.append(el('p',{class:'mut'},S.cuErr||'جارٍ التحميل…'));if(S.cuErr)c.append(el('button',{class:'btn',onclick:()=>{S.cuErr='';render()}},'إعادة المحاولة'));return c}
+  if(!S.cu){c.append(S.cuErr?el('p',{class:'mut'},S.cuErr):skel());if(S.cuErr)c.append(el('button',{class:'btn',onclick:()=>{S.cuErr='';render()}},'إعادة المحاولة'));return c}
   const edit=id=>{S.cuEd=id;S.cuD=null;render();scrollToId('cuform')};
   c.append(S.cuEd==='new'?cuForm(null):el('button',{class:'btn pri cunew',onclick:()=>edit('new')},'➕ إضافة مندوب'));
   const L=[...S.cu].sort((a,b)=>a.name.localeCompare(b.name,'ar'));

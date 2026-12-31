@@ -11,7 +11,7 @@ window.THEME=(()=>{
   return{get:()=>t,set:v=>{t=v;try{localStorage.setItem('theme',v)}catch{}paint()}};
 })();
 </script>
-<script src="i18n.js?v=72"></script>
+<script src="i18n.js?v=74"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -175,7 +175,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=72">
+<link rel="stylesheet" href="lamma-brand.css?v=74">
 </head>
 <body>
 <main>
@@ -183,16 +183,17 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div class="mut dt"><svg class="i" viewBox="0 -960 960 960" aria-hidden="true"><path d="M180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></svg><span id="date"></span></div>
 <button class="btn sm" id="inst" hidden style="margin-top:8px;width:auto"><svg class="i" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-313 287-506l43-43 120 120v-371h60v371l120-120 43 43-193 193ZM220-160q-24 0-42-18t-18-42v-143h60v143h520v-143h60v143q0 24-18 42t-42 18H220Z"/></svg> تنزيل التطبيق</button></div></div>
 <aside id="side"><div class="shead"><button class="btn" id="smini" type="button" title="تصغير" aria-label="تصغير">⇥</button><button class="btn" id="swide" type="button" title="توسيع" aria-label="توسيع">⇤</button><button class="btn" id="sx" type="button" title="إخفاء القائمة" aria-label="إخفاء القائمة">✕</button></div><div class="urow"><span id="uname" hidden></span></div><nav id="tabs"></nav><div id="sfoot"></div></aside><div id="shade"></div>
-<div id="app"><p class="mut">جارٍ التحميل…</p></div>
+<div id="app"><p class="skel skp"><span class="skt">جارٍ التحميل…</span><span class="card skc"><span class="sk" style="width:45%;height:18px"></span></span><span class="card skc"><span class="sk" style="width:55%;height:18px"></span><span class="sk" style="width:80%;height:14px"></span></span></p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=72"></script>
-<script src="pages.js?v=72"></script>
-<script src="couriers.js?v=72"></script>
-<script src="track.js?v=72"></script>
-<script src="messages.js?v=72"></script>
-<script src="layout.js?v=72"></script>
-<script src="offices.js?v=72"></script>
+<script src="home.js?v=74"></script>
+<script src="pages.js?v=74"></script>
+<script src="couriers.js?v=74"></script>
+<script src="track.js?v=74"></script>
+<script src="messages.js?v=74"></script>
+<script src="layout.js?v=74"></script>
+<script src="offices.js?v=74"></script>
+<script src="motion.js?v=74"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -263,7 +264,7 @@ const ROUND_TO=10;
 const up=n=>{n=r2(n);return ROUND_TO>0&&n>0?Math.ceil(n/ROUND_TO-1e-9)*ROUND_TO:n};
 const RN=ROUND_TO>0?'🔢 المبالغ مقرّبة للأعلى لسهولة الحساب':'';
 const note=()=>el('div',{class:'mut',style:'margin-top:6px'},EST);
-let tt;const toast=m=>{let t=$('#toast');if(!t){t=el('div',{id:'toast'});document.body.append(t)}t.replaceChildren(ic(m));t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
+let tt;const toast=m=>{let t=$('#toast');if(!t){t=el('div',{id:'toast'});document.body.append(t)}t.replaceChildren(ic(m));clearTimeout(toastT);t.classList.remove('out');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toastOut(t),2600)};
 const fail=e=>toast('تعذر الحفظ: '+((e&&e.message)||'خطأ'));
 const share=async t=>{try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('تم النسخ، الصقه في المجموعة ✓')}catch{toast('حدد النص وانسخه يدوياً')}};
 
@@ -653,6 +654,7 @@ function goTab(k){
   try{if(localStorage.getItem('sideMini'))sideSet('mini')}catch{}
 })();
 function render(){
+  if(S.drag)return; // إطار يُسحب الآن
   syncMode();
   paint();
   if(S.go&&!going)setTimeout(runGo);
@@ -677,7 +679,7 @@ function paint(){
     return}
   S.adminLogin=false;
   if(S.err){a.replaceChildren(el('div',{class:'banner bad'},S.err));return}
-  if(!S.loaded){a.replaceChildren(el('p',{class:'mut'},'جارٍ التحميل…'));return}
+  if(!S.loaded){a.replaceChildren(skel(1));return}
   paintPage(a);
 }
 function refresh(){const f=document.activeElement;if(f&&(f.tagName==='TEXTAREA'||(f.tagName==='INPUT'&&f.type!=='checkbox'))&&$('#app').contains(f))return;render()}
@@ -846,10 +848,11 @@ function rOrder(){
       t?el('div',{class:'tot'},el('b',{},'الإجمالي (تقديري): '+money(t)),el('div',{class:'mut'},EST.replace('⚠️ ',''))):null));
   }
   if(S.edit)c.append(el('button',{class:'btn',style:'margin-top:8px',onclick:()=>{S.edit=0;S.cart=[];render()}},'إلغاء التعديل'));
+  if(!S.cart.length){rollEnd('dq');rollEnd('dt')}
   if(S.cart.length){
     const n=S.cart.reduce((a,l)=>a+(l.qty||1),0),t=S.cart.reduce((a,l)=>a+(l.price||0)*(l.qty||1),0);
     const dk=mo('dkin',S.dkAt,250);
-    c.append(el('div',{class:'dock'+dk.class,style:dk.style},el('div',{},el('b',{},tabIcon('basket'),' '+n+' صنف'),t?el('div',{class:'mut'},money(t)+' (تقديري)'):null),el('button',{class:'btn vc',onclick:()=>$('#cart')?.scrollIntoView({behavior:'smooth',block:'start'})},tabIcon('basket'),' عرض الطلب'),el('button',{class:'btn pri',onclick:submit},tabIcon('check'),' ',S.edit?'تحديث الطلب':'تأكيد الطلب')));
+    c.append(el('div',{class:'dock'+dk.class,style:dk.style},el('div',{},el('b',{},tabIcon('basket'),' ',roll('dq',n+' صنف')),t?el('div',{class:'mut'},roll('dt',money(t)+' (تقديري)')):null),el('button',{class:'btn vc',onclick:()=>$('#cart')?.scrollIntoView({behavior:'smooth',block:'start'})},tabIcon('basket'),' عرض الطلب'),el('button',{class:'btn pri shine',style:lap(2400),onclick:submit},tabIcon('check'),' ',S.edit?'تحديث الطلب':'تأكيد الطلب')));
   }
   return c;
 }
@@ -1019,18 +1022,19 @@ function repeatLast(r,lo){
 }
 // ---------- الجرس ----------
 function modal(...kids){
-  const ov=el('div',{style:'position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px',onclick:e=>{if(e.target===ov)ov.remove()}});
+  const ov=el('div',{class:'mdl',style:'position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px',onclick:e=>{if(e.target===ov)ov.remove()}});
   const box=el('div',{class:'card',style:'width:100%;max-width:400px;max-height:85vh;overflow:auto;margin:0'},...kids,el('button',{class:'btn',style:'width:100%;margin-top:12px',onclick:()=>ov.remove()},'إغلاق'));
+  ov.remove=()=>closeSoft(ov);
   ov.append(box);document.body.append(ov);return ov;
 }
 // رأس الصفحة والشريط: الإشعارات في الإطار العلوي، والحساب واللغة والتنزيل في الشريط
 function updateHero(){
-  offPill();
   linkPush();
   const h=$('.hero'),txt=h.querySelector('div'),inst=$('#inst'),out=locked();
   let act=h.querySelector('.hact');
   if(!act){act=el('div',{class:'hact'},el('div',{class:'top'}));h.append(act)}
   act.hidden=out;act.style.display=out?'none':'';
+  offPill();
   if(out)txt.append(inst);else $('#sfoot').append(inst);
   // سطر التصميم: أسفل الشريط بعد الدخول، وأسفل صفحة الدخول قبله
   $(out?'main':'#side').append($('.ft'));
@@ -1056,7 +1060,7 @@ function updateBell(){
   b.replaceChildren(ic('🔔'),...(n?[el('span',{style:'position:absolute;top:-6px;right:-6px;min-width:20px;border-radius:10px;background:#c62828;color:#fff;font-size:12px;line-height:20px;font-weight:700'},String(n))]:[]));
 }
 async function openBell(){
-  const body=el('div',{},el('p',{class:'mut'},'جارٍ التحميل…'));
+  const body=el('div',{},skel());
   const ov=modal(el('h2',{},'🔔 الإشعارات'),body);
   const who=S.auth?{staffId:S.auth.id,pin:S.auth.pin}:S.admin?{admin:1}:{staffId:S.me,pin:S.pin};
   if(!who.admin&&(!who.staffId||!who.pin))return body.replaceChildren(el('p',{class:'mut'},'اختر اسمك وأدخل رمزك السري من تبويب «تقديم الطلب» لعرض إشعاراتك.'));
@@ -1112,7 +1116,7 @@ async function openBell(){
 }
 // ---------- الدفع ----------
 async function payModal(os,amount){
-  const body=el('div',{},el('p',{class:'mut'},'جارٍ التحميل…'));
+  const body=el('div',{},skel());
   const ov=modal(el('h2',{},'💳 الدفع'),el('p',{},'المبلغ (تقديري): ',el('b',{},money(amount))),body);
   let w;try{w=await call('wallet')}catch(e){return body.replaceChildren(el('p',{class:'mut'},'تعذر تحميل معلومات الدفع، أغلق النافذة وحاول مجدداً.'))}
   const copy=async()=>{try{await navigator.clipboard.writeText(w.addr);toast('تم نسخ العنوان ✓')}catch{toast('حدد العنوان وانسخه يدوياً')}};
@@ -1156,7 +1160,7 @@ function claimsCard(){
   if(msg)c.append(el('div',{class:'banner '+(msg.failed.length?'bad':'note'),style:'margin-top:8px'},
     el('b',{},msg.n===null?'لم يصل رد الخادم، راجع القائمة قبل إعادة المحاولة':'✅ تم تأكيد '+msg.n+' دفعة'+(msg.failed.length?'، وفشلت '+msg.failed.length:'')),
     ...msg.failed.map(t=>el('div',{},t))));
-  if(!data){if(!err)c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
+  if(!data){if(!err)c.append(skel());return c}
   const list=[...data.orders].sort((a,b)=>(!!b.claim-!!a.claim)||b.date.localeCompare(a.date)),pend=list.filter(o=>o.claim);
   const chosen=()=>pend.filter(o=>sel.has(o.id));
   c.append(el('p',{class:'mut'},'بانتظار التأكيد: '+pend.length));
@@ -1366,7 +1370,7 @@ function auditCard(){
     el('input',{type:'date',value:day,max:key,onchange:e=>{if(!e.target.value)return;e.target.blur();loadVotes(e.target.value);render()}}),
     el('button',{class:'btn sm',style:'margin-top:8px',onclick:()=>{loadVotes(day);render()}},'🔄 تحديث'));
   if(err){c.append(el('div',{class:'banner bad',style:'margin-top:10px'},'تعذر تحميل السجل: '+err));return c}
-  if(!rows){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
+  if(!rows){c.append(skel());return c}
   if(!rows.length){c.append(el('p',{class:'mut'},'لا توجد أصوات مسجلة في هذا اليوم.'));return c}
   const t={};for(const v of rows)t[v.rest]=(t[v.rest]||0)+1;
   c.append(el('div',{class:'banner note',style:'margin-top:10px'},Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([n,q])=>n+': '+q).join('، ')),
@@ -1415,7 +1419,7 @@ function rDir(){
 const SUG_ST={pending:'قيد المراجعة',approved:'مقبول',rejected:'مرفوض'};
 const sDate=t=>new Date(+t).toLocaleString(window.LOC||'ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});
 function sFetch(k,a,box,draw){
-  if(S[k])draw(S[k]);else box.replaceChildren(el('p',{class:'mut'},'جارٍ التحميل…'));
+  if(S[k])draw(S[k]);else box.replaceChildren(skel());
   if(S[k]&&Date.now()-S[k+'At']<60000)return;
   call(a).then(d=>{S[k]=d;S[k+'At']=Date.now();draw(d)}).catch(e=>{if(!S[k])box.replaceChildren(el('p',{class:'mut'},'تعذر تحميل المقترحات'))});
 }
@@ -1558,7 +1562,7 @@ function balCard(){
   if(!S.bals)loadBals();
   const c=el('div',{class:'card'},el('h2',{},'👛 أرصدة الموظفين'),el('button',{class:'btn sm',onclick:()=>{loadBals();render()}},'🔄 تحديث'));
   const l=S.bals.list;
-  if(!l){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
+  if(!l){c.append(skel());return c}
   const have=Object.entries(l).filter(([,v])=>v);
   if(!have.length)c.append(el('p',{class:'mut'},'لا توجد أرصدة.'));
   for(const[id,v]of have)c.append(el('div',{class:'line'},el('span',{},[...S.staff,...(S.former?.list||[])].find(s=>s.id===id)?.name||'موظف غير نشط'),el('b',{},(v>0?'له ':'عليه ')+money(Math.abs(v)))));
@@ -1595,7 +1599,7 @@ function txnCard(){
     for(const t of q.list)list.append(el('div',{style:'padding:8px 0;border-bottom:1px solid #8884'},
       el('b',{},t.type+' · '+t.staffName+' · '),el('b',{dir:'ltr'},t.amount+' '+(S.cfg.cur||'')),
       el('div',{class:'mut'},[t.ts,t.method,t.ref&&'مرجع: '+t.ref,t.orderDate&&'طلب '+t.orderDate,'سجّلها: '+t.by,t.note].filter(Boolean).join(' · '))));
-    if(q.busy)list.append(el('div',{class:'mut'},'جارٍ التحميل…'));
+    if(q.busy)list.append(skel());
     else if(q.ok&&!q.list.length)list.append(el('div',{class:'mut'},'لا توجد حركات بعد.'));
     else if(q.next)list.append(el('button',{class:'btn',onclick:()=>loadTxns(true)},'تحميل الأقدم'));
   }
@@ -1619,7 +1623,7 @@ function dashCard(){
   const box=el('div',{}),d=S.dash?.d;
   box.append(el('button',{class:'btn sm',onclick:()=>loadDash()},'🔄 تحديث'));
   if(S.dash?.err)box.append(el('div',{class:'banner bad'},'تعذر التحديث: '+S.dash.err));
-  if(!d){if(!S.dash?.err)box.append(el('p',{class:'mut'},'جارٍ التحميل…'));return box}
+  if(!d){if(!S.dash?.err)box.append(skel());return box}
   const m=v=>money(r2(v))||'0',sum=(l,k='amount')=>l.reduce((a,x)=>a+x[k],0);
   const ids=new Set(d.orders.map(o=>o.staffId)),did=d.staff.filter(s=>ids.has(s.id)),not=d.staff.filter(s=>!ids.has(s.id));
   const names=l=>l.map(x=>[x.name,'']),dues=l=>l.map(x=>[x.name+' · '+x.date,m(x.amount)]);
@@ -1674,7 +1678,7 @@ function visitsCard(){
   if(!q||(!q.busy&&Date.now()-q.at>60000))setTimeout(loadVisits);
   const d=q&&q.d,fmt=t=>new Date(t).toLocaleString(window.LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   if(q&&q.err)c.append(el('div',{class:'banner bad'},q.err));
-  if(!d){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
+  if(!d){c.append(skel());return c}
   c.append(el('div',{class:'card'},el('h2',{},'🟢 داخل التطبيق الآن'),el('div',{class:'mut'},String(d.online.length)),
     ...(d.online.length?d.online.map(n=>el('div',{style:'padding:6px 0'},el('b',{},n))):[el('p',{class:'mut'},'لا أحد الآن')]),
     el('button',{class:'btn sm',onclick:loadVisits},'🔄 تحديث')));
@@ -1689,7 +1693,7 @@ function auditLogCard(){
   q.list.forEach(x=>c.append(el('div',{style:'padding:8px 0;border-top:1px solid var(--bd);overflow-wrap:anywhere'},el('b',{},el('span',{},x.action),x.name?': ':null,x.name?el('span',{},x.name):null),
     x.before||x.after?el('div',{},el('span',{},'من'),': ',el('span',{},x.before||'—'),document.documentElement.dir==='ltr'?' → ':' ← ',el('span',{},'إلى'),': ',el('span',{},x.after||'—')):null,
     el('div',{class:'mut'},'بواسطة '+x.actor+' · '+x.date))));
-  if(q.busy)c.append(el('p',{class:'mut'},'جارٍ التحميل…'));
+  if(q.busy)c.append(skel());
   else if(q.ok&&!q.list.length)c.append(el('p',{class:'mut'},'لا توجد عمليات بعد.'));
   else if(q.next)c.append(el('button',{class:'btn',onclick:()=>loadAudit(true)},'تحميل الأقدم'));
   return c;
@@ -1702,7 +1706,7 @@ async function loadReqs(){
 function reqCard(){
   if(!S.rq)loadReqs();
   const list=S.rq.list,c=el('div',{class:'card',id:'pinreqs'},el('h2',{},'🔑 طلبات الرمز'),el('button',{class:'btn sm',onclick:()=>{loadReqs();render()}},'🔄 تحديث'));
-  if(!list){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
+  if(!list){c.append(skel());return c}
   if(!list.length)c.append(el('p',{class:'mut'},'لا توجد طلبات.'));
   const answer=async(q,approve)=>{try{await call('answerReq',{id:q.id,num:q.num,approve});toast(approve?'تمت الموافقة ✓':'رُفض الطلب')}catch(e){fail(e)}loadReqs()};
   list.forEach(q=>c.append(el('div',{class:'line'},el('span',{},q.name+' · رقم '+q.num),q.ok?el('span',{class:'mut'},'✅ وافقت'):!boss()&&S.staff.some(x=>x.id===q.id&&x.admin)?el('span',{class:'mut'},'للمسؤول الرئيسي فقط'):el('span',{},el('button',{class:'btn sm pri',onclick:()=>answer(q,true)},'موافقة'),el('button',{class:'btn sm danger',onclick:()=>answer(q,false)},'رفض')))));
@@ -1778,7 +1782,7 @@ async function loadFormer(){
 function formerBox(){
   if(!S.former)loadFormer();
   const l=S.former?.list,c=el('div',{style:'margin-top:14px'},el('h3',{},'غير النشطين'+(l?' ('+l.length+')':'')));
-  if(!l){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
+  if(!l){c.append(skel());return c}
   if(!l.length)c.append(el('p',{class:'mut'},'لا يوجد.'));
   for(const x of l)c.append(el('div',{class:'line'},el('span',{},x.name),boss()?el('button',{class:'btn sm danger',style:'width:auto;margin:0',onclick:async e=>{
     if(!confirm('حذف حساب '+x.name+' نهائياً؟ لا يمكن التراجع.'))return;

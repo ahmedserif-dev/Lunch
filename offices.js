@@ -22,17 +22,17 @@ function leaveFar(quiet){
   if(quiet)return;
   render();window.scrollTo(0,0);reload(true).then(render).catch(()=>{});
 }
-// اسم المكتب تحت اسم لمّة. لمالك التطبيق زرّ يبدّل المكتب، ولغيره نص فقط
+// اسم المكتب تحت جرس الإشعارات. لمالك التطبيق زرّ يبدّل المكتب، ولغيره نص فقط
 function offPill(){
   let x=$('#offp');const o=S.far||S.office,own=top_()||S.mine;
   if(locked()||!o){x?.remove();return}
-  if(!x||x.tagName!==(own?'BUTTON':'DIV')){x?.remove();x=own?el('button',{id:'offp',class:'own',onclick:offSwitch}):el('div',{id:'offp'});$('.hero h1').after(x)}
+  if(!x||x.tagName!==(own?'BUTTON':'DIV')){x?.remove();x=own?el('button',{id:'offp',class:'own',onclick:offSwitch}):el('div',{id:'offp'});$('.hero .hact').append(x)}
   x.classList.toggle('far',!!S.far);
   x.replaceChildren(navIcon('office'),el('span',{'data-raw':''},o.name));
   if(own)x.append(el('span',{'aria-hidden':'true'},'▾'));
 }
 async function offSwitch(){
-  const box=el('div',{},el('p',{class:'mut'},'جارٍ التحميل…')),ov=modal(el('h2',{},'تبديل المكتب'),box);
+  const box=el('div',{},skel()),ov=modal(el('h2',{},'تبديل المكتب'),box);
   if(!await offLoad())return box.replaceChildren(el('p',{class:'mut'},S.off?.err||'خطأ'));
   const now=S.far?.id||S.office?.id||'1';
   box.replaceChildren(...S.off.d.list.map(o=>el('button',{class:'btn offsw'+(o.id===now?' pri':''),onclick:()=>{ov.remove();farGo(o)}},el('span',{'data-raw':''},o.name),el('span',{class:'mut'},o.id==='1'?'مكتبك':o.on?'':'موقوف'))),
@@ -49,7 +49,7 @@ function rOffices(){
   const c=el('div');
   if(!S.off||(!S.off.busy&&Date.now()-S.off.at>60000)){const old=S.off?.d;S.off={d:old,busy:1,at:Date.now()};offLoad().then(()=>{if(S.tab==='offices')refresh()})}
   const d=S.off.d,now=S.far?.id||S.office?.id||'1';
-  if(!d)return el('p',{class:'mut'},S.off.err||'جارٍ التحميل…');
+  if(!d)return S.off.err?el('p',{class:'mut'},S.off.err):skel(1);
   if(d.list.length>1&&!d.cron)c.append(el('div',{class:'banner bad',style:'margin-bottom:12px'},el('b',{},'خطوة ناقصة في Cloudflare'),el('div',{},'غيّر Cron Trigger في lamma-api إلى:'),el('code',{class:'offcron',dir:'ltr'},'* * * * *'),el('div',{},'حتى تعمل التذكيرات والنسخ الاحتياطي في كل المكاتب. يختفي هذا التنبيه بعد دقائق من التغيير.')));
   if(d.moves?.length)c.append(offMoves(d));
   for(const o of d.list){
@@ -95,7 +95,7 @@ function offPick(){
 // حذف مكتب موقوف: ملخص ما سيُمحى، ثم كتابة اسمه، ثم نسخة أخيرة قبل المحو
 function offDel(o){
   const f=S.offD,x=f.x,box=el('div',{class:'card offc'},el('h2',{},'حذف المكتب نهائياً'),el('p',{},el('b',{'data-raw':''},o.name)));
-  if(!x){box.append(el('p',{class:'mut'},'جارٍ التحميل…'));return box}
+  if(!x){box.append(skel());return box}
   box.append(el('p',{},el('span',{},'سيُحذف نهائياً'),': ',el('span',{},'الموظفون'),' '+x.staff+' · ',el('span',{},'الطلبات'),' '+x.orders));
   if(x.due||x.credit)box.append(el('div',{class:'banner bad'},...[x.due?el('div',{},el('span',{},'مستحقات لم تُسدَّد'),': ',el('b',{},money(x.due))):null,x.credit?el('div',{},el('span',{},'أرصدة للموظفين'),': ',el('b',{},money(x.credit))):null].filter(Boolean)));
   const go=el('button',{class:'btn danger',disabled:f.name.trim()!==o.name,onclick:async()=>{
@@ -116,7 +116,7 @@ function offMoves(d){
 }
 // نقل موظف من المكتب المفتوح الآن (لمالك التطبيق)
 async function offMove(id,name){
-  const box=el('div',{},el('p',{class:'mut'},'جارٍ التحميل…')),ov=modal(el('h2',{},el('span',{},'نقل'),' ',el('span',{},name)),box);
+  const box=el('div',{},skel()),ov=modal(el('h2',{},el('span',{},'نقل'),' ',el('span',{},name)),box);
   let x;try{x=await call('offMoveInfo',{id})}catch(e){return box.replaceChildren(el('div',{class:'banner bad'},(e&&e.message)||'خطأ'))}
   if(x.why)return box.replaceChildren(el('div',{class:'banner bad'},x.why));
   if(!x.offices.length)return box.replaceChildren(el('p',{class:'mut'},'لا يوجد مكتب آخر يعمل الآن.'));

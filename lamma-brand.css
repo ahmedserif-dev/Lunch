@@ -458,3 +458,21 @@ html[dir=ltr] .vtap::after{transform:rotate(-135deg)}
 .offcron{display:inline-block;margin:6px 0;padding:4px 12px;border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px;letter-spacing:2px}
 .offu{display:flex;align-items:center;gap:8px;margin:0;flex:1 1 200px}.offu span{white-space:nowrap}.offu input{margin:0;min-width:0}
 .offr{padding-block:8px}
+.hero .hact{display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:0;max-width:47%}#offp{margin-top:0}
+
+/* الحركات (motion.js) */
+.rl{display:inline-flex;direction:ltr;overflow:hidden;height:1.5em;line-height:1.5em;vertical-align:bottom;font-variant-numeric:tabular-nums}.rl i{display:block;font-style:normal}.rl s{display:block;height:1.5em;text-decoration:none}
+.skel{margin:0;animation:skin .2s .12s backwards}.skel>.skt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sk{display:block;margin:10px 0;border-radius:8px;background:linear-gradient(100deg,var(--bd) 35%,var(--ac2) 50%,var(--bd) 65%) 0/250% 100%;animation:sksh 1.3s linear var(--lap,0s) infinite}.skc{display:block}
+@keyframes skin{from{opacity:0}}@keyframes sksh{from{background-position:120% 0}to{background-position:-60% 0}}
+.mdl{animation:skin .2s backwards}.mdl>.card{animation:mdin .24s var(--ease-out) backwards}.mdl.out{opacity:0;transition:opacity .18s}.mdl.out>.card{transform:translateY(12px) scale(.98);transition:transform .18s}@keyframes mdin{from{transform:translateY(16px) scale(.97)}}
+#toast.out{opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s}
+.bb.on::before{display:none!important}.bbl{position:absolute;top:-1px;width:32px;height:3px;margin-left:-16px;border-radius:0 0 3px 3px;background:var(--coral);pointer-events:none}
+.gw{display:inline-block;animation:gw .5s var(--ease-out) backwards}@keyframes gw{from{opacity:0;transform:translateY(16px);filter:blur(4px)}}
+.shine{position:relative;overflow:hidden}.shine::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%) 0/260% 100%;animation:sksh 2.4s linear var(--lap,0s) infinite}
+@property --beam{syntax:"<angle>";inherits:false;initial-value:0deg}
+@supports (mask-composite:exclude){.beam{position:relative}.beam::before{content:"";position:absolute;inset:-2px;z-index:1;border-radius:inherit;padding:2.5px;pointer-events:none;background:conic-gradient(from var(--beam),transparent 70%,var(--coral),transparent);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:beam 4s linear var(--lap,0s) infinite}}
+@keyframes beam{to{--beam:360deg}}
+.frow{grid-template-columns:36px minmax(0,1fr) auto}.frg{display:grid;place-items:center;width:44px;height:44px;margin-inline-start:-6px;color:var(--mut);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.frow.drag{position:relative;z-index:5;background:var(--card);border-radius:12px;box-shadow:0 10px 28px rgba(24,61,50,.28);outline:2px solid var(--coral);cursor:grabbing}
+@media(min-width:700px){.frow{grid-template-columns:36px minmax(0,1fr) auto auto}}
+@media(prefers-reduced-motion:reduce){.shine::after,.beam::before{display:none}}

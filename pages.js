@@ -41,6 +41,7 @@ function paintNav(){
   if(!bar.some(x=>x[0]==='money'))more.style.gridColumn='span 2'; // يبقى زر الطلب في المنتصف
   if(m.some(x=>navCount(x[0])))more.append(el('em',{class:'nb dot'}));
   b.replaceChildren(...bar.map(x=>x[0]==='order'?ordBtn():navBtn(x[0],x[0]==='today'&&document.documentElement.lang==='en'?'Today':x[1],'bb')),more);
+  navLine(b);
 }
 const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,couriers:rCouriers,people:rPeople,msgs:rMsgs,admins:rAdmins,system:rSystem,offices:rOffices})[S.tab];
 function paintPage(a){
@@ -226,7 +227,7 @@ function voteCard(){
   return el('div',{class:'card',id:'vote',style:'margin-top:14px'},el('h2',{},'🗳️ صوّت على مطعم اليوم'),voteHead(),
     el('p',{class:'mut'},'يُعتمد المطعم الأكثر أصواتاً، ثم يُفتح الطلب. اضغط اسم المطعم لترى أصنافه.'),
     ...L.map(r=>{const on=!!mine&&mine.rid===r.id,n=t[r.id]||0,open=!!S.vopen[r.id];
-      return el('div',{class:'vrow'+(on?' on':'')},el('div',{class:'ph'},el('button',{class:'vname','aria-expanded':String(open),onclick:()=>{S.vopen[r.id]=!open;render()}},el('b',{},r.name),el('span',{class:'mut'},n+' صوت'),el('span',{class:'mut','aria-hidden':'true'},open?'▴':'▾')),
+      return el('div',{class:'vrow'+(on?' on':'')},el('div',{class:'ph'},el('button',{class:'vname','aria-expanded':String(open),onclick:()=>{S.vopen[r.id]=!open;render()}},el('b',{},r.name),el('span',{class:'mut'},roll('vb'+r.id,n+' صوت')),el('span',{class:'mut','aria-hidden':'true'},open?'▴':'▾')),
         el('button',{class:'btn sm'+(on?' pri':''),'aria-pressed':String(on),onclick:()=>castVote(on?'':r.id)},on?'✓ صوتك':'صوّت')),tallyBar(n,max),
         open?el('div',{class:'vitems'},...((r.items||[]).length?r.items.map(i=>el('div',{class:'line'},el('span',{},i.n),el('span',{class:'mut'},money(i.p)||'—'))):[el('p',{class:'mut'},'لا توجد أصناف لهذا المطعم.')])):null)}),
     el('div',{class:'mut',style:'margin-top:8px'},'عدد المصوّتين: '+S.votes.length+' / '+S.staff.length),
@@ -254,9 +255,9 @@ function extendBtn(){
 const voteCtl=(op,msg)=>W('voteCtl',{op},msg).then(()=>render());
 // بطاقة مطعم اليوم للمسؤول: الحالة الآن، ثم قرار اليوم أو الغد
 function voteCenter(){
-  const s=S.sch||{},c=el('div',{class:'card',id:'mode'},el('h2',{},'🏪 مطعم اليوم')),t=voteTally(),L=voteRests(),max=Math.max(0,...L.map(r=>t[r.id]||0));
+  const s=S.sch||{},c=el('div',{class:'card'+(only()&&!closed()&&!S.none?' beam':''),id:'mode',style:lap(4000)},el('h2',{},'🏪 مطعم اليوم')),t=voteTally(),L=voteRests(),max=Math.max(0,...L.map(r=>t[r.id]||0));
   const row=(...k)=>el('div',{class:'row vbtns'},...k.filter(Boolean)),b=(n,f,cls='btn sm')=>el('button',{class:cls,onclick:f},n),again=b('تمديد 10 دقائق',()=>voteCtl('extend','مُدّد التصويت ✓'));
-  const bars=()=>[...L].sort((a,b)=>(t[b.id]||0)-(t[a.id]||0)).map(r=>el('div',{class:'vrow'},el('div',{class:'ph'},el('b',{},r.name),el('span',{class:'mut'},(t[r.id]||0)+' صوت')),tallyBar(t[r.id]||0,max)));
+  const bars=()=>[...L].sort((a,b)=>(t[b.id]||0)-(t[a.id]||0)).map(r=>el('div',{class:'vrow'},el('div',{class:'ph'},el('b',{},r.name),el('span',{class:'mut'},roll('va'+r.id,(t[r.id]||0)+' صوت'))),tallyBar(t[r.id]||0,max)));
   if(S.none)c.append(el('div',{class:'vnow'},'🚫 لا يوجد غداء اليوم'));
   else if(voting())c.append(voteHead()||el('div',{class:'banner note'},'التصويت جارٍ دون وقت انتهاء'),...bars(),el('div',{class:'mut'},'المصوّتون: '+S.votes.length+' / '+S.staff.length),
     row(b('إنهاء الآن',()=>confirm('إنهاء التصويت واعتماد النتيجة الآن؟')&&voteCtl('end','انتهى التصويت ✓'),'btn sm pri'),again));
@@ -346,7 +347,7 @@ function rPast(){
   return c;
 }
 function pastOut(redo){
-  if(S.logO===null)return[el('p',{class:'mut'},'جارٍ التحميل…')];
+  if(S.logO===null)return[skel(1)];
   if(S.perr)return[el('div',{class:'banner bad'},S.perr),el('button',{class:'btn',onclick:redo},'🔄 تحديث')];
   const L=pastList(),d=r2(L.reduce((a,o)=>a+pDue(o),0)),p=r2(L.reduce((a,o)=>a+(+o.paid||0),0)),left=r2(L.reduce((a,o)=>a+Math.max(0,pDue(o)-(+o.paid||0)),0)),stat=(v,l)=>el('div',{class:'stat'},el('b',{},v),l);
   if(!L.length)return[el('p',{class:'mut'},'لا توجد طلبات مطابقة.')];
@@ -413,7 +414,7 @@ async function loadMoney(more){
 const signed=v=>el('b',{dir:'ltr',class:v<0?'neg':'pos'},(v>0?'+':v<0?'−':'')+(money(Math.abs(v))||'0'));
 function rMoney(){
   const c=el('div');
-  if(!S.auth||S.me!==S.auth.id)return el('p',{class:'mut'},'جارٍ التحميل…');
+  if(!S.auth||S.me!==S.auth.id)return skel(1);
   if(S.duesFor!==S.me)loadDues();
   if(!S.mm||Date.now()-S.mm.at>60000)loadMoney();
   const x=S.dues,m=S.mm,due=o=>dueOf(o,x.F,x.C),bal=x&&!x.err?x.B||0:0;
@@ -423,13 +424,13 @@ function rMoney(){
     const d=duesCard();if(d)c.append(fr('dues',d));
     if(L.length)c.append(fr('days',el('div',{class:'card'},el('h2',{},'أيام غير مسدّدة'),...[...L].sort((a,b)=>a.date<b.date?1:-1).map(o=>el('div',{class:'line prow'},el('div',{class:'ph'},el('span',{style:'flex:1'},dayName(o.date),el('div',{class:'mut'},lns(o).map(lineTxt).join('، '))),payChip(payState(o,due(o))),el('b',{class:'pa'},money(r2(due(o)-(+o.paid||0))))))))));
     else c.append(fr('days',el('div',{class:'banner note'},'✅ لا توجد طلبات غير مسدّدة')));
-  }else c.append(x?duesCard():el('p',{class:'mut'},'جارٍ التحميل…'));
+  }else c.append(x?duesCard():skel());
   const t=el('div',{class:'card'},el('h2',{},'📒 حركاتي المالية'));
   if(m.err)t.append(el('div',{class:'banner bad'},m.err));
   m.list.forEach(r=>t.append(el('div',{class:'line prow'},el('div',{class:'ph'},el('span',{style:'flex:1'},el('b',{},r.type),el('div',{class:'mut'},[r.ts.slice(0,16),r.method,r.ref&&'مرجع: '+r.ref,r.orderDate&&'طلب '+r.orderDate].filter(Boolean).join(' · '))),
     el('span',{style:'text-align:end'},+r.amount?signed(+r.amount):null,+r.bal?el('div',{class:'mut'},el('span',{},'أثرها على الرصيد'),' ',signed(+r.bal)):null)))));
   if(m.ok&&!m.list.length)t.append(el('p',{class:'mut'},'لا توجد حركات بعد.'));
-  if(!m.ok&&!m.err)t.append(el('p',{class:'mut'},'جارٍ التحميل…'));
+  if(!m.ok&&!m.err)t.append(skel());
   if(m.next)t.append(el('button',{class:'btn',onclick:()=>loadMoney(true)},'تحميل الأقدم'));
   S.sm??=key.slice(0,7);
   c.append(fr('txns',t),fr('stmt',el('div',{class:'card'},el('h2',{},'⬇️ كشف حساب شهري'),el('p',{class:'mut'},'ملف Excel فيه طلباتك وحركاتك ورصيدك أول الشهر وآخره.'),el('input',{type:'month','aria-label':'الشهر',value:S.sm,max:key.slice(0,7),onchange:e=>{if(e.target.value)S.sm=e.target.value}}),
@@ -459,7 +460,7 @@ function rStats(){
   if(!S.stat)loadStats();
   const d=S.stat.d;
   if(S.stat.err){c.append(el('div',{class:'banner bad',style:'margin-top:12px'},S.stat.err));return c}
-  if(!d){c.append(el('p',{class:'mut'},'جارٍ التحميل…'));return c}
+  if(!d){c.append(skel());return c}
   if(!d.orders){c.append(el('p',{class:'mut'},'لا توجد طلبات في هذا الشهر.'));return c}
   const st=(v,l)=>el('div',{class:'stat'},el('b',{},v),l),max=(l,f)=>Math.max(...l.map(f),1);
   c.append(fr('nums',el('div',{class:'stats',style:'margin-top:12px'},st(d.days,'أيام فيها طلبات'),st(d.orders,'عدد الطلبات'),st(money(d.spend)||'—','قيمة الطلبات'),st(money(d.fees)||'—','رسوم التوصيل'))));
