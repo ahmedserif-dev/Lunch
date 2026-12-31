@@ -74,7 +74,7 @@ function trLink(x){
   const u=new URL('track.html',location.href.split(/[?#]/)[0]).href+'#'+x.link,w=cuWa(x.phone),t='مرحباً '+x.name+'، لديك توصيلة غداء اليوم. تفاصيل الطلب والموافقة في هذا الرابط:\n'+u;
   const k=S.home?.trip?.s===0?S.home.trip.ack:'',a=ACK[k];
   return el('div',{},a?el('div',{class:'ack '+k,role:'status'},navSvg(a[0]),el('span',{},a[1])):null,el('div',{class:'cuacts trl'},w?el('button',{class:'btn'+(k==='sent'?' pri':''),onclick:()=>window.open('https://wa.me/'+w+'?text='+encodeURIComponent(t),'_blank','noopener')},navSvg('send'),'إرسال تفاصيل الطلب'):null,
-    el('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(u);toast('تم نسخ الرابط ✓')}catch{toast('تعذر النسخ')}}},navSvg('link'),'نسخ الرابط')));
+    el('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(u);toast('تم نسخ الرابط ✓')}catch{toast('تعذر النسخ')}}},navSvg('link'),'نسخ الرابط')),S.admin?el('button',{class:'cuchg',onclick:()=>confirm('سيتوقف الرابط الحالي، وترسل للمندوب رابطاً جديداً. متابعة؟')&&cuDo('courRenew',{},'رابط جديد جاهز ✓')},'إلغاء الرابط وإنشاء غيره'):null);
 }
 
 // ---------- التقييم ----------
@@ -124,14 +124,16 @@ function wgCard(){
 // ---------- موقع مقر العمل ----------
 let ofM=null;
 function ofCard(){
-  if(S.of===undefined){S.of=null;S.ofL=1;call('courOffice').then(x=>{S.of=x;S.ofL=0;refresh()},()=>{S.of=undefined;S.ofL=2})}
-  const save=async p=>{try{S.of=await call('saveOffice',p);S.ofT='';toast('تم الحفظ ✓');render()}catch(e){fail(e)}};
+  if(S.of===undefined){S.of=null;call('courOffice').then(x=>{S.of=x.pos;S.ofA=x.addr;refresh()},()=>{S.ofA??=''})}
+  const save=async p=>{try{const x=await call('saveOffice',p);S.of=x.pos;if('addr'in p){S.ofA=x.addr;S.ofD=undefined}else S.ofT='';toast('تم الحفظ ✓');render()}catch(e){fail(e)}};
   const inp=el('input',{type:'text',id:'of-in',dir:'ltr',placeholder:'33.51380, 36.27650',maxlength:300,value:S.ofT||'',oninput:e=>{S.ofT=e.target.value}});
   const c=el('div',{class:'card office'},el('h2',{},'موقع مقر العمل'),el('p',{class:'mut'},'يظهر على الخريطة وتُحسب المسافة إليه. يكفي تحديده مرة واحدة.'));
   if(S.of){ofM??=miniMap();c.append(ofM.box);requestAnimationFrame(()=>ofM.set({office:S.of}))}
   // تطبيق أندرويد الحالي بلا إذن موقع
   if(navigator.geolocation&&!window.LammaNative)c.append(el('button',{class:'btn'+(S.of?'':' pri'),onclick:e=>{const b=e.currentTarget;b.disabled=true;navigator.geolocation.getCurrentPosition(g=>{b.disabled=false;save({lat:g.coords.latitude,lng:g.coords.longitude})},()=>{b.disabled=false;toast('تعذر تحديد موقعك. اسمح بالموقع أو الصق الإحداثيات')},{enableHighAccuracy:true,timeout:20000})}},navSvg('pin'),'أنا في المقر الآن، استخدم موقعي'));
   c.append(el('label',{for:'of-in'},'أو الصق الإحداثيات'),inp,el('p',{class:'mut'},'في خرائط غوغل اضغط مطولاً على المبنى، ثم انسخ الرقمين الظاهرين.'),el('button',{class:'btn',onclick:()=>{const m=/(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)/.exec(nd(S.ofT||''));m?save({lat:+m[1],lng:+m[2]}):toast('اكتب الرقمين هكذا: 33.51380, 36.27650')}},'حفظ الإحداثيات'));
+  c.append(el('label',{for:'of-ad',class:'ofad'},'عنوان المقر للمندوب'),el('textarea',{id:'of-ad',rows:2,maxlength:200,placeholder:'مثال: شارع بغداد، بناء 12، الطابق الثالث',value:S.ofD??S.ofA??'',oninput:e=>{S.ofD=e.target.value}}),
+    el('p',{class:'mut'},'يظهر للمندوب في رابط التوصيل فقط.'),el('button',{class:'btn',onclick:()=>save({addr:S.ofD??S.ofA??''})},'حفظ العنوان'));
   return c;
 }
 

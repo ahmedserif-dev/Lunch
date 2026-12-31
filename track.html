@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>توصيل طلب لمّة</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mbgcadid/cPwcn36+HAztmvGyn4IahkGIsXN2JEqZlg='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://lamma-api.ahmedserifcar.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>توصيل طلب لمّة</title>
 <link rel="icon" href="lamma-mark.svg" type="image/svg+xml">
 <style>
 :root{--bg:#F7F4E9;--card:#FFFEFA;--tx:#1D3A2C;--mut:#5E6B62;--bd:#E4E0D0;--ac:#1D4532;--acx:#fff;--coral:#F4823C;--bad:#B5362B;--ac2:#E8F0E6}
@@ -17,10 +18,12 @@ button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-siz
 .st{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--ac2);font-weight:700;margin:14px 0}.st i{width:12px;height:12px;border-radius:50%;background:#2E9D62;flex:none}.st.off i{background:var(--coral)}
 h2{font-size:17px;margin:20px 0 6px}.box{border-top:1px solid var(--bd);margin-top:16px}.it{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px}.it b{min-width:28px}.it span span{display:block}
 .sum{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--ac2);margin:10px 0;font-weight:700}a.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:1px solid var(--bd);border-radius:14px;color:inherit;font-weight:700;text-decoration:none;margin:8px 0}a.btn svg{width:22px;height:22px}
+.ad{display:block;overflow-wrap:anywhere}
 .err{color:var(--bad);font-weight:700}
 </style></head><body><main><header><img src="lamma-mark.svg" alt="">لمّة</header><section id="v" aria-live="polite"><p>جارٍ التحميل…</p></section></main>
 <script>
 // صفحة المندوب: بلا حساب. السر بعد # لا يصل إلى سجلات الاستضافة
+if(top!==self)document.documentElement.remove(); // لا تعمل داخل صفحة أخرى
 const API='https://lamma-api.ahmedserifcar.workers.dev',T=location.hash.slice(1),V=document.getElementById('v'),EVERY=20000;
 const I={truck:'M20 8h-3V4H3a2 2 0 0 0-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5l-3-4ZM6 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm13.5-9 1.960 2.500H17V9.500h2.500ZM18 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z',
   pin:'M12 2a7 7 0 0 0-7 7c0 5.250 7 13 7 13s7-7.750 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z',check:'M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400L9 16.200Z',
@@ -30,9 +33,12 @@ const I={truck:'M20 8h-3V4H3a2 2 0 0 0-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v
 const svg=k=>{const s=document.createElement('span');s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="'+I[k]+'"/></svg>';return s.firstChild};
 const show=(...k)=>V.replaceChildren(...k.filter(x=>x!=null));
 const h=(t,a,...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a||{})){if(x.startsWith('on'))e[x]=v;else if(v!==false&&v!=null)e.setAttribute(x,v===true?'':v)}e.append(...k.filter(x=>x!=null));return e};
+// مفتاح هذا الهاتف: بعد الموافقة لا يعمل الرابط على هاتف غيره
+let KEY='';try{KEY=localStorage.getItem('k_'+T)||''}catch{}
+if(!/^[0-9a-f]{32}$/.test(KEY)){KEY=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');try{for(const k of Object.keys(localStorage))if(/^(k|off)_/.test(k))localStorage.removeItem(k);localStorage.setItem('k_'+T,KEY)}catch{}}
 let D=null,on=false,deny='',sent=0,watch=null,timer=null,wake=null,net='',asked='';
 async function api(op,x={}){
-  let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'trip',p:{t:T,op,...x}})});r=await r.json()}catch{throw Object.assign(new Error('لا يوجد اتصال بالإنترنت'),{net:1})}
+  let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'trip',p:{t:T,k:KEY,op,...x}})});r=await r.json()}catch{throw Object.assign(new Error('لا يوجد اتصال بالإنترنت'),{net:1})}
   if(!r.ok)throw new Error(r.e||'خطأ');return r.d;
 }
 async function screenOn(){try{if(on&&!document.hidden&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;draw()})}}catch{wake=null}}
@@ -70,16 +76,16 @@ function draw(){
   const L=(k,t)=>h('li',{},svg(k),h('span',{},t)),err=net?h('p',{class:'err'},net+'. سنعيد المحاولة تلقائياً.'):null;
   if(D.s===2)return show(h('h1',{},svg('check'),D.test?'انتهت التجربة':'وصل الطلب، شكراً لك'),h('p',{},'توقف التتبّع وحُذف موقعك. يمكنك إغلاق الصفحة.'));
   const X=D.info,info=X?h('div',{class:'box'},...X.rests.flatMap(r=>[h('h2',{},'الاستلام من: '+r.name),h('div',{class:'it'},...r.items.flatMap(i=>[h('b',{},'× '+i.q),h('span',{},i.n,i.note?h('span',{class:'mut'},i.note):null)])),r.phone?h('a',{class:'btn',href:'tel:'+r.phone.replace(/[^+\d]/g,'')},svg('phone'),'اتصال بالمطعم'):null]),
-    h('h2',{},'التسليم'),h('p',{},X.drop||'مقر العمل'),X.office?h('a',{class:'btn',target:'_blank',rel:'noopener',href:'https://www.google.com/maps/search/?api=1&query='+X.office.lat+','+X.office.lng},svg('pin'),'مكان التسليم على الخريطة'):null,
+    h('h2',{},'التسليم'),h('p',{},'مقر العمل',X.addr?h('span',{class:'ad'},X.addr):null),X.office?h('a',{class:'btn',target:'_blank',rel:'noopener',href:'https://www.google.com/maps/search/?api=1&query='+X.office.lat+','+X.office.lng},svg('pin'),'مكان التسليم على الخريطة'):null,
     X.pay>0?h('div',{class:'sum'},h('span',{},'تدفع للمطعم (تقديري)'),h('span',{},num(X.pay))):null,X.pay>0?h('p',{class:'mut'},(X.unp?'بعض الأصناف بلا سعر مسجل، فالمبلغ قد يزيد. ':'')+'اعتمد على فاتورة المطعم واحتفظ بها.'):null,
     X.fee>0?h('div',{class:'sum'},h('span',{},'أجرة التوصيل'),h('span',{},num(X.fee))):null):null;
   const denied=h('p',{class:'err'},'لم يُسمح بالوصول إلى الموقع. فعّل الموقع في هاتفك، ثم اضغط رمز القفل بجانب العنوان واسمح به، وأعد المحاولة.');
-  const hi=D.test?'تجربة التتبّع':'مرحباً '+D.name,terms=h('ul',{},L('pin','لا يُرسل موقعك إلا بعد أن تضغط «أنا في الطريق».'),L('people',D.test?'يرى موقعك مسؤولو لمّة فقط.':'يرى موقعك من طلب الغداء اليوم والمسؤولون. رقمك يراه المسؤولون ومستلم الطلب فقط.'),L('lock','نحتفظ بآخر موقع فقط، '+(D.test?'ويُحذف عند إنهاء التجربة.':'ويُحذف عند وصول الطلب.')));
+  const hi=D.test?'تجربة التتبّع':'مرحباً '+D.name,terms=h('ul',{},L('pin','لا يُرسل موقعك إلا بعد أن تضغط «أنا في الطريق».'),L('people',D.test?'يرى موقعك مسؤولو لمّة فقط.':'يرى موقعك من طلب الغداء اليوم والمسؤولون. رقمك يراه المسؤولون ومستلم الطلب فقط.'),L('lock','نحتفظ بآخر موقع فقط، '+(D.test?'ويُحذف عند إنهاء التجربة.':'ويُحذف عند وصول الطلب، أو بعد ساعتين من انطلاقك.')));
   if(D.s===0&&D.ok===-1)return show(h('h1',{},'اعتذرت عن التوصيلة'),h('p',{},'وصل ردّك إلى لمّة، شكراً لك.'),err,h('button',{onclick:e=>accept(e.currentTarget)},'غيّرت رأيي، أقبل التوصيلة'),asked==='no'?denied:null);
   if(D.s===0&&D.ok!==1)return show(h('h1',{},svg('truck'),hi),h('p',{},D.test?'هذه تجربة فقط، والطلب أدناه مثال.':'لديك توصيلة غداء اليوم. راجع التفاصيل ثم أجب.'),info,h('div',{class:'box'},h('h2',{},'التتبّع'),terms),err,asked==='no'?denied:null,
     h('button',{class:'pri',onclick:e=>accept(e.currentTarget)},'أقبل وأوافق على التتبّع'),h('button',{onclick:decline},'أعتذر'));
   if(D.s===0)return show(h('h1',{},svg('check'),'وافقت على التوصيلة'),h('p',{},'عند استلام الطلب من المطعم اضغط الزر، فيبدأ إرسال موقعك.'),err,h('button',{class:'pri',onclick:e=>go(e.currentTarget)},'استلمت الطلب، أنا في الطريق'),info,h('button',{onclick:decline},'أعتذر عن التوصيلة'));
-  if(D.over)return show(h('h1',{},'توقف التتبّع'),h('p',{},'مرّت 3 ساعات على الانطلاق، فأوقفنا مشاركة موقعك.'));
+  if(D.over)return show(h('h1',{},'توقف التتبّع'),h('p',{},'مرّت ساعتان على الانطلاق، فأوقفنا مشاركة موقعك.'));
   const live=on&&!deny&&sent;
   show(h('h1',{},svg('truck'),'أنت في الطريق'),h('div',{class:'st'+(live?'':' off')},h('i'),!on?'موقعك غير مُشارَك':deny==='weak'?'نبحث عن إشارة الموقع…':live?'موقعك يصل إلى لمّة':'جارٍ تحديد موقعك…'),err,
     deny==='no'?denied:null,
