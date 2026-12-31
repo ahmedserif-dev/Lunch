@@ -2,6 +2,7 @@
 // (تعتمد على دوال index.html)
 const PI=p=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="'+p+'"/></svg>';
 const NAV_ICONS={
+  office:PI('M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z'),
   shield:PI('M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z'),
   money:PI('M21 18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9Zm-9-2h10V8H12v8Zm4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z'),
   me:PI('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.300-4-8-4Z'),
@@ -16,9 +17,9 @@ const NAV_ICONS={
   more:PI('M3 18h18v-2H3v2Zm0-5h18v-2H3v2Zm0-7v2h18V6H3Z')};
 // [المفتاح، الاسم، الأيقونة، لمن: '' للجميع، acct لصاحب حساب، adm للمسؤول]
 const NAV=[['home','الرئيسية','home',''],['order','تقديم الطلب','order',''],['today','طلب اليوم','sum',''],['past','الطلبات السابقة','log',''],['money','حسابي المالي','money','acct'],['dir','المطاعم','dir',''],['stats','الإحصاءات','stats',''],['me','إعداداتي','me',''],
-  ['pay','المدفوعات','pay','adm','pay'],['mrest','إدارة المطاعم','mrest','adm','rests'],['couriers','المندوبون','couriers','adm','deliver'],['people','الأشخاص','people','adm','staff'],['msgs','الرسائل','msgs','adm','msgs'],['admins','المسؤولون والمفوضون','shield','adm'],['system','إعدادات النظام','admin','adm','setup']]; // الأخير: الصلاحية المطلوبة، وبدونها للمسؤول الرئيسي فقط
+  ['pay','المدفوعات','pay','adm','pay'],['mrest','إدارة المطاعم','mrest','adm','rests'],['couriers','المندوبون','couriers','adm','deliver'],['people','الأشخاص','people','adm','staff'],['msgs','الرسائل','msgs','adm','msgs'],['admins','المسؤولون والمفوضون','shield','adm'],['system','إعدادات النظام','admin','adm','setup'],['offices','مكاتبي','office','adm','own']]; // الأخير: الصلاحية المطلوبة، وبدونها للمسؤول الرئيسي فقط
 const BAR=[['home','الرئيسية'],['today','طلب اليوم'],['order','اطلب'],['money','المستحقات']];
-const canTab=k=>{const n=NAV.find(x=>x[0]===k);return !!n&&(n[3]==='adm'?mgr()&&(n[4]?canDo(n[4]):frBoss()):n[3]==='acct'?!!S.auth:true)};
+const canTab=k=>{const n=NAV.find(x=>x[0]===k);return !!n&&(n[4]==='own'?!!(top_()||S.mine):S.far&&k==='me'?false:n[3]==='adm'?mgr()&&(n[4]?canDo(n[4]):frBoss()):n[3]==='acct'?!!S.auth:true)};
 const navIcon=k=>{const n=NAV.find(x=>x[0]===k),x=document.createElement('span');x.setAttribute('aria-hidden','true');x.innerHTML=NAV_ICONS[n?n[2]:k]||TAB_ICONS[n?n[2]:k];return x};
 // أيام غير مسدّدة لم يُبلَّغ بها، لصاحب الحساب نفسه
 const unpaidDays=()=>{const x=S.dues;return x&&!x.err&&S.auth&&x.me===S.auth.id?x.O.filter(o=>(o.date!==key||!openL(o).length)&&!o.claim).length:0};
@@ -41,7 +42,7 @@ function paintNav(){
   if(m.some(x=>navCount(x[0])))more.append(el('em',{class:'nb dot'}));
   b.replaceChildren(...bar.map(x=>x[0]==='order'?ordBtn():navBtn(x[0],x[0]==='today'&&document.documentElement.lang==='en'?'Today':x[1],'bb')),more);
 }
-const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,couriers:rCouriers,people:rPeople,msgs:rMsgs,admins:rAdmins,system:rSystem})[S.tab];
+const pageOf=()=>({home:rHome,order:rOrder,today:rToday,past:rPast,money:rMoney,dir:rDir,stats:rStats,me:rMe,pay:rPay,mrest:rMRest,couriers:rCouriers,people:rPeople,msgs:rMsgs,admins:rAdmins,system:rSystem,offices:rOffices})[S.tab];
 function paintPage(a){
   if(S.fl&&(S.fl.page!==S.tab||!frBoss()))S.fl=null;
   const n=NAV.find(x=>x[0]===S.tab);
@@ -492,7 +493,7 @@ function rMe(){
       if(!/^\d{6}$/.test(v))return toast('كلمة السر الجديدة 6 أرقام');
       if(v!==nd(b.value.trim()))return toast('كلمتا السر غير متطابقتين');
       btn.disabled=true;
-      try{await call('changePin',{id:S.auth.id,oldPin:old,newPin:v});S.pw=null;await enter(S.auth.id,v);toast('تم تغيير كلمة السر ✓')}catch(x){btn.disabled=false;toast((x&&x.message)||'خطأ')}
+      try{await call('changePin',{id:S.auth.id,oldPin:old,newPin:v});S.pw=null;await enter(S.auth.id,v,S.auth.of);toast('تم تغيير كلمة السر ✓')}catch(x){btn.disabled=false;toast((x&&x.message)||'خطأ')}
     }},'تغيير كلمة السر'),el('div',{class:'mut',style:'margin-top:8px'},'ستحتاج إلى الدخول من جديد على أجهزتك الأخرى.'))));
     const nc=notifCard(),on=OS&&OS.User.PushSubscription.optedIn;
     c.append(fr('notif',nc||el('div',{class:'card'},el('h2',{},'🔔 الإشعارات'),el('p',{class:'mut'},TEST?'الإشعارات لا تعمل في النسخة المحلية.':on?'✅ الإشعارات مفعّلة على هذا الجهاز.':askLater?'الإشعارات غير مفعّلة.':'⏳ جارٍ تجهيز الإشعارات…'),askLater&&!on?el('button',{class:'btn',onclick:()=>{askLater=false;render()}},'تفعيل الإشعارات'):null,on?el('button',{class:'btn',style:'margin-top:8px',onclick:e=>testPush(e.currentTarget)},'إرسال إشعار تجريبي'):null)));
@@ -516,11 +517,11 @@ function rAdmins(){
   const by=id=>S.staff.find(s=>s.id===id),own=by(S.owner),mn=by(S.mainId),D=S.staff.filter(s=>s.admin&&s.id!==S.owner&&s.id!==S.mainId).sort((a,b)=>a.name.localeCompare(b.name,'ar')),
     rest=S.staff.filter(s=>!s.admin).sort((a,b)=>a.name.localeCompare(b.name,'ar')),c=el('div'),opt=s=>el('option',{value:s.id},s.name);
   const run=async(b,a,p,msg,after)=>{b.disabled=true;try{await call(a,p);after?.();await reload(true);toast(msg);render()}catch(e){b.disabled=false;fail(e)}};
-  const top=el('div',{class:'card'},own?el('div',{class:'adrow'},el('b',{},own.name),el('span',{class:'mut'},mn?'مالك التطبيق':'مالك التطبيق، والمسؤول الرئيسي لهذا المكتب')):null,mn?el('div',{class:'adrow'},el('b',{},mn.name),el('span',{class:'mut'},'المسؤول الرئيسي لهذا المكتب')):null);
-  if(isOwner()&&own){
-    const sel=el('select',{'aria-label':'المسؤول الرئيسي الجديد'},el('option',{value:''},'— اختر —'),...(mn?[el('option',{value:own.id},'تعيين نفسي')]:[]),...S.staff.filter(s=>s.id!==S.owner&&s.id!==S.mainId).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(opt));
+  const far=!own&&!!S.office&&S.office.id!=='1',top=el('div',{class:'card'},own||far?el('div',{class:'adrow'},el('b',{},own?own.name:'أنت'),el('span',{class:'mut'},mn?'مالك التطبيق':'مالك التطبيق، والمسؤول الرئيسي لهذا المكتب')):null,mn?el('div',{class:'adrow'},el('b',{},mn.name),el('span',{class:'mut'},'المسؤول الرئيسي لهذا المكتب')):null);
+  if(isOwner()&&(own||far)){
+    const sel=el('select',{'aria-label':'المسؤول الرئيسي الجديد'},el('option',{value:''},'— اختر —'),...(mn?[el('option',{value:own?own.id:'me'},'تعيين نفسي')]:[]),...S.staff.filter(s=>s.id!==S.owner&&s.id!==S.mainId).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(opt));
     top.append(el('details',{class:'adchg'},el('summary',{},'تغيير المسؤول الرئيسي'),sel,mn?el('p',{class:'mut'},'يبقى المسؤول السابق مفوَّضاً بكل الصلاحيات، ويمكنك تعديلها بعد ذلك.'):null,
-      el('button',{class:'btn pri',onclick:e=>{if(!sel.value)return toast('اختر الموظف');if(confirm('تغيير المسؤول الرئيسي لهذا المكتب؟'))run(e.currentTarget,'setMain',{id:sel.value},'تم التغيير ✓',()=>{S.adP=null})}},'حفظ')));
+      el('button',{class:'btn pri',onclick:e=>{if(!sel.value)return toast('اختر الموظف');if(confirm('تغيير المسؤول الرئيسي لهذا المكتب؟'))run(e.currentTarget,'setMain',{id:sel.value==='me'?'':sel.value},'تم التغيير ✓',()=>{S.adP=null})}},'حفظ')));
   }
   c.append(top);
   let P=S.adP;if(P&&(!by(P.id)||P.id===S.owner||P.id===S.mainId))P=S.adP=null;
@@ -553,10 +554,11 @@ function alertsCard(){
 }
 function rSystem(){
   const c=el('div');
-  if(S.code&&!S.owner)c.append(fr('owner',ownerCard()));
+  const first=(S.office?.id||'1')==='1'; // الملكية وكلمة سر الإدارة من المكتب الأول فقط
+  if(S.code&&!S.owner&&first)c.append(fr('owner',ownerCard()));
   c.append(fr('cur',el('div',{class:'card'},el('h2',{},'العملة'),el('label',{style:'margin-top:0'},'رمز العملة (اختياري)'),el('input',{type:'text',maxlength:8,placeholder:'₺',value:S.cfg.cur||'',onchange:e=>saveCfg({cur:e.target.value.trim()})}),el('div',{class:'mut',style:'margin-top:6px'},'يظهر بجانب كل المبالغ في التطبيق.'))),
     fr('sched',scheduleCard())||'',fr('alerts',alertsCard()),fr('qs',section('qs','😄 أسئلة اليوم',false,()=>[rQs()])));
-  if(isOwner()){if(S.owner)c.append(fr('owner',ownerCard()));c.append(fr('code',codeCard()))}
+  if(isOwner()&&first){if(S.owner)c.append(fr('owner',ownerCard()));c.append(fr('code',codeCard()))}
   if(boss())c.append(fr('alog',auditLogCard()));
   return c;
 }

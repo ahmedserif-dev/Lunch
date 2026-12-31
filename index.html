@@ -11,7 +11,7 @@ window.THEME=(()=>{
   return{get:()=>t,set:v=>{t=v;try{localStorage.setItem('theme',v)}catch{}paint()}};
 })();
 </script>
-<script src="i18n.js?v=70"></script>
+<script src="i18n.js?v=71"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -175,7 +175,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=70">
+<link rel="stylesheet" href="lamma-brand.css?v=71">
 </head>
 <body>
 <main>
@@ -186,12 +186,13 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=70"></script>
-<script src="pages.js?v=70"></script>
-<script src="couriers.js?v=70"></script>
-<script src="track.js?v=70"></script>
-<script src="messages.js?v=70"></script>
-<script src="layout.js?v=70"></script>
+<script src="home.js?v=71"></script>
+<script src="pages.js?v=71"></script>
+<script src="couriers.js?v=71"></script>
+<script src="track.js?v=71"></script>
+<script src="messages.js?v=71"></script>
+<script src="layout.js?v=71"></script>
+<script src="offices.js?v=71"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -279,10 +280,12 @@ function lockOut(){if(S.admin)return;S.prev=false;wipe();render()}
 // المسؤول المفوَّض يبقى هو صاحب الجهاز حتى لو اختار موظفاً آخر من وضع الإدارة
 function restoreMe(){if(!S.auth)return;S.me=S.auth.id;S.pin=S.auth.pin;S.pick=false;try{localStorage.setItem('me',S.me)}catch{}}
 // صاحب الحساب مسؤول (أو دخل بكلمة سر الإدارة)
-const mgr=()=>!!S.code||(!!S.auth&&!!S.canAdmin);
+// top: دخول الطوارئ، أو مالك التطبيق وهو يدير مكتباً آخر (S.far في offices.js). لا حساب له هناك
+const top_=()=>!!S.code||!!S.far;
+const mgr=()=>top_()||(!!S.auth&&!!S.canAdmin);
 // صلاحيات المفوَّض. S.perms فارغة (null) لمالك التطبيق والمسؤول الرئيسي: كل شيء. الخادم يفحصها أيضاً في كل عملية
 const PERMS=[['time','وقت الطلب','الإغلاق والفتح والتمديد'],['day','طلب اليوم','المطعم والأصناف والأسعار والإنهاء'],['deliver','التوصيل','المندوبون والتتبّع ووصول الطلب'],['pay','المدفوعات','تسجيل السداد والمستحقات'],['rests','المطاعم','المطاعم وقوائمها ومقترحاتها'],['staff','الموظفون','الحسابات الجديدة وكلمات السر'],['msgs','الرسائل','الرسائل والإعلان'],['setup','إعدادات النظام','العملة وجدول التصويت والتنبيهات وأسئلة اليوم']];
-const canDo=(...k)=>mgr()&&(!!S.code||!S.perms||k.some(x=>S.perms.includes(x)));
+const canDo=(...k)=>mgr()&&(top_()||!S.perms||k.some(x=>S.perms.includes(x)));
 const ADM_TAB={today:['time','day','deliver','pay'],past:['pay']};
 // أدوات المسؤول تعمل تلقائياً في كل تبويب عدا «تقديم الطلب»، وفيه فقط عند العمل نيابة عن موظف
 function syncMode(){
@@ -299,10 +302,11 @@ function setBehalf(on){
   render();window.scrollTo(0,0);
 }
 // المسؤول الرئيسي للمكتب أو مالك التطبيق، أو الداخل بكلمة سر الإدارة للطوارئ
-const boss=()=>!!S.code||(S.admin&&!!S.boss);
-const isOwner=()=>!!S.code||(S.admin&&!!S.own); // مالك التطبيق وحده
+const boss=()=>top_()||(S.admin&&!!S.boss);
+const isOwner=()=>top_()||(S.admin&&!!S.own); // مالك التطبيق وحده
 // إنهاء الدخول بكلمة سر الإدارة
 function leaveAdmin(){
+  S.far=null;
   S.code='';S.emg=false;S.behalf=false;S.boss=false;S.va=S.cl=S.rq=S.al=S.acc=S.sdraft=null;S.logO=undefined;
   try{localStorage.removeItem('ac');localStorage.removeItem('snap')}catch{}
   if(!S.auth){S.admin=false;S.tab='home';wipe()}
@@ -335,24 +339,24 @@ function ownerCard(){
 }
 // سُحبت الصلاحية: خروج فوري من وضع الإدارة ومسح ما حُمّل بصفة مسؤول
 function dropAdmin(){
-  if(S.code||(!S.admin&&!S.canAdmin))return;
+  if(top_()||(!S.admin&&!S.canAdmin))return;
   try{localStorage.removeItem('snap')}catch{}
   Object.assign(S,{admin:false,behalf:false,canAdmin:false,boss:false,own:false,perms:null,adP:null,tab:'order',atab:'rest',va:null,cl:null,rq:null,al:null,sdraft:null,draft:{},votes:[],notifs:[],logO:undefined,cart:[],edit:0,_j:''});
   restoreMe();toast('أُلغيت صلاحية الإدارة لهذا الحساب');render();reload(true).catch(()=>{});
 }
 // دخول ناجح: يُحفظ على الجهاز
-async function enter(id,pin){
-  S.mustChange=null;S.reqMsg='';S.me=id;S.auth={id,pin};setPin(pin);saveAuth();try{localStorage.setItem('me',id)}catch{}
+async function enter(id,pin,of){
+  S.mustChange=null;S.reqMsg='';S.me=id;S.auth={id,pin,...(of>'1'?{of}:{})};setPin(pin);saveAuth();try{localStorage.setItem('me',id)}catch{}
   await reload(true);render();
 }
 function newPinView(){
-  const{id,pin}=S.mustChange,mk=ph=>el('input',{type:'password',inputmode:'numeric',maxlength:6,placeholder:ph,autocomplete:'new-password'});
+  const{id,pin,of}=S.mustChange,mk=ph=>el('input',{type:'password',inputmode:'numeric',maxlength:6,placeholder:ph,autocomplete:'new-password'});
   const a=mk('كلمة السر الجديدة (6 أرقام)'),b=mk('أعد كتابة الرمز الجديد');
   const save=async()=>{
     const v=nd(a.value.trim());
     if(!/^\d{6}$/.test(v))return toast('كلمة السر الجديدة 6 أرقام');
     if(v!==nd(b.value.trim()))return toast('الرمزان غير متطابقين');
-    try{await call('changePin',{id,oldPin:pin,newPin:v});await enter(id,v);toast('تم تغيير رمزك ✓')}catch(e){toast((e&&e.message)||'خطأ')}
+    try{await call('changePin',{id,oldPin:pin,newPin:v,of});await enter(id,v,of);toast('تم تغيير رمزك ✓')}catch(e){toast((e&&e.message)||'خطأ')}
   };
   b.addEventListener('keydown',e=>{if(e.key==='Enter')save()});
   return el('div',{class:'card'},el('h2',{},'🔑 غيّر رمزك المؤقت'),el('p',{class:'mut'},'اختر رمزاً جديداً لا يعرفه غيرك قبل المتابعة.'),a,b,el('button',{class:'btn pri',onclick:save},'حفظ ومتابعة'),el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:()=>{S.mustChange=null;render()}},'رجوع'));
@@ -363,7 +367,7 @@ const setReq=r=>{S.req=r;try{r?localStorage.setItem('pinreq',JSON.stringify(r)):
 const REQ_END={rejected:'❌ رفض المسؤول طلب الرمز. يمكنك إرسال طلب جديد الآن.',expired:'⏳ انتهت مدة طلب الرمز (24 ساعة). يمكنك إرسال طلب جديد الآن.',none:'لم يعد طلب الرمز السابق موجوداً. يمكنك إرسال طلب جديد.'};
 async function checkReq(manual){
   const r=S.req;if(!r)return;
-  try{const st=await call('reqStatus',{id:r.id,req:r.req});
+  try{const st=await call('reqStatus',{id:r.id,req:r.req,of:r.of});
     if(S.req!==r)return;
     if(REQ_END[st]){if(r.user)S.uname=r.user;setReq(null);S.reqMsg=REQ_END[st];if(locked())render()}
     else if(st==='approved'&&!r.ok){setReq({...r,ok:true});S.hideReq=false;if(locked())render()}
@@ -375,7 +379,7 @@ function reqView(){
   const r=S.req,c=el('div',{class:'card'}),cancel=el('div',{},
     el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:async e=>{
       const b=e.currentTarget;b.disabled=true;
-      try{await call('cancelReq',{id:r.id,req:r.req});S.uname=r.user||'';setReq(null);S.reqMsg='';render();$('#uname-in')?.focus()}catch(x){b.disabled=false;toast((x&&x.message)||'خطأ')}
+      try{await call('cancelReq',{id:r.id,req:r.req,of:r.of});S.uname=r.user||'';setReq(null);S.reqMsg='';render();$('#uname-in')?.focus()}catch(x){b.disabled=false;toast((x&&x.message)||'خطأ')}
     }},'✕ إلغاء الطلب وتغيير اسم المستخدم'),
     el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:()=>{S.hideReq=true;render()}},'رجوع'));
   const who=r.user?el('p',{},el('span',{},'اسم المستخدم'),': ',el('b',{dir:'ltr','data-raw':''},r.user)):null;
@@ -385,7 +389,7 @@ function reqView(){
     const v=nd(a.value.trim());
     if(!/^\d{6}$/.test(v))return toast('كلمة السر الجديدة 6 أرقام');
     if(v!==nd(b.value.trim()))return toast('الرمزان غير متطابقين');
-    try{await call('redeemPin',{id:r.id,req:r.req,newPin:v});setReq(null);await enter(r.id,v)}catch(e){fail(e);checkReq()}
+    try{await call('redeemPin',{id:r.id,req:r.req,newPin:v,of:r.of});setReq(null);await enter(r.id,v,r.of)}catch(e){fail(e);checkReq()}
   }},'حفظ ودخول'),cancel);
   return c;
 }
@@ -398,7 +402,7 @@ function loginView(){
   const go=async()=>{
     const u=user.value.trim().toLowerCase(),pin=nd(pw.value.trim());
     if(!u||!pin)return toast('أدخل اسم المستخدم وكلمة السر');
-    try{const r=await call('login',{user:u,loginPin:pin});if(S.req&&S.req.id===r.id)setReq(null);if(r.temp){S.mustChange={id:r.id,pin};render()}else await enter(r.id,pin)}catch(e){toast((e&&e.message)||'خطأ')}
+    try{const r=await call('login',{user:u,loginPin:pin});if(S.req&&S.req.id===r.id)setReq(null);if(r.temp){S.mustChange={id:r.id,pin,of:r.of};render()}else await enter(r.id,pin,r.of)}catch(e){toast((e&&e.message)||'خطأ')}
   };
   pw.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
   const msg=el('div',{class:'banner note',role:'status',style:'margin-bottom:10px'},S.reqMsg||'');msg.hidden=!S.reqMsg;
@@ -408,8 +412,8 @@ function loginView(){
     ask.disabled=true;
     try{
       const old=S.req,r=await call('reqPin',{user:u});
-      if(old)call('cancelReq',{id:old.id,req:old.req}).catch(()=>{}); // طلب سابق لاسم آخر من هذا الجهاز
-      S.reqMsg='';setReq({id:r.id,req:r.req,num:r.num,user:u});S.hideReq=false;render();
+      if(old)call('cancelReq',{id:old.id,req:old.req,of:old.of}).catch(()=>{}); // طلب سابق لاسم آخر من هذا الجهاز
+      S.reqMsg='';setReq({id:r.id,req:r.req,num:r.num,user:u,of:r.of});S.hideReq=false;render();
     }catch(e){ask.disabled=false;say((e&&e.message)||'خطأ');user.focus()}
   }},'🔑 نسيت كلمة السر: اطلب من المسؤول');
   const show=el('label',{style:'display:flex;gap:8px;align-items:center'},el('input',{type:'checkbox',style:'width:auto;margin:0',onchange:e=>{pw.type=e.target.checked?'text':'password'}}),'إظهار كلمة السر');
@@ -421,13 +425,14 @@ function signupView(){
   const mk=(type,ph,x={})=>el('input',{type,placeholder:ph,...x});
   const name=mk('text','الاسم والعائلة',{maxlength:60}),en=mk('text','First Last',{dir:'ltr',maxlength:60}),user=mk('text','name.family',{dir:'ltr',maxlength:40,autocapitalize:'none'});
   const a=mk('password','6 أرقام',{inputmode:'numeric',maxlength:6,autocomplete:'new-password'}),b=mk('password','أعد كتابتها',{inputmode:'numeric',maxlength:6,autocomplete:'new-password'});
-  const back=()=>{S.signup=false;render()};
-  return el('div',{class:'card'},el('h2',{},'➕ إنشاء حساب'),el('label',{},'اسمك بالعربية'),name,el('label',{},'اسمك بالإنجليزية'),en,el('label',{},'اسم المستخدم (بالإنجليزية)'),user,el('div',{class:'mut',style:'margin-top:4px'},'اكتب الجزء الذي يسبق @ من بريدك الإلكتروني الخاص بالعمل، مثال: إذا كان بريدك الإلكتروني ahmad.ali@company.com فاسم المستخدم ahmad.ali'),el('label',{},'كلمة السر'),a,b,
+  const back=()=>{S.signup=false;S.offs=null;render()},pickOf=offPick(); // اختيار المكتب عند وجود أكثر من مكتب
+  return el('div',{class:'card'},el('h2',{},'➕ إنشاء حساب'),el('label',{},'اسمك بالعربية'),name,el('label',{},'اسمك بالإنجليزية'),en,el('label',{},'اسم المستخدم (بالإنجليزية)'),user,el('div',{class:'mut',style:'margin-top:4px'},'اكتب الجزء الذي يسبق @ من بريدك الإلكتروني الخاص بالعمل، مثال: إذا كان بريدك الإلكتروني ahmad.ali@company.com فاسم المستخدم ahmad.ali'),el('label',{},'كلمة السر'),a,b,pickOf,
     el('button',{class:'btn pri',onclick:async()=>{
       const v=nd(a.value.trim());
       if(!/^\d{6}$/.test(v))return toast('كلمة السر للحساب الجديد 6 أرقام');
       if(v!==nd(b.value.trim()))return toast('كلمتا السر غير متطابقتين');
-      try{await call('register',{name:name.value,en:en.value,user:user.value,newPin:v});toast('أُرسل طلبك، يمكنك الدخول بعد موافقة المسؤول');back()}catch(e){toast((e&&e.message)||'خطأ')}
+      if(S.offs?.list?.length&&!S.offs.pick)return toast('اختر مكتبك');
+      try{await call('register',{name:name.value,en:en.value,user:user.value,newPin:v,of:S.offs?.pick||undefined});toast('أُرسل طلبك، يمكنك الدخول بعد موافقة المسؤول');back()}catch(e){toast((e&&e.message)||'خطأ')}
     }},'إرسال الطلب'),el('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:back},'رجوع'));
 }
 // ---------- حسابات الموظفين (للإدارة) ----------
@@ -471,22 +476,27 @@ function pendingBox(){
 const inflight={},ONCE=/^(courRenew|courPay|rateCour|courPaid|saveOffice|saveCourier|delCourier|dayCourier|saveOrder|delOrder|editLine|claimPaid|vote|confirmPaid|markPaid|addTxn|saveStaff|saveRest|activate|setStatus|register|reqPin|cancelReq|redeemPin|dayPlan|voteCtl|saveSchedule|saveLayout|saveGroup|delGroup|msgSend|msgCancel|msgResend|msgAck|decide|setUser|suggest|sugApprove|sugReject|sugGroup)$/;
 const call=(a,p={})=>{
   if(!ONCE.test(a))return send(a,p);
-  const k=a+JSON.stringify(p);
+  const k=(S.farN||0)+a+JSON.stringify(p);
   return inflight[k]??=send(a,p).finally(()=>delete inflight[k]);
 };
 let busyN=0;
 const busy=d=>{busyN+=d;document.documentElement.classList.toggle('busy',busyN>0)};
 const send=async(a,p)=>{
-  busy(1);
-  try{return await send0(a,p)}finally{busy(-1)}
+  const n=S.farN,drop=()=>S.farN!==n?new Promise(()=>{}):null; // ردّ مكتب سابق وصل بعد التبديل: يُهمل
+  busy(1);let r;
+  try{r=await send0(a,p)}catch(e){busy(-1);await drop();throw e}
+  busy(-1);
+  await drop();return r;
 };
-const send0=async(a,p)=>{
+const me_=()=>S.auth||S.far?.auth;
+const send0=async(a,p)=>{const far0=S.far;
   let r,j;
   if(!API)throw new Error('لا يوجد رابط تجريبي (API_URL_TEST)');
-  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,p:{key,code:S.admin?S.code:'',tok,authId:S.auth?.id,authPin:S.auth?.pin,authCode:S.code||undefined,asAdmin:(S.admin&&!S.code)||undefined,...(a==='load'?{cl:window.LammaNative?'app':'web',cv:window.LammaNative?.version?.()}:{}),...(a==='load'&&!S.admin&&S.me&&S.pin?{staffId:S.me,pin:S.pin}:{}),...p}})})}
+  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,p:{key,code:S.admin?S.code:'',tok,authId:me_()?.id,authPin:me_()?.pin,of:me_()?.of,at:S.far?.id,authCode:S.code||undefined,asAdmin:(S.admin&&!top_())||undefined,...(a==='load'?{cl:window.LammaNative?'app':'web',cv:window.LammaNative?.version?.()}:{}),...(a==='load'&&!S.admin&&S.me&&S.pin?{staffId:S.me,pin:S.pin}:{}),...p}})})}
   catch{throw new Error('تعذر الاتصال بالخادم، تحقق من الإنترنت')}
   try{j=await r.json()}catch{throw new Error('ردّ غير متوقع من الخادم، حاول بعد قليل')}
-  if(!j.ok){if(j.e==='NOADMIN'){dropAdmin();throw new Error('أُلغيت صلاحية الإدارة لهذا الحساب')}if(j.e==='AUTH'){lockOut();throw new Error('أدخل اسمك ورمزك من جديد')}throw new Error(j.e||'خطأ')}
+  if(!j.ok){if(j.e==='NOADMIN'){dropAdmin();throw new Error('أُلغيت صلاحية الإدارة لهذا الحساب')}if(j.e==='FAR'){if(S.far)leaveFar();toast('انتهت صلاحية التبديل، عدت إلى مكتبك');throw new Error('انتهت صلاحية التبديل، عدت إلى مكتبك')}if(j.e==='AUTH'){lockOut();throw new Error('أدخل اسمك ورمزك من جديد')}throw new Error(j.e||'خطأ')}
+  if(S.far!==far0)throw new Error('تغيّر المكتب، أعد المحاولة'); // ردّ مكتب سابق وصل بعد التبديل
   return j.d;
 };
 async function reload(force){
@@ -541,13 +551,14 @@ function badgeText(t){
   }
 }
 new MutationObserver(ms=>ms.forEach(m=>m.type==='childList'?m.addedNodes.forEach(badge):badge(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true});
-function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.rest=d.rest;S.layout=d.layout||{};window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.none=!!d.none;if(d.sch){S.sch=d.sch;S.plan=d.plan||{}}S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.own=!!d.own;S.perms=Array.isArray(d.perms)?d.perms:null;S.main=!!d.main;S.owner=d.owner||'';S.mainId=d.mainId||'';S.fav=d.fav||null;if(d.me)S.meInfo=d.me;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
+function apply(d){const ds=JSON.stringify((d.orders||[]).find(o=>o.staffId===S.me)||null);if(S.duesSig!==ds){S.duesSig=ds;S.duesFor=''}S._j=JSON.stringify(d);if(!S.far)try{localStorage.setItem('snap',JSON.stringify({key,d}))}catch{}S.office=d.office||null;S.mine=!!d.mine;S.rest=d.rest;S.layout=d.layout||{};window.ADD_NAMES?.(d.names||[]);S.staff=d.staff;S.orders=d.orders;S.cfg=d.cfg;S.auto=!!d.auto;S.weekend=!!d.weekend;S.none=!!d.none;if(d.sch){S.sch=d.sch;S.plan=d.plan||{}}S.early=d.early||'';S.votes=d.votes||[];S.vote=d.vote||{on:false,over:false};S.lastVote=d.lastVote||null;S.canAdmin=!!d.canAdmin;setBadges(d.badges,d.staff);S.boss=!!d.boss;S.own=!!d.own;S.perms=Array.isArray(d.perms)?d.perms:null;S.main=!!d.main;S.owner=d.owner||'';S.mainId=d.mainId||'';S.fav=d.fav||null;if(d.me)S.meInfo=d.me;keepPids(d.pids);if(S.prev&&!S.code&&!S.canAdmin)S.prev=false;if(d.notifs)S.notifs=d.notifs;S.loaded=1;updateBell();refresh();askEn()}
 async function W(a,p,msg){try{const d=await call(a,p);if(msg)toast(msg);if(d&&d.rest)apply(d);else await reload(true);return true}catch(e){fail(e);if(e&&/رمز غير صحيح/.test(e.message))forgetPin();return false}}
 const saveCfg=p=>W('saveCfg',{cfg:{date:key,...p}}); // يُرسل ما تغيّر فقط
 
 const tabIcon=k=>{const x=document.createElement('span');x.setAttribute('aria-hidden','true');x.innerHTML=TAB_ICONS[k];return x};
 function logout(){
   if(!confirm('هل تريد تسجيل الخروج؟'))return;
+  if(S.far)leaveFar(true);
   S.behalf=false;restoreMe();S.code='';S.admin=false;try{localStorage.removeItem('ac')}catch{}
   delete pins[S.me];savePins(); // وإلا يعود الدخول تلقائياً عند فتح الصفحة
   if(OS){Promise.resolve(OS.logout()).catch(()=>{});linked=''} // لا تصل إشعاراته إلى هذا الجهاز
@@ -1010,6 +1021,7 @@ function modal(...kids){
 }
 // رأس الصفحة والشريط: الإشعارات في الإطار العلوي، والحساب واللغة والتنزيل في الشريط
 function updateHero(){
+  offPill();
   linkPush();
   const h=$('.hero'),txt=h.querySelector('div'),inst=$('#inst'),out=locked();
   let act=h.querySelector('.hact');

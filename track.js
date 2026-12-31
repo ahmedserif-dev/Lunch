@@ -52,7 +52,7 @@ function trCard(){
 // تحديث خفيف: كل 20 ثانية في الطريق، وكل دقيقة قبل ذلك. لا شيء والصفحة مخفية
 let trNext=0,trBusy=false;
 setInterval(async()=>{
-  if(trBusy||document.hidden||locked()||!S.auth&&!S.code||!['home','today'].includes(S.tab)||!S.orders.some(o=>openL(o).length))return;
+  if(trBusy||document.hidden||locked()||!S.auth&&!top_()||!['home','today'].includes(S.tab)||!S.orders.some(o=>openL(o).length))return;
   const t=S.home?.trip;if(!closed()&&!t?.ack)return; // قبل الإغلاق يتابع المسؤولون والمستلم ردّ المندوب فقط
   if(t?.s===1&&t.lat!=null)trPaint();
   if(t?.s===2||Date.now()<trNext||!S.home)return;

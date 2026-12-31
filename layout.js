@@ -25,7 +25,7 @@ const fr=(k,x)=>{if(x)x.dataset.f=k;return x};
 const frView=page=>{const F=FRAMES[page];return F.e&&F.a?(S.admin?'a':'e'):F.e?'e':'a'};
 const frTwo=page=>!!(FRAMES[page].e&&FRAMES[page].a);
 // مالك التطبيق والمسؤول الرئيسي في كل الصفحات، حتى التي يعملان فيها كموظفين
-const frBoss=()=>!!S.code||(!!S.canAdmin&&!!S.main);
+const frBoss=()=>top_()||(!!S.canAdmin&&!!S.main);
 // الترتيب المحفوظ، مع تجاهل ما حُذف ووضع الإطار الجديد بعد جاره الأصلي
 function frOrder(page,view,saved){
   const all=FRAMES[page][view],out=[];
@@ -91,7 +91,7 @@ function frEditor(){
   const arrow=(i,d,k)=>el('button',{class:'btn sm',id:'fr-'+(d<0?'up':'dn')+'-'+k,'aria-label':(d<0?'رفع':'إنزال')+' '+names[k],disabled:d<0?i===0:i===n-1,onclick:()=>move(i,d)},d<0?'▲':'▼');
   const row=([k,z],i)=>el('div',{class:'frow'+(f.last===k?' on':'')},el('span',{class:'frn'},String(i+1)),el('b',{},names[k]),el('div',{class:'fra'},arrow(i,-1,k),arrow(i,1,k)),
     el('div',{class:'frz'},...[...defs.find(d=>d[0]===k)[2]].map(s=>chip(z===s,FR_SIZE[s],()=>{f.list[i][1]=s;f.last=k;render()},FR_SIZE[s]+' '+names[k]))));
-  const save=async(items,msg)=>{f.busy=true;render();const ok=await W('saveLayout',{page:f.page,view:f.view,items,...(S.code?{code:S.code}:{asAdmin:true})},msg);f.busy=false;if(ok&&S.fl===f)S.fl=null;render();if(ok)window.scrollTo(0,0)};
+  const save=async(items,msg)=>{f.busy=true;render();const ok=await W('saveLayout',{page:f.page,view:f.view,items,...(S.code?{code:S.code}:S.far?{}:{asAdmin:true})},msg);f.busy=false;if(ok&&S.fl===f)S.fl=null;render();if(ok)window.scrollTo(0,0)};
   const dirty=frDirty();
   const box=el('div',{class:'card',id:'fr-edit'},el('h2',{},'🧩 ترتيب الصفحة'),
     frTwo(f.page)?el('div',{class:'row'},...Object.entries(FR_VIEW).map(([v,t])=>{const x=chip(f.view===v,t,()=>{if(f.view!==v&&frLeave())frOpen(f.page,v)});x.style.flex='1';return x})):el('div',{class:'mut'},f.view==='e'?'يظهر هذا الترتيب لكل من يفتح الصفحة.':'يظهر هذا الترتيب للمسؤولين.'),
