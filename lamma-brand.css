@@ -476,3 +476,4 @@ html[dir=ltr] .vtap::after{transform:rotate(-135deg)}
 .frow.drag{position:relative;z-index:5;background:var(--card);border-radius:12px;box-shadow:0 10px 28px rgba(24,61,50,.28);outline:2px solid var(--coral);cursor:grabbing}
 @media(min-width:700px){.frow{grid-template-columns:36px minmax(0,1fr) auto auto}}
 @media(prefers-reduced-motion:reduce){.shine::after,.beam::before{display:none}}
+.bb.ord .fab{transition:transform .14s var(--ease-out)}.bb.ord:active .fab{transform:scale(.86)}

@@ -61,6 +61,15 @@ function navLine(bar){
   if(NL.from!=null&&t<300&&!calm())l.animate([{left:NL.from+'%'},{left:x+'%'}],{duration:300,easing:MV_EASE}).currentTime=t;
 }
 
+// ---------- ضغطة زر «اطلب» ----------
+// أثناء اللمس تنكمش الدائرة من CSS (مستمع touchstart الفارغ يفعّل :active في iPhone). والضغط يعيد رسم الشريط، فتعود من هنا بنعومة
+let ordAt=0;
+function ordPop(f){
+  const t=Date.now()-ordAt;
+  if(t<280&&!calm())f.animate([{transform:'scale(.86)'},{transform:'scale(1.05)',offset:.6},{transform:'none'}],{duration:280,easing:'ease-out'}).currentTime=t;
+  return f;
+}
+
 // ---------- الترحيب اليومي ----------
 // مرة واحدة في اليوم لكل حساب على الجهاز، ويبقى النص ظاهراً دون حركة حتى تُفتح لمّة من جديد
 function dayGreet(me){

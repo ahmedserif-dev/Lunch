@@ -28,7 +28,7 @@ const navBtn=(k,n,cls)=>{const c=navCount(k),b=el('button',{class:cls+(S.tab===k
 // زر الطلب البارز في منتصف الشريط: + قبل الطلب، ✓ بعد حفظه، وقفل عند الإغلاق
 function ordBtn(){
   const has=S.me&&S.orders.some(o=>o.staffId===S.me&&o.date===key&&lns(o).length),st=has?'check':closed()?'lock':'plus',on=S.tab==='order',n=has?'طلبي':'اطلب';
-  return el('button',{class:'bb ord '+st+(on?' on':''),title:n,'aria-current':on?'page':'false',onclick:()=>{goTab('order');window.scrollTo(0,0)}},el('span',{class:'fab','aria-hidden':'true'},navIcon(st)),el('span',{},n));
+  return el('button',{class:'bb ord '+st+(on?' on':''),title:n,'aria-current':on?'page':'false',ontouchstart:()=>{},onclick:()=>{ordAt=Date.now();goTab('order');window.scrollTo(0,0)}},ordPop(el('span',{class:'fab','aria-hidden':'true'},navIcon(st))),el('span',{},n));
 }
 function paintNav(){
   const all=NAV.filter(x=>canTab(x[0])),a=all.filter(x=>x[3]!=='adm'),m=all.filter(x=>x[3]==='adm');
