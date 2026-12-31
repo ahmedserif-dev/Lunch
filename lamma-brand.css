@@ -3,7 +3,7 @@
   --bg:#F7F4EA;
   --card:#FFFEFA;
   --tx:#183D32;
-  --mut:#6B786E;
+  --mut:#56655B;
   --bd:#E4E6DA;
   --ac:#1D4532;
   --ac2:#EAF0E7;
@@ -421,3 +421,9 @@ html[dir=ltr] .vtap::after{transform:rotate(-135deg)}
 .wgd{border-top:1px solid var(--bd);padding:12px 0}.wgd summary{cursor:pointer}.wgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.wgs>span{display:flex;flex-direction:column}.wgs span span{font-size:13px;color:var(--mut)}.wgs .due b{color:var(--coral)}
 .wgr{display:flex;align-items:center;gap:12px;padding:8px 0}.wgr>:first-child{flex:1;min-width:0}
 .ack{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--ac2);font-weight:700}.ack .ic svg{width:20px;height:20px;display:block;fill:currentColor;stroke:none}.ack.no{color:#B5362B}html[data-dark] .ack.no{color:#FF9D8F}.wgp{font-size:13px}
+
+/* أهداف لمس أكبر (44 بكسل) دون تغيير الترتيب */
+.hero #bell,.hero .btn{min-width:44px;min-height:44px}
+.btn.sm,.emp .btn.sm,.iechip,.iepen{min-height:44px}.iepen{min-width:44px}
+.card summary:not(.emp>summary):not(.rst>summary){padding-block:9px;min-height:44px}
+.rst>summary{min-height:44px}
