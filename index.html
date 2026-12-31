@@ -11,7 +11,7 @@ window.THEME=(()=>{
   return{get:()=>t,set:v=>{t=v;try{localStorage.setItem('theme',v)}catch{}paint()}};
 })();
 </script>
-<script src="i18n.js?v=71"></script>
+<script src="i18n.js?v=72"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -175,7 +175,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=71">
+<link rel="stylesheet" href="lamma-brand.css?v=72">
 </head>
 <body>
 <main>
@@ -186,13 +186,13 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=71"></script>
-<script src="pages.js?v=71"></script>
-<script src="couriers.js?v=71"></script>
-<script src="track.js?v=71"></script>
-<script src="messages.js?v=71"></script>
-<script src="layout.js?v=71"></script>
-<script src="offices.js?v=71"></script>
+<script src="home.js?v=72"></script>
+<script src="pages.js?v=72"></script>
+<script src="couriers.js?v=72"></script>
+<script src="track.js?v=72"></script>
+<script src="messages.js?v=72"></script>
+<script src="layout.js?v=72"></script>
+<script src="offices.js?v=72"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -495,7 +495,11 @@ const send0=async(a,p)=>{const far0=S.far;
   try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,p:{key,code:S.admin?S.code:'',tok,authId:me_()?.id,authPin:me_()?.pin,of:me_()?.of,at:S.far?.id,authCode:S.code||undefined,asAdmin:(S.admin&&!top_())||undefined,...(a==='load'?{cl:window.LammaNative?'app':'web',cv:window.LammaNative?.version?.()}:{}),...(a==='load'&&!S.admin&&S.me&&S.pin?{staffId:S.me,pin:S.pin}:{}),...p}})})}
   catch{throw new Error('تعذر الاتصال بالخادم، تحقق من الإنترنت')}
   try{j=await r.json()}catch{throw new Error('ردّ غير متوقع من الخادم، حاول بعد قليل')}
-  if(!j.ok){if(j.e==='NOADMIN'){dropAdmin();throw new Error('أُلغيت صلاحية الإدارة لهذا الحساب')}if(j.e==='FAR'){if(S.far)leaveFar();toast('انتهت صلاحية التبديل، عدت إلى مكتبك');throw new Error('انتهت صلاحية التبديل، عدت إلى مكتبك')}if(j.e==='AUTH'){lockOut();throw new Error('أدخل اسمك ورمزك من جديد')}throw new Error(j.e||'خطأ')}
+  if(!j.ok){if(j.e==='NOADMIN'){dropAdmin();throw new Error('أُلغيت صلاحية الإدارة لهذا الحساب')}const mv=/^MOVED:([1-5])$/.exec(j.e||'');if(mv&&S.auth){ // نُقل حسابه: يتابع في مكتبه الحالي
+    if(mv[1]==='1')delete S.auth.of;else S.auth.of=mv[1];saveAuth();let kept=false;try{localStorage.removeItem('snap');kept=(JSON.parse(localStorage.getItem('auth')).of||'1')===mv[1]}catch{}
+    if(kept)location.reload();else{farClear();restoreMe();render();reload(true).then(render).catch(()=>{})} // متصفح يمنع الحفظ: يتابع دون إعادة تحميل
+    return new Promise(()=>{})}
+  if(j.e==='FAR'){if(S.far)leaveFar();toast('انتهت صلاحية التبديل، عدت إلى مكتبك');throw new Error('انتهت صلاحية التبديل، عدت إلى مكتبك')}if(j.e==='AUTH'){lockOut();throw new Error('أدخل اسمك ورمزك من جديد')}throw new Error(j.e||'خطأ')}
   if(S.far!==far0)throw new Error('تغيّر المكتب، أعد المحاولة'); // ردّ مكتب سابق وصل بعد التبديل
   return j.d;
 };
@@ -1750,6 +1754,7 @@ function rStaff(){
       head.onclick=()=>{S.sopen[r.id]=!S.sopen[r.id];paint()};
       if(!S.acc)loadAccounts();
       if(!locked_)body.append(enRow(r.id),userRow(r.id));
+      if(isOwner()&&S.office&&!own)body.append(el('button',{class:'btn',style:'width:100%;margin:4px 0',onclick:()=>offMove(r.id,i.value)},'نقل إلى مكتب آخر'));
       body.append(el('button',{class:'btn pri',style:'width:100%;margin:4px 0',onclick:save},'حفظ'));
       row.append(head,body);paint();
     }

@@ -43,7 +43,7 @@ async function offLoad(){
 }
 async function offDo(b,a,p,msg){
   b.disabled=true;
-  try{S.off={d:await call(a,p),at:Date.now()};toast(msg);S.offN=S.offE=null;if(a==='offNew')offLoad();await reload(true).catch(()=>{});render()}catch(e){b.disabled=false;fail(e)}
+  try{S.off={d:await call(a,p),at:Date.now()};toast(msg);S.offN=S.offE=S.offD=null;if(a==='offNew')offLoad();await reload(true).catch(()=>{});render()}catch(e){b.disabled=false;fail(e)}
 }
 function rOffices(){
   const c=el('div');
@@ -51,7 +51,9 @@ function rOffices(){
   const d=S.off.d,now=S.far?.id||S.office?.id||'1';
   if(!d)return el('p',{class:'mut'},S.off.err||'جارٍ التحميل…');
   if(d.list.length>1&&!d.cron)c.append(el('div',{class:'banner bad',style:'margin-bottom:12px'},el('b',{},'خطوة ناقصة في Cloudflare'),el('div',{},'غيّر Cron Trigger في lamma-api إلى:'),el('code',{class:'offcron',dir:'ltr'},'* * * * *'),el('div',{},'حتى تعمل التذكيرات والنسخ الاحتياطي في كل المكاتب. يختفي هذا التنبيه بعد دقائق من التغيير.')));
+  if(d.moves?.length)c.append(offMoves(d));
   for(const o of d.list){
+    if(S.offD?.id===o.id){c.append(offDel(o));continue}
     const card=el('div',{class:'card offc'},el('div',{class:'ph'},el('h2',{'data-raw':''},o.name),el('span',{class:'pchip p-'+(o.on?'ok':'due')},o.on?'يعمل':'موقوف')),
       el('div',{},el('span',{},'المسؤول الرئيسي'),': ',el('b',{},o.main||'أنت')),
       el('div',{class:'mut'},el('span',{},'الموظفون'),': '+o.staff+' · ',el('span',{},'طلبوا اليوم'),': '+o.today,o.wait?[' · ',el('b',{},'بانتظار الموافقة: '+o.wait)]:null));
@@ -59,7 +61,8 @@ function rOffices(){
       const i=el('input',{type:'text',maxlength:40,value:o.name,'aria-label':'اسم المكتب'});
       card.append(i,el('div',{class:'row vbtns'},el('button',{class:'btn pri',onclick:e=>offDo(e.currentTarget,'offSave',{id:o.id,name:i.value},'حُفظ اسم المكتب ✓')},'حفظ'),el('button',{class:'btn',onclick:()=>{S.offE=null;render()}},'إلغاء')));
     }else card.append(el('div',{class:'row vbtns'},o.id===now?el('span',{class:'mut offnow'},'أنت هنا الآن'):el('button',{class:'btn pri',onclick:()=>farGo(o)},'فتح المكتب'),el('button',{class:'btn',onclick:()=>{S.offE=o.id;render()}},'تعديل الاسم'),
-      o.id==='1'?null:el('button',{class:'btn'+(o.on?' danger':''),onclick:e=>(!o.on||confirm('إيقاف هذا المكتب؟ لن يستطيع موظفوه الدخول، ولا يُحذف شيء من بياناته.'))&&offDo(e.currentTarget,'offSave',{id:o.id,on:!o.on},o.on?'أُوقف المكتب ✓':'شُغّل المكتب ✓')},o.on?'إيقاف':'تشغيل')));
+      o.id==='1'?null:el('button',{class:'btn'+(o.on?' danger':''),onclick:e=>(!o.on||confirm('إيقاف هذا المكتب؟ لن يستطيع موظفوه الدخول، ولا يُحذف شيء من بياناته.'))&&offDo(e.currentTarget,'offSave',{id:o.id,on:!o.on},o.on?'أُوقف المكتب ✓':'شُغّل المكتب ✓')},o.on?'إيقاف':'تشغيل'),o.id==='1'||o.on||o.id===now?null:el('button',{class:'btn danger',onclick:()=>{S.offD={id:o.id,name:''};render();call('offDelInfo',{id:o.id}).then(x=>{if(S.offD?.id===o.id){S.offD.x=x;render()}}).catch(e=>{S.offD=null;fail(e);render()})}},'حذف')));
+    if(o.broken)card.append(el('div',{class:'banner bad'},'تعذرت قراءة قاعدة هذا المكتب. تحقق من ربطها في Cloudflare.'));
     c.append(card);
   }
   c.append(offNew(d));
@@ -87,4 +90,44 @@ function offPick(){
   if(S.offs)draw();
   else{S.offs={list:null,pick:''};call('offices').then(l=>{if(S.offs){S.offs.list=l;draw()}}).catch(()=>{if(S.offs)S.offs=null})}
   return box;
+}
+
+// حذف مكتب موقوف: ملخص ما سيُمحى، ثم كتابة اسمه، ثم نسخة أخيرة قبل المحو
+function offDel(o){
+  const f=S.offD,x=f.x,box=el('div',{class:'card offc'},el('h2',{},'حذف المكتب نهائياً'),el('p',{},el('b',{'data-raw':''},o.name)));
+  if(!x){box.append(el('p',{class:'mut'},'جارٍ التحميل…'));return box}
+  box.append(el('p',{},el('span',{},'سيُحذف نهائياً'),': ',el('span',{},'الموظفون'),' '+x.staff+' · ',el('span',{},'الطلبات'),' '+x.orders));
+  if(x.due||x.credit)box.append(el('div',{class:'banner bad'},...[x.due?el('div',{},el('span',{},'مستحقات لم تُسدَّد'),': ',el('b',{},money(x.due))):null,x.credit?el('div',{},el('span',{},'أرصدة للموظفين'),': ',el('b',{},money(x.credit))):null].filter(Boolean)));
+  const go=el('button',{class:'btn danger',disabled:f.name.trim()!==o.name,onclick:async()=>{
+    go.disabled=true;
+    try{await call('offDelSave',{id:o.id,name:f.name});await offDo(go,'offDel',{id:o.id,name:f.name},'حُذف المكتب ✓')}catch(e){go.disabled=false;fail(e)}
+  }},'حذف نهائي');
+  box.append(el('label',{},'اكتب اسم المكتب للتأكيد'),el('input',{type:'text',maxlength:40,value:f.name,'aria-label':'اكتب اسم المكتب للتأكيد',oninput:e=>{f.name=e.target.value;go.disabled=f.name.trim()!==o.name}}),
+    el('p',{class:'mut'},'تُحفظ نسخة أخيرة في مخزن النسخ الاحتياطية قبل الحذف. إن تعذر حفظها لا يُحذف شيء.'),
+    el('div',{class:'row vbtns'},go,el('button',{class:'btn',onclick:()=>{S.offD=null;render()}},'إلغاء')));
+  return box;
+}
+// المنقولون مؤقتاً: موعد العودة، والإعادة الآن
+function offMoves(d){
+  const nm=id=>d.list.find(o=>o.id===id)?.name||'';
+  return el('div',{class:'card'},el('h2',{},'منقولون مؤقتاً'),...d.moves.map(m=>el('div',{class:'adrow'},el('b',{},m.name),el('span',{class:'mut'},el('span',{'data-raw':''},nm(m.from)),' ← ',el('span',{'data-raw':''},nm(m.to))),
+    el('div',{class:'row vbtns'},el('label',{class:'offu'},el('span',{},'يعود بعد'),el('input',{type:'date',min:key,value:m.until,onchange:e=>{if(e.target.value)offDo(e.target,'offUntil',{id:m.id,until:e.target.value},'حُفظ الموعد ✓')}})),
+      el('button',{class:'btn',onclick:e=>confirm('إعادة هذا الموظف إلى مكتبه الآن؟')&&offDo(e.currentTarget,'offBack',{id:m.id},'عاد إلى مكتبه ✓')},'إعادة الآن')))));
+}
+// نقل موظف من المكتب المفتوح الآن (لمالك التطبيق)
+async function offMove(id,name){
+  const box=el('div',{},el('p',{class:'mut'},'جارٍ التحميل…')),ov=modal(el('h2',{},el('span',{},'نقل'),' ',el('span',{},name)),box);
+  let x;try{x=await call('offMoveInfo',{id})}catch(e){return box.replaceChildren(el('div',{class:'banner bad'},(e&&e.message)||'خطأ'))}
+  if(x.why)return box.replaceChildren(el('div',{class:'banner bad'},x.why));
+  if(!x.offices.length)return box.replaceChildren(el('p',{class:'mut'},'لا يوجد مكتب آخر يعمل الآن.'));
+  const f={to:x.offices.length===1?x.offices[0].id:'',kind:''},note=el('p',{class:'mut'}),day=el('input',{type:'date',min:key,'aria-label':'آخر يوم في المكتب الآخر'}),dw=el('div',{hidden:true},el('label',{},'آخر يوم في المكتب الآخر'),day);
+  const opt=(n,v,t,d,k)=>el('label',{class:'offr'},el('input',{type:'radio',name:n,value:v,checked:f[k]===v,onchange:()=>{f[k]=v;dw.hidden=f.kind!=='t';note.textContent=!f.kind?'':f.kind==='t'?'يعود تلقائياً بعد هذا اليوم إلى مكتبه بحسابه وصلاحياته كما كانت.':x.admin?'يصبح موظفاً عادياً في المكتب الجديد، ويُلغى تفويضه هنا.':'لا يعود تلقائياً. يمكنك نقله من جديد متى أردت.'}}),el('span',d?{}:{'data-raw':''},d?[el('b',{},t),el('span',{class:'mut',style:'display:block'},d)]:t));
+  const go=el('button',{class:'btn pri',onclick:async()=>{
+    if(!f.to)return toast('اختر المكتب');if(!f.kind)return toast('اختر نوع النقل');if(f.kind==='t'&&!day.value)return toast('اختر تاريخ العودة');
+    go.disabled=true;
+    try{await call('offMove',{id,to:f.to,until:f.kind==='t'?day.value:''});ov.remove();toast('نُقل الموظف ✓');S.off=S.acc=S.sdraft=null;await reload(true);render()}catch(e){go.disabled=false;fail(e)}
+  }},'نقل الموظف');
+  box.replaceChildren(...[el('label',{},'إلى مكتب'),...x.offices.map(o=>opt('mvto',o.id,o.name,'','to')),el('label',{},'نوع النقل'),opt('mvk','t','مؤقت','يعود في موعد تحدده','kind'),opt('mvk','p','دائم','ينتقل حسابه إلى المكتب الآخر','kind'),dw,note,
+    x.due>0?el('div',{class:'banner bad'},el('span',{},'عليه في هذا المكتب'),': ',el('b',{},money(x.due)),el('div',{},'يبقى المبلغ هنا ويسجّل سداده مسؤول هذا المكتب، ويصل الموظف إشعار به.')):x.due<0?el('div',{class:'banner note'},el('span',{},'له رصيد في هذا المكتب'),': ',el('b',{},money(-x.due)),el('div',{},'يبقى الرصيد هنا ولا ينتقل معه.')):null,
+    el('p',{class:'mut'},'يدخل باسم المستخدم وكلمة السر نفسيهما، وتبقى طلباته السابقة في هذا المكتب.'),go].filter(Boolean));
 }
