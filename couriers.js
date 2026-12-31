@@ -71,6 +71,6 @@ function rCouriers(){
     const none=el('p',{class:'mut',hidden:true},'لا توجد نتائج.'),go=()=>{const q=nd(S.cuQ||'').trim().toLowerCase();let n=0;cards.forEach(x=>{if(x.dataset.q===undefined)return;x.hidden=!!q&&!x.dataset.q.includes(q);if(!x.hidden)n++});none.hidden=n>0||!q};
     c.append(el('input',{type:'search',class:'cufind',placeholder:'ابحث بالاسم أو المطعم أو الرقم',value:S.cuQ||'',oninput:e=>{S.cuQ=e.target.value;go()}}),none);go();
   }
-  c.append(...cards,el('p',{class:'mut'},'هذه الأرقام يراها المسؤولون. ومستلم الطلبية يرى مندوب اليوم فقط.'),wgCard(),ofCard());
+  c.append(...cards,el('p',{class:'mut'},'هذه الأرقام يراها المسؤولون. ومستلم الطلبية يرى مندوب اليوم فقط.'),wgCard(),ofCard(),tsCard());
   return c;
 }

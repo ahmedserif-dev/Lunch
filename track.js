@@ -26,8 +26,8 @@ function miniMap(){
 // ---------- حالة التوصيل: لكل من طلب اليوم ----------
 let trM=null;
 const trKm=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
-function trLine(t){
-  const age=t.ago+Math.round((Date.now()-(S.trAt||Date.now()))/1000),m=Math.floor(age/60),en=trEn(),out=[];
+function trLine(t,at=S.trAt){
+  const age=t.ago+Math.round((Date.now()-(at||Date.now()))/1000),m=Math.floor(age/60),en=trEn(),out=[];
   if(t.office){const d=trKm(t,t.office),far=d<1?Math.max(50,Math.round(d*20)*50)+(en?' m':' م'):d.toFixed(1)+(en?' km':' كم');out.push(en?'About '+far+' from work':'نحو '+far+' من مقر العمل')}
   out.push(m<1?(en?'Updated just now':'آخر تحديث الآن'):en?'Updated '+m+' min ago':'آخر تحديث قبل '+(m===1?'دقيقة':m===2?'دقيقتين':m<11?m+' دقائق':m+' دقيقة'));
   return out.join(' · ');
@@ -38,10 +38,11 @@ function trPaint(){
   const x=document.getElementById('trline');if(x){x.textContent=trLine(t);x.classList.toggle('old',t.ago+(Date.now()-(S.trAt||0))/1000>150)}
 }
 const TR=[['mrest','عند المطعم','الطلب عند المطعم'],['couriers','في الطريق','الطلب في الطريق'],['office','وصل','وصل الطلب']];
+const trSteps=t=>el('ol',{class:'trs'},...TR.map(([k,n],i)=>el('li',{class:i<t.s?'past':i===t.s?'cur':'','aria-current':i===t.s?'step':null},navSvg(k),el('span',{},n))));
 function trCard(){
   const t=S.home?.trip;if(!t||(t.s===0&&!closed()))return null;
   if(S.trOf!==t){S.trOf=t;S.trAt=Date.now()}
-  const c=el('div',{class:'card trip'},el('h2',{},TR[t.s][2]),el('ol',{class:'trs'},...TR.map(([k,n],i)=>el('li',{class:i<t.s?'past':i===t.s?'cur':'','aria-current':i===t.s?'step':null},navSvg(k),el('span',{},n)))));
+  const c=el('div',{class:'card trip'},el('h2',{},TR[t.s][2]),trSteps(t));
   if(t.s===1){
     if(t.lat!=null){trM??=miniMap();c.append(trM.box,el('div',{class:'mut',id:'trline',role:'status'},trLine(t)));requestAnimationFrame(trPaint)}
     else c.append(el('p',{class:'mut'},'موقع التوصيل غير متاح الآن.'));
@@ -127,5 +128,33 @@ function ofCard(){
   // تطبيق أندرويد الحالي بلا إذن موقع
   if(navigator.geolocation&&!window.LammaNative)c.append(el('button',{class:'btn'+(S.of?'':' pri'),onclick:e=>{const b=e.currentTarget;b.disabled=true;navigator.geolocation.getCurrentPosition(g=>{b.disabled=false;save({lat:g.coords.latitude,lng:g.coords.longitude})},()=>{b.disabled=false;toast('تعذر تحديد موقعك. اسمح بالموقع أو الصق الإحداثيات')},{enableHighAccuracy:true,timeout:20000})}},navSvg('pin'),'أنا في المقر الآن، استخدم موقعي'));
   c.append(el('label',{for:'of-in'},'أو الصق الإحداثيات'),inp,el('p',{class:'mut'},'في خرائط غوغل اضغط مطولاً على المبنى، ثم انسخ الرقمين الظاهرين.'),el('button',{class:'btn',onclick:()=>{const m=/(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)/.exec(nd(S.ofT||''));m?save({lat:+m[1],lng:+m[2]}):toast('اكتب الرقمين هكذا: 33.51380, 36.27650')}},'حفظ الإحداثيات'));
+  return c;
+}
+
+// ---------- تجربة التتبّع: بلا طلبات ولا مندوب، ويراها المسؤولون فقط ----------
+let tsM=null,tsAt=0,tsBusy=false;
+async function tsGo(op){
+  if(tsBusy)return;tsBusy=true;
+  try{const d=op?await call('courTest',{op}):await send0('courTest',{}),o=S.ts;S.ts=d;tsAt=Date.now();
+    if(op||!d!==!o||d&&(d.link!==o.link||d.trip.s!==o.trip.s||(d.trip.lat==null)!==(o.trip.lat==null)))op?render():refresh();else tsPaint()}
+  catch(e){if(op)fail(e);S.ts??=null}finally{tsBusy=false}
+}
+function tsPaint(){
+  const t=S.ts?.trip;if(!t||t.lat==null)return;
+  tsM??=miniMap();tsM.set({courier:{lat:t.lat,lng:t.lng},office:t.office});
+  const x=document.getElementById('tsline');if(x)x.textContent=trLine(t,tsAt);
+}
+let tsN=0;setInterval(()=>{if(S.tab!=='couriers'||document.hidden||locked()||!S.ts||S.ts.trip.s===2)return;tsPaint();if(++tsN%2===0)tsGo()},5000);
+function tsCard(){
+  if(S.ts===undefined){S.ts=null;tsGo()}
+  const c=el('div',{class:'card trip office'},el('h2',{},'تجربة التتبّع')),x=S.ts,t=x?.trip;
+  if(!t||t.s===2){c.append(el('p',{class:'mut'},'رابط تجريبي دون طلبات ودون مندوب. يرى الخريطة المسؤولون فقط، ولا يصل إشعار لأحد.'),el('button',{class:'btn pri',onclick:()=>tsGo('start')},navSvg('link'),'إنشاء رابط تجريبي'));return c}
+  const u=new URL('track.html',location.href.split(/[?#]/)[0]).href+'#'+x.link;
+  c.append(trSteps(t));
+  if(t.s===0)c.append(el('p',{class:'mut'},'افتح الرابط على هاتف آخر ليس عليه تطبيق لمّة، ثم اضغط «ابدأ التجربة».'));
+  else if(t.lat!=null){tsM??=miniMap();c.append(tsM.box,el('div',{class:'mut',id:'tsline',role:'status'},trLine(t,tsAt)));requestAnimationFrame(tsPaint)}
+  else c.append(el('p',{class:'mut'},'موقع التوصيل غير متاح الآن.'));
+  c.append(el('div',{class:'cuacts trl'},el('button',{class:'btn'+(t.s===0?' pri':''),onclick:()=>window.open('https://wa.me/?text='+encodeURIComponent('رابط تجربة التتبّع في لمّة:\n'+u),'_blank','noopener')},navSvg('send'),'إرسال عبر واتساب'),
+    el('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(u);toast('تم نسخ الرابط ✓')}catch{toast('تعذر النسخ')}}},navSvg('link'),'نسخ الرابط'),el('button',{class:'btn',onclick:()=>tsGo('end')},'إنهاء التجربة')));
   return c;
 }
