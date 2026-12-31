@@ -52,26 +52,29 @@ function trCard(){
 // تحديث خفيف: كل 20 ثانية في الطريق، وكل دقيقة قبل ذلك. لا شيء والصفحة مخفية
 let trNext=0,trBusy=false;
 setInterval(async()=>{
-  if(trBusy||document.hidden||locked()||!S.auth&&!S.code||!['home','today'].includes(S.tab)||!closed()||!S.orders.some(o=>openL(o).length))return;
-  const t=S.home?.trip;if(t?.s===1&&t.lat!=null)trPaint();
+  if(trBusy||document.hidden||locked()||!S.auth&&!S.code||!['home','today'].includes(S.tab)||!S.orders.some(o=>openL(o).length))return;
+  const t=S.home?.trip;if(!closed()&&!t?.ack)return; // قبل الإغلاق يتابع المسؤولون والمستلم ردّ المندوب فقط
+  if(t?.s===1&&t.lat!=null)trPaint();
   if(t?.s===2||Date.now()<trNext||!S.home)return;
-  trBusy=true;trNext=Date.now()+(t?.s===1?20000:60000);
+  trBusy=true;trNext=Date.now()+(t?.s===1?20000:t?.ack?30000:60000);
   try{
     const d=await send0('track',{staffId:S.me,pin:S.pin}),o=S.home?.trip;
     if(!S.home)return;
     if(!d!==!o){await hsend({});return} // ظهر مندوب أو أُلغي
     if(!d)return;
     S.home.trip=d;S.trOf=d;S.trAt=Date.now();
-    if(d.s!==o.s||(d.lat==null)!==(o.lat==null)){if(d.s===2)await hsend({});else{trNext=Date.now()+20000;refresh()}}else trPaint();
+    if(d.s!==o.s||d.ack!==o.ack||(d.lat==null)!==(o.lat==null)){if(d.s===2)await hsend({});else{trNext=Date.now()+20000;refresh()}}else trPaint();
   }catch{}finally{trBusy=false}
 },5000);
 
 // رابط المندوب: للمسؤولين ومستلم الطلبية
+const ACK={sent:['send','لم يفتح الرابط بعد'],seen:['link','فتح الرابط ولم يُجب بعد'],ok:['check','وافق على التوصيلة والتتبّع'],no:['no','اعتذر عن التوصيلة، اختر مندوباً آخر']};
 function trLink(x){
   if(!x.link)return null;
-  const u=new URL('track.html',location.href.split(/[?#]/)[0]).href+'#'+x.link,w=cuWa(x.phone),t='مرحباً '+x.name+'، هذا رابط توصيل طلب اليوم.\nعند استلام الطلب من المطعم افتحه واضغط «أنا في الطريق»:\n'+u;
-  return el('div',{class:'cuacts trl'},w?el('button',{class:'btn',onclick:()=>window.open('https://wa.me/'+w+'?text='+encodeURIComponent(t),'_blank','noopener')},navSvg('send'),'إرسال رابط التتبّع'):null,
-    el('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(u);toast('تم نسخ الرابط ✓')}catch{toast('تعذر النسخ')}}},navSvg('link'),w?'نسخ الرابط':'نسخ رابط التتبّع'));
+  const u=new URL('track.html',location.href.split(/[?#]/)[0]).href+'#'+x.link,w=cuWa(x.phone),t='مرحباً '+x.name+'، لديك توصيلة غداء اليوم. تفاصيل الطلب والموافقة في هذا الرابط:\n'+u;
+  const k=S.home?.trip?.s===0?S.home.trip.ack:'',a=ACK[k];
+  return el('div',{},a?el('div',{class:'ack '+k,role:'status'},navSvg(a[0]),el('span',{},a[1])):null,el('div',{class:'cuacts trl'},w?el('button',{class:'btn'+(k==='sent'?' pri':''),onclick:()=>window.open('https://wa.me/'+w+'?text='+encodeURIComponent(t),'_blank','noopener')},navSvg('send'),'إرسال تفاصيل الطلب'):null,
+    el('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(u);toast('تم نسخ الرابط ✓')}catch{toast('تعذر النسخ')}}},navSvg('link'),'نسخ الرابط')));
 }
 
 // ---------- التقييم ----------
@@ -92,27 +95,28 @@ function crSum(x){
 
 // ---------- الأجور ----------
 const wgPay=async(month,days,on)=>{if(S.wgBusy)return false;S.wgBusy=true;try{const d=await call('courPaid',{month,days,on});if(S.wg?.m===month)S.wg.L=d;toast(on?'سُجّل الدفع ✓':'أُلغي التسجيل');await hsend({})}catch(e){fail(e)}S.wgBusy=false;render()};
+const wgParts=r=>r.goods>0?el('div',{class:'mut wgp'},el('span',{},el('span',{},'الأجرة'),' ',el('bdi',{},money(r.fee)||'0')),' + ',el('span',{},el('span',{},'ثمن الطلب'),' ',el('bdi',{},money(r.goods)))):null;
 function fareCard(O){
   const f=S.home?.fare;
-  if(f){const ok=f.paid>=f.fee-0.005;
-    return el('div',{class:'card fare'},el('h2',{},'أجرة مندوب اليوم'),el('div',{class:'wgr'},el('div',{},el('b',{},f.name),el('div',{class:'mut'},ok?'دُفعت':'لم تُدفع')),el('b',{},money(f.fee)||'0'),f.fee>0?el('button',{class:'btn sm'+(ok?'':' pri'),onclick:()=>(!ok||confirm('إلغاء تسجيل هذا الدفع؟'))&&wgPay(f.day.slice(0,7),[f.day],!ok)},ok?'إلغاء التسجيل':'تسجيل الدفع'):null))}
+  if(f){const due=f.fee+f.goods,ok=f.paid>=due-0.005;
+    return el('div',{class:'card fare'},el('h2',{},'حساب مندوب اليوم'),el('div',{class:'wgr'},el('div',{},el('b',{},f.name),el('div',{class:'mut'},ok?'دُفعت':'لم تُدفع'),wgParts(f)),el('b',{},money(due)||'0'),due>0?el('button',{class:'btn sm'+(ok?'':' pri'),onclick:()=>(!ok||confirm('إلغاء تسجيل هذا الدفع؟'))&&wgPay(f.day.slice(0,7),[f.day],!ok)},ok?'إلغاء التسجيل':'تسجيل الدفع'):null))}
   if(!S.home||O.some(o=>openL(o).length)||!O.some(o=>lns(o).some(l=>+l.fee>0)))return null;
-  return el('div',{class:'card fare'},el('h2',{},'أجرة مندوب اليوم'),el('p',{class:'mut'},'لم يُحدَّد مندوب اليوم، فلم تُسجَّل أجرته.'),el('button',{class:'btn',onclick:()=>openSec('during','cupick')},'اختيار مندوب اليوم'));
+  return el('div',{class:'card fare'},el('h2',{},'حساب مندوب اليوم'),el('p',{class:'mut'},'لم يُحدَّد مندوب اليوم، فلم يُسجَّل حسابه.'),el('button',{class:'btn',onclick:()=>openSec('during','cupick')},'اختيار مندوب اليوم'));
 }
 function wgCard(){
   const now=key.slice(0,7);S.wg??={m:now};const g=S.wg;
   const get=async()=>{g.busy=true;try{g.L=await call('courLog',{month:g.m});g.err=''}catch(e){g.err=(e&&e.message)||'خطأ'}g.busy=false;refresh()};
   if(!g.L&&!g.busy&&!g.err)get();
   const move=n=>{const[y,m]=g.m.split('-').map(Number),d=new Date(Date.UTC(y,m-1+n,1));S.wg={m:d.toISOString().slice(0,7)};render()};
-  const c=el('div',{class:'card wages'},el('h2',{},'أجور المندوبين'),el('div',{class:'wgm'},el('button',{class:'btn sm',onclick:()=>move(-1)},'الشهر السابق'),el('b',{dir:'ltr'},g.m),el('button',{class:'btn sm',disabled:g.m>=now,onclick:()=>move(1)},'الشهر التالي')));
+  const c=el('div',{class:'card wages'},el('h2',{},'حساب المندوبين'),el('div',{class:'wgm'},el('button',{class:'btn sm',onclick:()=>move(-1)},'الشهر السابق'),el('b',{dir:'ltr'},g.m),el('button',{class:'btn sm',disabled:g.m>=now,onclick:()=>move(1)},'الشهر التالي')));
   if(!g.L){c.append(el('p',{class:'mut'},g.err||'جارٍ التحميل…'));return c}
   const by={};for(const r of g.L)(by[r.cid]??=[]).push(r);
   if(!g.L.length)c.append(el('p',{class:'mut'},'لا توجد توصيلات مسجلة في هذا الشهر.'));
   for(const[id,R]of Object.entries(by).sort((a,b)=>a[1][0].name.localeCompare(b[1][0].name,'ar'))){
-    const tot=R.reduce((a,r)=>a+r.fee,0),left=R.filter(r=>r.fee-r.paid>0.005),rest=left.reduce((a,r)=>a+r.fee-r.paid,0),o='wg'+id;
-    c.append(el('details',{class:'wgd',open:!!S.op[o],ontoggle:e=>{S.op[o]=e.target.open}},el('summary',{},el('b',{},R[0].name),el('div',{class:'wgs'},el('span',{},el('span',{},'التوصيلات'),el('b',{},String(R.length))),el('span',{},el('span',{},'المجموع'),el('b',{},money(tot)||'0')),el('span',{class:rest?'due':''},el('span',{},'المتبقي'),el('b',{},money(rest)||'0')))),
+    const own=r=>r.fee+r.goods-r.paid,tot=R.reduce((a,r)=>a+r.fee,0),gd=R.reduce((a,r)=>a+r.goods,0),left=R.filter(r=>own(r)>0.005),rest=left.reduce((a,r)=>a+own(r),0),o='wg'+id;
+    c.append(el('details',{class:'wgd',open:!!S.op[o],ontoggle:e=>{S.op[o]=e.target.open}},el('summary',{},el('b',{},R[0].name),' ',el('span',{class:'mut'},el('span',{},'التوصيلات'),' ',el('bdi',{},String(R.length))),el('div',{class:'wgs'},el('span',{},el('span',{},'الأجور'),el('b',{},money(tot)||'0')),el('span',{},el('span',{},'ثمن الطلبات'),el('b',{},money(gd)||'0')),el('span',{class:rest?'due':''},el('span',{},'المتبقي'),el('b',{},money(rest)||'0')))),
       left.length>1?el('button',{class:'btn pri',onclick:()=>confirm('تسجيل دفع المتبقي كله؟')&&wgPay(g.m,left.map(r=>r.day),true)},'تسجيل دفع المتبقي كله'):null,
-      ...R.map(r=>{const ok=r.fee-r.paid<=0.005;return el('div',{class:'wgr'},el('span',{},el('bdi',{dir:'ltr'},r.day)),el('b',{},money(r.fee)||'0'),r.fee>0?el('button',{class:'btn sm'+(ok?'':' pri'),onclick:()=>(!ok||confirm('إلغاء تسجيل هذا الدفع؟'))&&wgPay(g.m,[r.day],!ok)},ok?'دُفعت':'تسجيل الدفع'):null)})));
+      ...R.map(r=>{const ok=own(r)<=0.005;return el('div',{class:'wgr'},el('span',{},el('bdi',{dir:'ltr'},r.day),wgParts(r)),el('b',{},money(r.fee+r.goods)||'0'),r.fee+r.goods>0?el('button',{class:'btn sm'+(ok?'':' pri'),onclick:()=>(!ok||confirm('إلغاء تسجيل هذا الدفع؟'))&&wgPay(g.m,[r.day],!ok)},ok?'دُفعت':'تسجيل الدفع'):null)})));
   }
   return c;
 }
@@ -136,7 +140,7 @@ let tsM=null,tsAt=0,tsBusy=false;
 async function tsGo(op){
   if(tsBusy)return;tsBusy=true;
   try{const d=op?await call('courTest',{op}):await send0('courTest',{}),o=S.ts;S.ts=d;tsAt=Date.now();
-    if(op||!d!==!o||d&&(d.link!==o.link||d.trip.s!==o.trip.s||(d.trip.lat==null)!==(o.trip.lat==null)))op?render():refresh();else tsPaint()}
+    if(op||!d!==!o||d&&(d.link!==o.link||d.trip.s!==o.trip.s||d.trip.ack!==o.trip.ack||(d.trip.lat==null)!==(o.trip.lat==null)))op?render():refresh();else tsPaint()}
   catch(e){if(op)fail(e);S.ts??=null}finally{tsBusy=false}
 }
 function tsPaint(){
@@ -151,7 +155,7 @@ function tsCard(){
   if(!t||t.s===2){c.append(el('p',{class:'mut'},'رابط تجريبي دون طلبات ودون مندوب. يرى الخريطة المسؤولون فقط، ولا يصل إشعار لأحد.'),el('button',{class:'btn pri',onclick:()=>tsGo('start')},navSvg('link'),'إنشاء رابط تجريبي'));return c}
   const u=new URL('track.html',location.href.split(/[?#]/)[0]).href+'#'+x.link;
   c.append(trSteps(t));
-  if(t.s===0)c.append(el('p',{class:'mut'},'افتح الرابط على هاتف آخر ليس عليه تطبيق لمّة، ثم اضغط «ابدأ التجربة».'));
+  if(t.s===0){const a=ACK[t.ack];c.append(el('div',{class:'ack '+t.ack,role:'status'},navSvg(a[0]),el('span',{},t.ack==='no'?'اعتذر عن التوصيلة':a[1])),el('p',{class:'mut'},'افتح الرابط على هاتف آخر ليس عليه تطبيق لمّة، ووافق، ثم اضغط «أنا في الطريق».'))}
   else if(t.lat!=null){tsM??=miniMap();c.append(tsM.box,el('div',{class:'mut',id:'tsline',role:'status'},trLine(t,tsAt)));requestAnimationFrame(tsPaint)}
   else c.append(el('p',{class:'mut'},'موقع التوصيل غير متاح الآن.'));
   c.append(el('div',{class:'cuacts trl'},el('button',{class:'btn'+(t.s===0?' pri':''),onclick:()=>window.open('https://wa.me/?text='+encodeURIComponent('رابط تجربة التتبّع في لمّة:\n'+u),'_blank','noopener')},navSvg('send'),'إرسال عبر واتساب'),

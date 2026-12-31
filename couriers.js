@@ -30,7 +30,8 @@ function cuPick(O){
   const L=[...S.cu].sort((a,b)=>near(a)-near(b)||a.name.localeCompare(b.name,'ar'));
   if(L.length)c.append(el('select',{'aria-label':'مندوب اليوم',disabled:!!S.cuSet,onchange:async e=>{const id=e.target.value;S.cuSet=true;e.target.disabled=true;await cuDo('dayCourier',{id},id?'تم اختيار المندوب ✓':'أُلغي الاختيار');S.cuSet=false;render()}},
     el('option',{value:''},'لم يُحدَّد'),...L.map(x=>el('option',{value:x.id,selected:x.id===cur},x.name+(cuRests(x).length?' · '+cuRests(x).join('، '):'')))),
-    el('p',{class:'mut'},'يرى رقمه المسؤولون ومستلم الطلبية فقط. وتُسجَّل له رسوم التوصيل عند الإنهاء.'));
+    el('p',{class:'mut'},'يرى رقمه المسؤولون ومستلم الطلبية فقط. وتُسجَّل له رسوم التوصيل عند الإنهاء.'),
+    el('label',{class:'vck'},el('input',{type:'checkbox',checked:S.home?.courPay!==false,onchange:async e=>{const on=e.target.checked;e.target.disabled=true;if(!await cuDo('courPay',{on},'تم الحفظ ✓'))render()}}),'المندوب يدفع ثمن الطلب للمطعم اليوم'));
   else c.append(el('p',{class:'mut'},'لا يوجد مندوبون بعد.'));
   c.append(el('button',{class:'btn',onclick:()=>{S.cuEd=L.length?null:'new';goTab('couriers');window.scrollTo(0,0)}},L.length?'إدارة المندوبين':'➕ إضافة مندوب'));
   return box;

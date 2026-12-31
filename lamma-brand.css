@@ -420,3 +420,4 @@ html[dir=ltr] .vtap::after{transform:rotate(-135deg)}
 .wages,.office{margin-top:14px}.wgm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}.wgm .btn,.wgr .btn{width:auto;margin:0}
 .wgd{border-top:1px solid var(--bd);padding:12px 0}.wgd summary{cursor:pointer}.wgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.wgs>span{display:flex;flex-direction:column}.wgs span span{font-size:13px;color:var(--mut)}.wgs .due b{color:var(--coral)}
 .wgr{display:flex;align-items:center;gap:12px;padding:8px 0}.wgr>:first-child{flex:1;min-width:0}
+.ack{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--ac2);font-weight:700}.ack .ic svg{width:20px;height:20px;display:block;fill:currentColor;stroke:none}.ack.no{color:#B5362B}html[data-dark] .ack.no{color:#FF9D8F}.wgp{font-size:13px}

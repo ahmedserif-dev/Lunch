@@ -15,6 +15,8 @@ ul{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}li{display:grid
 button{width:100%;min-height:56px;border-radius:14px;border:1px solid var(--bd);background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;margin-top:8px}
 button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-size:19px}button:disabled{opacity:.55}button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .st{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--ac2);font-weight:700;margin:14px 0}.st i{width:12px;height:12px;border-radius:50%;background:#2E9D62;flex:none}.st.off i{background:var(--coral)}
+h2{font-size:17px;margin:20px 0 6px}.box{border-top:1px solid var(--bd);margin-top:16px}.it{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px}.it b{min-width:28px}.it span span{display:block}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--ac2);margin:10px 0;font-weight:700}a.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:1px solid var(--bd);border-radius:14px;color:inherit;font-weight:700;text-decoration:none;margin:8px 0}a.btn svg{width:22px;height:22px}
 .err{color:var(--bad);font-weight:700}
 </style></head><body><main><header><img src="lamma-mark.svg" alt="">لمّة</header><section id="v" aria-live="polite"><p>جارٍ التحميل…</p></section></main>
 <script>
@@ -22,12 +24,13 @@ button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-siz
 const API='https://lamma-api.ahmedserifcar.workers.dev',T=location.hash.slice(1),V=document.getElementById('v'),EVERY=20000;
 const I={truck:'M20 8h-3V4H3a2 2 0 0 0-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5l-3-4ZM6 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm13.5-9 1.960 2.500H17V9.500h2.500ZM18 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z',
   pin:'M12 2a7 7 0 0 0-7 7c0 5.250 7 13 7 13s7-7.750 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z',check:'M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400L9 16.200Z',
+  phone:'M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.24 11.400 11.400 0 0 0 3.600.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.57 3.570a1 1 0 0 1-.25 1.020l-2.220 2.210Z',
   people:'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13Zm8 0-1 .1a4.200 4.200 0 0 1 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500Z',
   lock:'M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2ZM9 6a3 3 0 0 1 6 0v2H9V6Zm3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z'};
 const svg=k=>{const s=document.createElement('span');s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="'+I[k]+'"/></svg>';return s.firstChild};
 const show=(...k)=>V.replaceChildren(...k.filter(x=>x!=null));
 const h=(t,a,...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a||{})){if(x.startsWith('on'))e[x]=v;else if(v!==false&&v!=null)e.setAttribute(x,v===true?'':v)}e.append(...k.filter(x=>x!=null));return e};
-let D=null,on=false,deny='',sent=0,watch=null,timer=null,wake=null,net='';
+let D=null,on=false,deny='',sent=0,watch=null,timer=null,wake=null,net='',asked='';
 async function api(op,x={}){
   let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'trip',p:{t:T,op,...x}})});r=await r.json()}catch{throw Object.assign(new Error('لا يوجد اتصال بالإنترنت'),{net:1})}
   if(!r.ok)throw new Error(r.e||'خطأ');return r.d;
@@ -53,25 +56,40 @@ async function begin(){
   on=true;deny='';watch??=navigator.geolocation.watchPosition(()=>{},()=>{},{enableHighAccuracy:true});screenOn();timer??=setInterval(tick,EVERY);draw();await tick();
 }
 async function go(b){b.disabled=true;try{D=await api('go');await begin()}catch(e){b.disabled=false;gone(e)}}
+// الموافقة تُسجَّل بعد أن يسمح الهاتف بالموقع، ولا يُرسل الموقع نفسه الآن
+async function accept(b){
+  b.disabled=true;asked='';
+  try{if(!navigator.geolocation)throw{code:1};await spot()}catch(e){if(e.code===1){asked='no';return draw()}}
+  try{D=await api('accept');net='';draw()}catch(e){gone(e)}
+}
+async function decline(){if(!confirm('هل تريد الاعتذار عن هذه التوصيلة؟'))return;try{D=await api('decline');net='';draw()}catch(e){gone(e)}}
 async function stop(){quit();try{localStorage.setItem('off_'+T,'1')}catch{}draw();try{D=await api('stop')}catch(e){gone(e)}draw()}
+const num=n=>(Math.round(n*100)/100).toLocaleString('en-US')+(D.info.cur?' '+D.info.cur:'');
 function draw(){
   if(!D)return;
   const L=(k,t)=>h('li',{},svg(k),h('span',{},t)),err=net?h('p',{class:'err'},net+'. سنعيد المحاولة تلقائياً.'):null;
   if(D.s===2)return show(h('h1',{},svg('check'),D.test?'انتهت التجربة':'وصل الطلب، شكراً لك'),h('p',{},'توقف التتبّع وحُذف موقعك. يمكنك إغلاق الصفحة.'));
-  if(D.s===0)return show(h('h1',{},svg('truck'),D.test?'تجربة التتبّع':'مرحباً '+D.name),h('p',{},D.test?'هذه تجربة فقط، لا يوجد طلب.':'طلب اليوم'+(D.rests.length?' من: '+D.rests.join('، '):'')),
-    h('ul',{},L('pin','بعد الضغط يُطلب إذن الموقع، ويبدأ التتبّع لهذه التوصيلة فقط.'),L('people',D.test?'يرى موقعك مسؤولو لمّة فقط.':'يرى موقعك من طلب الغداء اليوم والمسؤولون. رقمك يراه المسؤولون ومستلم الطلب فقط.'),L('lock','نحتفظ بآخر موقع فقط، '+(D.test?'ويُحذف عند إنهاء التجربة.':'ويُحذف عند وصول الطلب.'))),err,
-    h('button',{class:'pri',onclick:e=>go(e.currentTarget)},D.test?'ابدأ التجربة':'استلمت الطلب، أنا في الطريق'));
+  const X=D.info,info=X?h('div',{class:'box'},...X.rests.flatMap(r=>[h('h2',{},'الاستلام من: '+r.name),h('div',{class:'it'},...r.items.flatMap(i=>[h('b',{},'× '+i.q),h('span',{},i.n,i.note?h('span',{class:'mut'},i.note):null)])),r.phone?h('a',{class:'btn',href:'tel:'+r.phone.replace(/[^+\d]/g,'')},svg('phone'),'اتصال بالمطعم'):null]),
+    h('h2',{},'التسليم'),h('p',{},X.drop||'مقر العمل'),X.office?h('a',{class:'btn',target:'_blank',rel:'noopener',href:'https://www.google.com/maps/search/?api=1&query='+X.office.lat+','+X.office.lng},svg('pin'),'مكان التسليم على الخريطة'):null,
+    X.pay>0?h('div',{class:'sum'},h('span',{},'تدفع للمطعم (تقديري)'),h('span',{},num(X.pay))):null,X.pay>0?h('p',{class:'mut'},(X.unp?'بعض الأصناف بلا سعر مسجل، فالمبلغ قد يزيد. ':'')+'اعتمد على فاتورة المطعم واحتفظ بها.'):null,
+    X.fee>0?h('div',{class:'sum'},h('span',{},'أجرة التوصيل'),h('span',{},num(X.fee))):null):null;
+  const denied=h('p',{class:'err'},'لم يُسمح بالوصول إلى الموقع. فعّل الموقع في هاتفك، ثم اضغط رمز القفل بجانب العنوان واسمح به، وأعد المحاولة.');
+  const hi=D.test?'تجربة التتبّع':'مرحباً '+D.name,terms=h('ul',{},L('pin','لا يُرسل موقعك إلا بعد أن تضغط «أنا في الطريق».'),L('people',D.test?'يرى موقعك مسؤولو لمّة فقط.':'يرى موقعك من طلب الغداء اليوم والمسؤولون. رقمك يراه المسؤولون ومستلم الطلب فقط.'),L('lock','نحتفظ بآخر موقع فقط، '+(D.test?'ويُحذف عند إنهاء التجربة.':'ويُحذف عند وصول الطلب.')));
+  if(D.s===0&&D.ok===-1)return show(h('h1',{},'اعتذرت عن التوصيلة'),h('p',{},'وصل ردّك إلى لمّة، شكراً لك.'),err,h('button',{onclick:e=>accept(e.currentTarget)},'غيّرت رأيي، أقبل التوصيلة'),asked==='no'?denied:null);
+  if(D.s===0&&D.ok!==1)return show(h('h1',{},svg('truck'),hi),h('p',{},D.test?'هذه تجربة فقط، والطلب أدناه مثال.':'لديك توصيلة غداء اليوم. راجع التفاصيل ثم أجب.'),info,h('div',{class:'box'},h('h2',{},'التتبّع'),terms),err,asked==='no'?denied:null,
+    h('button',{class:'pri',onclick:e=>accept(e.currentTarget)},'أقبل وأوافق على التتبّع'),h('button',{onclick:decline},'أعتذر'));
+  if(D.s===0)return show(h('h1',{},svg('check'),'وافقت على التوصيلة'),h('p',{},'عند استلام الطلب من المطعم اضغط الزر، فيبدأ إرسال موقعك.'),err,h('button',{class:'pri',onclick:e=>go(e.currentTarget)},'استلمت الطلب، أنا في الطريق'),info,h('button',{onclick:decline},'أعتذر عن التوصيلة'));
   if(D.over)return show(h('h1',{},'توقف التتبّع'),h('p',{},'مرّت 3 ساعات على الانطلاق، فأوقفنا مشاركة موقعك.'));
   const live=on&&!deny&&sent;
   show(h('h1',{},svg('truck'),'أنت في الطريق'),h('div',{class:'st'+(live?'':' off')},h('i'),!on?'موقعك غير مُشارَك':deny==='weak'?'نبحث عن إشارة الموقع…':live?'موقعك يصل إلى لمّة':'جارٍ تحديد موقعك…'),err,
-    deny==='no'?h('p',{class:'err'},'لم يُسمح بالوصول إلى الموقع. فعّل الموقع في هاتفك، ثم اضغط رمز القفل بجانب العنوان واسمح به، وأعد المحاولة.'):null,
+    deny==='no'?denied:null,
     on?h('p',{},'اترك هذه الصفحة مفتوحة حتى تصل. إذا فتحت تطبيقاً آخر أو أجريت مكالمة، ارجع إليها ليستمر التتبّع.'):null,on&&!wake?h('p',{class:'mut'},'لا تقفل الشاشة، فالتتبّع يتوقف عند قفلها.'):null,
-    on?h('button',{onclick:stop},'إيقاف المشاركة'):h('button',{class:'pri',onclick:begin},deny==='no'?'إعادة المحاولة':'متابعة المشاركة'));
+    on?h('button',{onclick:stop},'إيقاف المشاركة'):h('button',{class:'pri',onclick:begin},deny==='no'?'إعادة المحاولة':'متابعة المشاركة'),info);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){screenOn();tick()}});
 (async()=>{
   try{D=await api('')}catch(e){if(e.net){V.replaceChildren(h('p',{class:'err'},e.message),h('button',{class:'pri',onclick:()=>location.reload()},'إعادة المحاولة'));return}return gone(e)}
-  draw();setInterval(()=>{if(!on&&D&&D.s===1)tick()},EVERY*2);
+  draw();setInterval(()=>{if(!on&&D&&D.s<2)tick()},EVERY*2);
   // فُتحت الصفحة من جديد أثناء التوصيل: نتابع إن كان الإذن ممنوحاً ولم يوقف المشاركة بنفسه
   let off='';try{off=localStorage.getItem('off_'+T)}catch{}
   if(D.s===1&&!D.over&&!off)try{if((await navigator.permissions.query({name:'geolocation'})).state==='granted')begin()}catch{}
