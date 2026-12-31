@@ -16,7 +16,7 @@ const NAV_ICONS={
   more:PI('M3 18h18v-2H3v2Zm0-5h18v-2H3v2Zm0-7v2h18V6H3Z')};
 // [المفتاح، الاسم، الأيقونة، لمن: '' للجميع، acct لصاحب حساب، adm للمسؤول]
 const NAV=[['home','الرئيسية','home',''],['order','تقديم الطلب','order',''],['today','طلب اليوم','sum',''],['past','الطلبات السابقة','log',''],['money','حسابي المالي','money','acct'],['dir','المطاعم','dir',''],['stats','الإحصاءات','stats',''],['me','إعداداتي','me',''],
-  ['pay','المدفوعات','pay','adm','pay'],['mrest','إدارة المطاعم','mrest','adm','rests'],['couriers','المندوبون','couriers','adm','deliver'],['people','الأشخاص','people','adm','staff'],['msgs','الرسائل','msgs','adm','msgs'],['admins','المسؤولون والمفوضون','shield','adm'],['system','إعدادات النظام','admin','adm']]; // الأخير: الصلاحية المطلوبة، وبدونها للمسؤول الرئيسي فقط
+  ['pay','المدفوعات','pay','adm','pay'],['mrest','إدارة المطاعم','mrest','adm','rests'],['couriers','المندوبون','couriers','adm','deliver'],['people','الأشخاص','people','adm','staff'],['msgs','الرسائل','msgs','adm','msgs'],['admins','المسؤولون والمفوضون','shield','adm'],['system','إعدادات النظام','admin','adm','setup']]; // الأخير: الصلاحية المطلوبة، وبدونها للمسؤول الرئيسي فقط
 const BAR=[['home','الرئيسية'],['today','طلب اليوم'],['order','اطلب'],['money','المستحقات']];
 const canTab=k=>{const n=NAV.find(x=>x[0]===k);return !!n&&(n[3]==='adm'?mgr()&&(n[4]?canDo(n[4]):frBoss()):n[3]==='acct'?!!S.auth:true)};
 const navIcon=k=>{const n=NAV.find(x=>x[0]===k),x=document.createElement('span');x.setAttribute('aria-hidden','true');x.innerHTML=NAV_ICONS[n?n[2]:k]||TAB_ICONS[n?n[2]:k];return x};
@@ -538,7 +538,7 @@ function rAdmins(){
   }
   c.append(box);
   if(rest.length&&(!P||by(P.id).admin))c.append(el('div',{class:'card'},el('h2',{},'إضافة مفوض'),el('select',{'aria-label':'اختر الموظف',onchange:e=>{if(e.target.value){S.adP={id:e.target.value};render()}}},el('option',{value:''},'— اختر الموظف —'),...rest.map(opt))));
-  c.append(el('p',{class:'mut'},'المسؤول الرئيسي يعيّن المفوضين ويدير إعدادات المكتب. ومالك التطبيق وحده يعيّن المسؤول الرئيسي.'));
+  c.append(el('p',{class:'mut'},'المسؤول الرئيسي يعيّن المفوضين وصلاحياتهم. ومالك التطبيق وحده يعيّن المسؤول الرئيسي.'));
   return c;
 }
 const rPeople=()=>el('div',{},fr('req',reqCard()),fr('staff',el('div',{id:'staff'},rStaff())),boss()?fr('visits',visitsCard()):null);

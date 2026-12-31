@@ -11,7 +11,7 @@ window.THEME=(()=>{
   return{get:()=>t,set:v=>{t=v;try{localStorage.setItem('theme',v)}catch{}paint()}};
 })();
 </script>
-<script src="i18n.js?v=69"></script>
+<script src="i18n.js?v=70"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لمّة | غداء يجمعنا بكل سهولة</title>
 <meta name="theme-color" content="#1D4532">
@@ -175,7 +175,7 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 @media(max-width:480px){body:not(.login) .hero h1{font-size:var(--f-lg)!important}.hact .btn{padding:6px}.hact .top{gap:5px}#bell{padding:6px 9px}}
 @media(max-width:360px){.tab,.hact .btn,body:not(.login) .dt{font-size:12px!important}body:not(.login) .hero h1{font-size:var(--f-md)!important}body:not(.login) .hero{padding:8px;gap:6px}.hact .btn{padding:5px 4px}body:not(.login) .dt{gap:3px}#bell{padding:5px 6px}.hact .top{gap:4px}}
 </style>
-<link rel="stylesheet" href="lamma-brand.css?v=69">
+<link rel="stylesheet" href="lamma-brand.css?v=70">
 </head>
 <body>
 <main>
@@ -186,12 +186,12 @@ h1,body:not(.login) .hero h1{font-size:var(--f-xl)!important}
 <div id="app"><p class="mut">جارٍ التحميل…</p></div>
 <footer class="ft"><div>تصميم وتطوير أحمد شريف · 2026</div><div dir="ltr">Designed &amp; developed by Ahmed Sharif · 2026</div></footer>
 </main>
-<script src="home.js?v=69"></script>
-<script src="pages.js?v=69"></script>
-<script src="couriers.js?v=69"></script>
-<script src="track.js?v=69"></script>
-<script src="messages.js?v=69"></script>
-<script src="layout.js?v=69"></script>
+<script src="home.js?v=70"></script>
+<script src="pages.js?v=70"></script>
+<script src="couriers.js?v=70"></script>
+<script src="track.js?v=70"></script>
+<script src="messages.js?v=70"></script>
+<script src="layout.js?v=70"></script>
 <script>
 // رابط الخادم على Cloudflare
 const API_URL='https://lamma-api.ahmedserifcar.workers.dev';
@@ -281,7 +281,7 @@ function restoreMe(){if(!S.auth)return;S.me=S.auth.id;S.pin=S.auth.pin;S.pick=fa
 // صاحب الحساب مسؤول (أو دخل بكلمة سر الإدارة)
 const mgr=()=>!!S.code||(!!S.auth&&!!S.canAdmin);
 // صلاحيات المفوَّض. S.perms فارغة (null) لمالك التطبيق والمسؤول الرئيسي: كل شيء. الخادم يفحصها أيضاً في كل عملية
-const PERMS=[['time','وقت الطلب','الإغلاق والفتح والتمديد'],['day','طلب اليوم','المطعم والأصناف والأسعار والإنهاء'],['deliver','التوصيل','المندوبون والتتبّع ووصول الطلب'],['pay','المدفوعات','تسجيل السداد والمستحقات'],['rests','المطاعم','المطاعم وقوائمها ومقترحاتها'],['staff','الموظفون','الحسابات الجديدة وكلمات السر'],['msgs','الرسائل','الرسائل والإعلان']];
+const PERMS=[['time','وقت الطلب','الإغلاق والفتح والتمديد'],['day','طلب اليوم','المطعم والأصناف والأسعار والإنهاء'],['deliver','التوصيل','المندوبون والتتبّع ووصول الطلب'],['pay','المدفوعات','تسجيل السداد والمستحقات'],['rests','المطاعم','المطاعم وقوائمها ومقترحاتها'],['staff','الموظفون','الحسابات الجديدة وكلمات السر'],['msgs','الرسائل','الرسائل والإعلان'],['setup','إعدادات النظام','العملة وجدول التصويت والتنبيهات وأسئلة اليوم']];
 const canDo=(...k)=>mgr()&&(!!S.code||!S.perms||k.some(x=>S.perms.includes(x)));
 const ADM_TAB={today:['time','day','deliver','pay'],past:['pay']};
 // أدوات المسؤول تعمل تلقائياً في كل تبويب عدا «تقديم الطلب»، وفيه فقط عند العمل نيابة عن موظف
